@@ -3,184 +3,225 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>PixelZen: Say it. Zen does it.</title>
-  <meta name="description" content="A voice assistant in your Mac's notch. Hold Option or say “Hey Zen”, and Zen does it with the Claude or ChatGPT plan you already pay for. Free and open source.">
+  <title>PixelZen: the free voice assistant in your Mac's notch</title>
+  <meta name="description" content="Hold Option, say it, and Zen does it on your Mac, with the Claude or ChatGPT plan you already pay for. Free and open source.">
   <link rel="canonical" href="https://pixelzen.app/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="PixelZen">
   <meta property="og:url" content="https://pixelzen.app/">
-  <meta property="og:title" content="PixelZen: Say it. Zen does it.">
-  <meta property="og:description" content="A voice assistant that lives in your Mac&#x27;s notch. Hold Option or say “Hey Zen”, and Zen does it. Free and open source.">
+  <meta property="og:title" content="PixelZen: the free voice assistant in your Mac&#x27;s notch">
+  <meta property="og:description" content="A voice assistant that lives in your Mac&#x27;s notch. Hold Option, say it, and Zen does it. Free and open source.">
   <meta property="og:image" content="https://pixelzen.app/og.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Zen, a small blue cloud, next to the words: Hold Option. Zen does the rest.">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="PixelZen: Say it. Zen does it.">
-  <meta name="twitter:description" content="A voice assistant that lives in your Mac&#x27;s notch. Hold Option or say “Hey Zen”, and Zen does it. Free and open source.">
+  <meta name="twitter:title" content="PixelZen: the free voice assistant in your Mac&#x27;s notch">
+  <meta name="twitter:description" content="A voice assistant that lives in your Mac&#x27;s notch. Hold Option, say it, and Zen does it. Free and open source.">
   <meta name="twitter:image" content="https://pixelzen.app/og.png">
-  <meta name="theme-color" content="#000000">
+  <meta name="theme-color" content="#F5F5F3">
   <link rel="icon" type="image/png" sizes="32x32" href="/assets/icon/zen-32.png">
   <link rel="icon" type="image/png" sizes="64x64" href="/favicon.png">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="manifest" href="/site.webmanifest">
   <link rel="preload" href="/fonts/VT323-Regular.ttf" as="font" type="font/ttf" crossorigin>
-  <link rel="stylesheet" href="/styles.css?v=5bf1a13562">
-  <script src="/app.js?v=1c0eec0c3d" defer></script>
-  <script src="/footer.js?v=0f4448abb1" defer></script>
+  <link rel="stylesheet" href="/styles.css?v=cc640f1a10">
+  <script>try{if(localStorage.getItem("pz-night")==="1")document.documentElement.dataset.night=""}catch{}</script>
+  <script src="/zen.js?v=c42a4d8e6c" defer></script>
+  <script src="/app.js?v=8aca240b6a" defer></script>
+  <script src="/footer.js?v=9167bdb882" defer></script>
   <script defer data-website-id="pixelzen-web" data-api="/zen/p" src="/zen/z.js"></script>
-  <script src="/home.js?v=dbeb6e63b3" defer></script>
+  <script src="/home.js?v=a2cfcbd031" defer></script>
   <script type="application/ld+json">
   {"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://pixelzen.app/#org","name":"PixelZen","url":"https://pixelzen.app/","logo":"https://pixelzen.app/assets/icon/zen-512.png","email":"hello@pixelzen.app","founder":[{"@type":"Person","name":"Harsha Palegar","url":"https://x.com/hpx1107"},{"@type":"Person","name":"Karthik","url":"https://x.com/khtx1505"}]},{"@type":"WebSite","@id":"https://pixelzen.app/#site","name":"PixelZen","url":"https://pixelzen.app/","publisher":{"@id":"https://pixelzen.app/#org"}},{"@type":"SoftwareApplication","name":"PixelZen","url":"https://pixelzen.app/","description":"A free, open-source voice assistant that lives in your Mac's notch. Hold Option or say “Hey Zen”, and Zen does it with the Claude or ChatGPT plan you already pay for.","operatingSystem":"macOS 14 or later","applicationCategory":"ProductivityApplication","softwareVersion":"1.5.0","releaseNotes":"https://pixelzen.app/changelog/","downloadUrl":"https://pixelzen.app/download","image":"https://pixelzen.app/assets/icon/zen-512.png","screenshot":"https://pixelzen.app/og.png","publisher":{"@id":"https://pixelzen.app/#org"},"isAccessibleForFree":true,"license":"https://www.gnu.org/licenses/agpl-3.0.html","codeRepository":"https://github.com/harshapalegar/pixelzen","offers":{"@type":"Offer","price":"0","priceCurrency":"USD","url":"https://pixelzen.app/download","availability":"https://schema.org/InStock"}}]}
   </script>
 </head>
-<body data-autohire>
+<body class="home">
 <a class="skip-link" href="#content">Skip to content</a>
-<header class="site-header">
-  <nav class="notch" aria-label="Main">
-    <a class="brand" href="/" aria-label="PixelZen home"><img src="/assets/zen.svg" alt="" width="44" height="44"><span>PIXELZEN</span></a>
-    <div class="nav-links" id="nav-links"><div><a href="/pricing/">Open source</a><a href="/download" data-download>Download</a><a href="/support/">Support</a><a href="/changelog/">Changelog</a><a href="/roadmap/">Roadmap</a><a class="nav-signin" href="/signin/" data-signin>Sign in</a></div></div>
-    <button class="nav-menu" type="button" aria-label="Menu" aria-expanded="false" aria-controls="nav-links"><span></span></button>
+<header class="menubar">
+  <nav class="bar-left" aria-label="Main">
+    <a class="brand" href="/">pixelzen</a>
+    <div class="nav-links" id="nav-links"><a href="/#features">features</a><a href="/github/">github</a><a href="/changelog/">changelog</a><a href="/roadmap/">roadmap</a><a href="/support/">support</a><a class="nav-signin" href="/signin/" data-signin>sign in</a></div>
   </nav>
-  <div class="notch-lights" id="notch-lights" aria-hidden="true"></div>
+  <button class="notch" type="button" id="notch" aria-label="Zen. Hold Option, or press here, to ask for something">
+    <span class="notch-top"><span class="notch-zen" data-notch-zen></span><span class="notch-right" data-notch-right></span></span>
+    <span class="notch-body" data-notch-body></span>
+  </button>
+  <p class="sr" role="status" data-notch-live></p>
+  <div class="bar-right">
+    <button class="lamp" type="button" data-lamp aria-label="Turn the lights off" aria-pressed="false"><svg class="px moon" viewBox="0 0 8 8" width="16" height="16" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M2 0h3v1h-3zM1 1h3v1h-3zM0 2h3v1h-3zM0 3h3v1h-3zM0 4h3v1h-3zM7 4h1v1h-1zM0 5h4v1h-4zM6 5h2v1h-2zM1 6h6v1h-6zM2 7h4v1h-4z"/></svg><svg class="px sun" viewBox="0 0 8 8" width="16" height="16" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M3 0h2v1h-2zM1 1h1v1h-1zM6 1h1v1h-1zM3 2h2v1h-2zM0 3h1v1h-1zM2 3h4v1h-4zM7 3h1v1h-1zM0 4h1v1h-1zM2 4h4v1h-4zM7 4h1v1h-1zM3 5h2v1h-2zM1 6h1v1h-1zM6 6h1v1h-1zM3 7h2v1h-2z"/></svg></button>
+    <span class="bar-icons" aria-hidden="true"><svg class="px " viewBox="0 0 9 7" width="18" height="14" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M2 0h5v1h-5zM1 1h1v1h-1zM7 1h1v1h-1zM0 2h1v1h-1zM3 2h3v1h-3zM8 2h1v1h-1zM2 3h1v1h-1zM6 3h1v1h-1zM4 4h1v1h-1zM3 5h3v1h-3zM4 6h1v1h-1z"/></svg><svg class="px " viewBox="0 0 13 7" width="26" height="14" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M0 0h12v1h-12zM0 1h1v1h-1zM11 1h1v1h-1zM0 2h1v1h-1zM2 2h7v1h-7zM11 2h2v1h-2zM0 3h1v1h-1zM2 3h7v1h-7zM11 3h2v1h-2zM0 4h1v1h-1zM2 4h7v1h-7zM11 4h2v1h-2zM0 5h1v1h-1zM11 5h1v1h-1zM0 6h12v1h-12z"/></svg></span>
+    <time class="clock" data-clock aria-hidden="true"></time>
+    <a class="bar-get" href="/download" data-download>get pixelzen</a>
+    <button class="nav-menu" type="button" aria-label="Menu" aria-expanded="false" aria-controls="nav-links"><span></span></button>
+  </div>
 </header>
 <main id="content">
 
-<section class="hero" aria-labelledby="hero-title">
-  <p class="tag"><i></i>A VOICE ASSISTANT THAT LIVES IN YOUR NOTCH</p>
-  <div class="hero-zen-wrap">
-    <div class="bubble" id="heroBubble" aria-live="polite"><b>Hi! I'm Zen.</b><span>Scroll and I'll show you.</span></div>
-    <div class="hero-zen" id="heroZen" role="img" aria-label="Zen, the PixelZen mascot. Click to boop."><span class="bob"></span></div>
+<section class="desk" id="top" data-desk aria-labelledby="hero-title">
+  <canvas class="dots" data-dots aria-hidden="true"></canvas>
+  <div class="things" data-things aria-hidden="true"><div class="thing dwin t-before lg" data-thing="win" style="left:2.6%;top:104px;width:132px;--r:0deg;--ratio:400 / 640"><div class="win"><div class="win-bar"><span class="lights"><i data-shut></i><i></i><i></i></span></div><div class="win-in"><video class="clip " data-clip muted loop playsinline preload="none" poster="/film/before.jpg" aria-hidden="true"><source src="/film/before.mp4" type="video/mp4"></video></div></div><span class="cap">before-zen.mov</span></div><div class="thing dwin t-draws md" data-thing="win" style="left:22%;top:76px;width:204px;--r:0deg;--ratio:16 / 9"><div class="win"><div class="win-bar"><span class="lights"><i data-shut></i><i></i><i></i></span></div><div class="win-in"><video class="clip " data-clip muted loop playsinline preload="none" poster="/film/draws.jpg" aria-hidden="true"><source src="/film/draws.mp4" type="video/mp4"></video></div></div><span class="cap">it-draws.mov</span></div><div class="thing dwin t-pointer md" data-thing="win" style="left:3.4%;top:432px;width:236px;--r:0deg;--ratio:16 / 9"><div class="win"><div class="win-bar"><span class="lights"><i data-shut></i><i></i><i></i></span></div><div class="win-in"><video class="clip " data-clip muted loop playsinline preload="none" poster="/film/pointer.jpg" aria-hidden="true"><source src="/film/pointer.mp4" type="video/mp4"></video></div></div><span class="cap">own-pointer.mov</span></div><div class="thing dwin t-dictate xl" data-thing="win" style="left:8.5%;top:668px;width:178px;--r:0deg;--ratio:16 / 9"><div class="win"><div class="win-bar"><span class="lights"><i data-shut></i><i></i><i></i></span></div><div class="win-in"><video class="clip " data-clip muted loop playsinline preload="none" poster="/film/dictate.jpg" aria-hidden="true"><source src="/film/dictate.mp4" type="video/mp4"></video></div></div><span class="cap">the-ums-go.mov</span></div><div class="thing dwin t-takeover md" data-thing="win" style="right:14%;top:92px;width:232px;--r:0deg;--ratio:16 / 9"><div class="win"><div class="win-bar"><span class="lights"><i data-shut></i><i></i><i></i></span></div><div class="win-in"><video class="clip " data-clip muted loop playsinline preload="none" poster="/film/takeover.jpg" aria-hidden="true"><source src="/film/takeover.mp4" type="video/mp4"></video></div></div><span class="cap">grab-the-mouse.mov</span></div><div class="thing dwin t-play lg" data-thing="win" style="right:2.4%;top:344px;width:206px;--r:0deg;--ratio:16 / 9"><div class="win"><div class="win-bar"><span class="lights"><i data-shut></i><i></i><i></i></span></div><div class="win-in"><video class="clip " data-clip muted loop playsinline preload="none" poster="/film/play.jpg" aria-hidden="true"><source src="/film/play.mp4" type="video/mp4"></video></div></div><span class="cap">out-to-play.mov</span></div><div class="thing dwin t-show-me lg" data-thing="win" style="right:4.6%;top:596px;width:238px;--r:0deg;--ratio:16 / 9"><div class="win"><div class="win-bar"><span class="lights"><i data-shut></i><i></i><i></i></span></div><div class="win-in"><video class="clip " data-clip muted loop playsinline preload="none" poster="/film/show-me.jpg" aria-hidden="true"><source src="/film/show-me.mp4" type="video/mp4"></video></div></div><span class="cap">right-there.mov</span></div><div class="thing dicon md p1" data-thing="icon" style="left:16.6%;top:300px;--r:0deg"><svg class="px " viewBox="0 0 18 13" width="54" height="39" shape-rendering="crispEdges" aria-hidden="true"><path fill="#62BEEA" d="M2 0h6v1h-6zM1 1h8v1h-8zM1 2h15v1h-15zM1 3h16v1h-16zM2 12h14v1h-14z"/><path fill="#8ED9FA" d="M1 5h16v1h-16zM1 6h16v1h-16zM1 7h16v1h-16zM1 8h16v1h-16zM1 9h16v1h-16zM1 10h16v1h-16zM1 11h16v1h-16z"/><path fill="#B4E8FF" d="M1 4h16v1h-16z"/></svg><span class="cap">screenshots</span></div><div class="thing dicon lg" data-thing="icon" style="right:20.5%;top:420px;--r:0deg"><svg class="px " viewBox="0 0 18 13" width="54" height="39" shape-rendering="crispEdges" aria-hidden="true"><path fill="#62BEEA" d="M2 0h6v1h-6zM1 1h8v1h-8zM1 2h15v1h-15zM1 3h16v1h-16zM2 12h14v1h-14z"/><path fill="#8ED9FA" d="M1 5h16v1h-16zM1 6h16v1h-16zM1 7h16v1h-16zM1 8h16v1h-16zM1 9h16v1h-16zM1 10h16v1h-16zM1 11h16v1h-16z"/><path fill="#B4E8FF" d="M1 4h16v1h-16z"/></svg><span class="cap">invoices</span></div><div class="thing dicon md p2" data-thing="icon" data-trash style="right:3.2%;top:118px;--r:0deg"><svg class="px " viewBox="0 0 14 13" width="56" height="52" shape-rendering="crispEdges" aria-hidden="true"><path fill="#C9CCD2" d="M3 5h1v1h-1zM6 5h1v1h-1zM9 5h1v1h-1zM3 6h1v1h-1zM6 6h1v1h-1zM9 6h1v1h-1zM3 7h1v1h-1zM6 7h1v1h-1zM9 7h1v1h-1zM3 8h1v1h-1zM6 8h1v1h-1zM9 8h1v1h-1zM3 9h1v1h-1zM6 9h1v1h-1zM9 9h1v1h-1zM3 10h1v1h-1zM6 10h1v1h-1zM9 10h1v1h-1zM3 11h1v1h-1zM6 11h1v1h-1zM9 11h1v1h-1z"/><path fill="#A6AAB3" d="M0 3h14v1h-14zM0 4h1v1h-1zM13 4h1v1h-1zM1 5h1v1h-1zM4 5h1v1h-1zM7 5h1v1h-1zM10 5h1v1h-1zM12 5h1v1h-1zM1 6h1v1h-1zM4 6h1v1h-1zM7 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM1 7h1v1h-1zM4 7h1v1h-1zM7 7h1v1h-1zM10 7h1v1h-1zM12 7h1v1h-1zM1 8h1v1h-1zM4 8h1v1h-1zM7 8h1v1h-1zM10 8h1v1h-1zM12 8h1v1h-1zM2 9h1v1h-1zM4 9h1v1h-1zM7 9h1v1h-1zM10 9h2v1h-2zM2 10h1v1h-1zM4 10h1v1h-1zM7 10h1v1h-1zM10 10h2v1h-2zM2 11h1v1h-1zM4 11h1v1h-1zM7 11h1v1h-1zM10 11h2v1h-2zM2 12h10v1h-10z"/><path fill="#E6E8EC" d="M1 4h12v1h-12zM2 5h1v1h-1zM5 5h1v1h-1zM8 5h1v1h-1zM11 5h1v1h-1zM2 6h1v1h-1zM5 6h1v1h-1zM8 6h1v1h-1zM11 6h1v1h-1zM2 7h1v1h-1zM5 7h1v1h-1zM8 7h1v1h-1zM11 7h1v1h-1zM2 8h1v1h-1zM5 8h1v1h-1zM8 8h1v1h-1zM11 8h1v1h-1zM5 9h1v1h-1zM8 9h1v1h-1zM5 10h1v1h-1zM8 10h1v1h-1zM5 11h1v1h-1zM8 11h1v1h-1z"/><path fill="#FFFFFF" d="M5 2h4v1h-4z"/><path fill="#FF5A3C" d="M11 1h2v1h-2zM10 2h3v1h-3z"/><path fill="#FF76BA" d="M9 0h2v1h-2zM8 1h3v1h-3zM9 2h1v1h-1z"/><path fill="#FFC24A" d="M4 0h2v1h-2zM4 1h3v1h-3z"/><path fill="#5CCCF9" d="M2 1h2v1h-2zM2 2h3v1h-3z"/></svg><span class="cap">trash</span></div><div class="thing dicon lg p3" data-thing="icon" style="left:14.8%;top:112px;--r:-8deg"><svg class="px " viewBox="0 0 14 13" width="42" height="39" shape-rendering="crispEdges" aria-hidden="true"><path fill="#16181F" d="M0 0h14v1h-14zM0 1h1v1h-1zM13 1h1v1h-1zM0 2h1v1h-1zM7 2h2v1h-2zM13 2h1v1h-1zM0 3h1v1h-1zM7 3h2v1h-2zM13 3h1v1h-1zM0 4h1v1h-1zM13 4h1v1h-1zM0 5h1v1h-1zM13 5h1v1h-1zM0 6h1v1h-1zM13 6h1v1h-1zM0 7h1v1h-1zM13 7h1v1h-1zM0 8h1v1h-1zM3 8h8v1h-8zM13 8h1v1h-1zM0 9h1v1h-1zM13 9h1v1h-1zM0 10h1v1h-1zM3 10h5v1h-5zM13 10h1v1h-1zM0 11h1v1h-1zM13 11h1v1h-1zM0 12h14v1h-14z"/><path fill="#C9CCD2" d="M3 1h7v1h-7zM3 2h4v1h-4zM9 2h1v1h-1zM3 3h4v1h-4zM9 3h1v1h-1zM3 4h7v1h-7z"/><path fill="#FFFFFF" d="M2 7h10v1h-10zM2 8h1v1h-1zM11 8h1v1h-1zM2 9h10v1h-10zM2 10h1v1h-1zM8 10h4v1h-4zM2 11h10v1h-10z"/><path fill="#5CCCF9" d="M1 1h2v1h-2zM10 1h3v1h-3zM1 2h2v1h-2zM10 2h3v1h-3zM1 3h2v1h-2zM10 3h3v1h-3zM1 4h2v1h-2zM10 4h3v1h-3zM1 5h12v1h-12zM1 6h12v1h-12zM1 7h1v1h-1zM12 7h1v1h-1zM1 8h1v1h-1zM12 8h1v1h-1zM1 9h1v1h-1zM12 9h1v1h-1zM1 10h1v1h-1zM12 10h1v1h-1zM1 11h1v1h-1zM12 11h1v1h-1z"/></svg></div><div class="thing dicon lg p4" data-thing="icon" style="right:34.5%;top:112px;--r:6deg"><svg class="px " viewBox="0 0 11 10" width="33" height="30" shape-rendering="crispEdges" aria-hidden="true"><path fill="#FF76BA" d="M1 0h3v1h-3zM7 0h3v1h-3zM0 1h1v1h-1zM3 1h2v1h-2zM6 1h5v1h-5zM0 2h1v1h-1zM3 2h8v1h-8zM0 3h1v1h-1zM2 3h9v1h-9zM0 4h11v1h-11zM1 5h9v1h-9zM2 6h7v1h-7zM3 7h5v1h-5zM4 8h3v1h-3zM5 9h1v1h-1z"/><path fill="#FFB3D8" d="M1 1h2v1h-2zM1 2h2v1h-2zM1 3h1v1h-1z"/></svg></div><div class="thing dicon xl" data-thing="icon" style="left:22.4%;top:596px;--r:0deg"><svg class="px " viewBox="0 0 11 12" width="44" height="48" shape-rendering="crispEdges" aria-hidden="true"><path fill="#C9CCD2" d="M2 0h1v1h-1zM6 0h1v1h-1zM3 1h1v1h-1zM7 1h1v1h-1zM2 2h1v1h-1zM6 2h1v1h-1zM9 5h2v1h-2zM10 6h1v1h-1zM10 7h1v1h-1zM9 8h2v1h-2z"/><path fill="#E6E8EC" d="M1 10h7v1h-7zM2 11h5v1h-5z"/><path fill="#FFFFFF" d="M0 4h9v1h-9zM0 5h1v1h-1zM8 5h1v1h-1zM0 6h9v1h-9zM0 7h9v1h-9zM0 8h9v1h-9zM0 9h9v1h-9z"/><path fill="#8A5A3A" d="M1 5h7v1h-7z"/></svg></div><div class="thing dicon lg" data-thing="icon" style="left:39.5%;top:130px;--r:0deg"><svg class="px " viewBox="0 0 12 12" width="24" height="24" shape-rendering="crispEdges" aria-hidden="true"><path fill="#FFFFFF" d="M6 5h2v1h-2zM5 6h2v1h-2z"/><path fill="#FF5A3C" d="M4 0h4v1h-4zM2 1h6v1h-6zM3 2h4v1h-4zM5 3h2v1h-2z"/><path fill="#FF76BA" d="M1 2h2v1h-2zM1 3h4v1h-4zM0 4h7v1h-7zM2 5h4v1h-4z"/><path fill="#FFC24A" d="M8 1h2v1h-2zM7 2h4v1h-4zM7 3h4v1h-4zM7 4h2v1h-2z"/><path fill="#46E0A0" d="M9 4h3v1h-3zM8 5h4v1h-4zM8 6h4v1h-4zM10 7h2v1h-2z"/><path fill="#B9A3F0" d="M0 5h2v1h-2zM0 6h5v1h-5zM0 7h6v1h-6zM1 8h4v1h-4zM1 9h3v1h-3zM2 10h2v1h-2z"/><path fill="#5CCCF9" d="M7 6h1v1h-1zM6 7h4v1h-4zM5 8h6v1h-6zM4 9h7v1h-7zM4 10h6v1h-6zM4 11h4v1h-4z"/></svg></div><div class="thing dicon stamp lg p5" data-thing="icon" style="right:22.5%;top:300px;--r:-9deg"><b>free</b><span>AGPL-3.0</span></div></div>
+  <div class="hero">
+    <h1 id="hero-title" data-strike>
+      <span class="was"><s>skydive</s><svg class="cut" viewBox="0 0 53 5" preserveAspectRatio="none" shape-rendering="crispEdges" aria-hidden="true"><path d="M2 0h2v1h-2zM5 0h23v1h-23zM29 0h22v1h-22zM1 1h52v1h-52zM0 2h54v1h-54zM1 3h53v1h-53zM3 4h4v1h-4zM8 4h22v1h-22zM31 4h20v1h-20zM52 4h1v1h-1z"/></svg></span>
+      <span class="now">use pixelzen</span>
+      <span class="hero-zen" id="heroZen" aria-hidden="true"><span class="chute"><svg class="px " viewBox="0 0 22 13" width="110" height="65" shape-rendering="crispEdges" aria-hidden="true"><path fill="#16181F" d="M0 7h1v1h-1zM5 7h1v1h-1zM9 7h2v1h-2zM14 7h1v1h-1zM19 7h1v1h-1zM21 7h1v1h-1zM1 8h1v1h-1zM6 8h1v1h-1zM9 8h2v1h-2zM13 8h1v1h-1zM18 8h1v1h-1zM2 9h1v1h-1zM7 9h1v1h-1zM9 9h2v1h-2zM12 9h1v1h-1zM17 9h1v1h-1zM3 10h1v1h-1zM7 10h1v1h-1zM9 10h2v1h-2zM12 10h1v1h-1zM16 10h1v1h-1zM4 11h1v1h-1zM8 11h1v1h-1zM11 11h1v1h-1zM15 11h1v1h-1zM5 12h1v1h-1zM8 12h1v1h-1zM11 12h1v1h-1zM14 12h1v1h-1z"/><path fill="#B4E8FF" d="M9 1h4v1h-4z"/><path fill="#FFFFFF" d="M7 2h6v1h-6zM6 3h8v1h-8zM5 4h10v1h-10zM5 5h10v1h-10zM5 6h3v1h-3zM9 6h2v1h-2zM12 6h3v1h-3z"/><path fill="#FF76BA" d="M15 1h4v1h-4zM13 2h7v1h-7zM14 3h6v1h-6zM15 4h7v1h-7zM15 5h7v1h-7zM15 6h2v1h-2zM18 6h4v1h-4z"/><path fill="#5CCCF9" d="M6 0h10v1h-10zM3 1h6v1h-6zM13 1h2v1h-2zM2 2h5v1h-5zM1 3h5v1h-5zM0 4h5v1h-5zM0 5h5v1h-5zM0 6h2v1h-2zM3 6h2v1h-2z"/></svg></span><span class="bob"></span></span>
+      <span class="cutter" aria-hidden="true"><svg class="px " viewBox="0 0 11 14" width="33" height="42" shape-rendering="crispEdges" aria-hidden="true"><path fill="#16181F" d="M0 0h1v1h-1zM0 1h2v1h-2zM0 2h1v1h-1zM2 2h1v1h-1zM0 3h1v1h-1zM3 3h1v1h-1zM0 4h1v1h-1zM4 4h1v1h-1zM0 5h1v1h-1zM5 5h1v1h-1zM0 6h1v1h-1zM6 6h1v1h-1zM0 7h1v1h-1zM7 7h1v1h-1zM0 8h1v1h-1zM8 8h1v1h-1zM0 9h1v1h-1zM4 9h5v1h-5zM0 10h1v1h-1zM2 10h2v1h-2zM5 10h1v1h-1zM0 11h2v1h-2zM3 11h1v1h-1zM6 11h1v1h-1zM4 12h1v1h-1zM6 12h1v1h-1zM5 13h1v1h-1z"/><path fill="#FF76BA" d="M4 7h3v1h-3zM1 8h7v1h-7zM1 9h3v1h-3zM1 10h1v1h-1zM4 10h1v1h-1zM4 11h2v1h-2zM5 12h1v1h-1z"/><path fill="#B9A3F0" d="M2 5h3v1h-3zM1 6h5v1h-5zM1 7h3v1h-3z"/><path fill="#5CCCF9" d="M1 2h1v1h-1zM1 3h2v1h-2zM1 4h3v1h-3zM1 5h1v1h-1z"/></svg></span>
+    </h1>
+    <p class="hero-sub">the free, open-source assistant that lives in your mac's notch. <br>hold a key, say it, and zen does it.</p>
+    <div class="cta">
+      <a class="btn btn-blue big" href="/download" data-download><svg class="pixel-icon" viewBox="0 0 8 8" fill="currentColor" aria-hidden="true"><path d="M3 0h2v4H3zM1 3h1v1H1zM6 3h1v1H6zM2 4h1v1H2zM5 4h1v1H5zM3 5h2v1H3zM0 6h1v2H0zM7 6h1v2H7zM0 7h8v1H0z"/></svg><span>download for mac</span></a>
+      <a class="btn big" href="/github/"><svg class="gh" viewBox="0 0 16 16" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8"/></svg><span>see the code</span></a>
+    </div>
+    <p class="hero-fine"><span>free forever. macos 14 or later, apple silicon</span><button class="psst" type="button" data-psst><span class="key">⌥</span><span class="if-keys">hold option right now. zen's up there.</span><span class="if-touch">tap the notch. zen's up there.</span></button></p>
   </div>
-  <h1 id="hero-title">Say it.<br>Zen does it.</h1>
-  <ol class="how3" aria-label="How it works">
-    <li><span class="h3i key">⌥</span><b>Hold Option</b></li>
-    <li class="arrow" aria-hidden="true">→</li>
-    <li><span class="h3i wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><b>Say it</b></li>
-    <li class="arrow" aria-hidden="true">→</li>
-    <li><span class="h3i done"><svg class="pixel-icon" viewBox="0 0 8 8" fill="#000" aria-hidden="true"><path d="M0 0h8v1H0zM0 7h8v1H0zM0 1h1v6H0zM7 1h1v6H7zM5 2h1v1H5zM4 3h1v1H4zM2 3h1v1H2zM3 4h1v1H3z"/></svg></span><b>Zen does it</b></li>
-  </ol>
-  <p class="uses"><span><i style="background:var(--amber)"></i>Claude</span><span><i style="background:var(--mint)"></i>ChatGPT</span><em>uses the plan you already pay for</em></p>
-  <div class="cta">
-    <a class="btn btn-amber btn-dl btn-hero-dl" href="/download" data-download><svg class="pixel-icon" viewBox="0 0 8 8" fill="#000" aria-hidden="true"><path d="M3 0h2v4H3zM1 3h1v1H1zM6 3h1v1H6zM2 4h1v1H2zM5 4h1v1H5zM3 5h2v1H3zM0 6h1v2H0zM7 6h1v2H7zM0 7h8v1H0z"/></svg><span>DOWNLOAD FOR MAC</span></a>
-    <a class="btn" href="#how"><svg width="14" height="16" viewBox="0 0 14 16" aria-hidden="true"><path d="M1 1.5v13l12-6.5z" fill="currentColor"/></svg>WATCH ZEN WORK</a>
-  </div>
-  <p class="hero-free"><b class="price">Free</b> and open source · <a href="https://github.com/harshapalegar/pixelzen" target="_blank" rel="noopener">star it on GitHub</a></p>
-  <ul class="fine"><li>FREE FOREVER</li><li>AGPL-3.0 LICENSED</li><li>MACOS 14+ · APPLE SILICON</li></ul>
+  <figure class="film" id="film">
+    <div class="film-in"><video data-film playsinline preload="none" poster="/film/hello.jpg" aria-label="The PixelZen film, one minute"><source src="/film/hello.mp4" type="video/mp4"></video>
+    <button class="btn glass" type="button" data-play><svg width="14" height="16" viewBox="0 0 7 8" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M0 0h2v1h1v1h2v1h1v1h1v0h-1v1h-1v1h-2v1h-1v1h-2z"/></svg><span>play the film</span></button></div>
+    <figcaption class="cap">hello-zen.mov · 1 min, sound on</figcaption>
+  </figure>
 </section>
 
-<section class="ask-belt" id="ask-belt" aria-label="Things you can ask Zen" hidden></section>
+<section class="demos" id="features" aria-label="What Zen does">
+<article class="demo" data-demo>
+  <div class="demo-copy"><span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><p class="ask" data-type><span class="ask-full">put tomorrow&#x27;s flights in my calendar</span><span class="ask-live" aria-hidden="true"></span></p><h3>you say it. it gets done.</h3><p>Files, apps, tabs, reminders, email drafts. Zen plans the steps, runs them, and tells you out loud when it's finished.</p></div>
+  <div class="demo-frame"><div class="win "><div class="win-bar"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><span class="win-title">calendar</span></div><div class="win-in"><video class="clip " data-clip muted loop playsinline preload="none" poster="/film/ask.jpg" role="img" aria-label="Zen adds two flights to the calendar, makes a deck and finds a café, one request after another."><source src="/film/ask.mp4" type="video/mp4"></video></div></div></div>
+</article>
+<article class="demo flip" data-demo>
+  <div class="demo-copy"><span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><p class="ask" data-type><span class="ask-full">add coffee with alex at two</span><span class="ask-live" aria-hidden="true"></span></p><h3>it brings its own pointer.</h3><p>Zen glides to each button with a pointer of its own, so you can follow every click. The notch names each step as it happens.</p></div>
+  <div class="demo-frame"><div class="win "><div class="win-bar"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><span class="win-title">own-pointer</span></div><div class="win-in"><video class="clip " data-clip muted loop playsinline preload="none" poster="/film/pointer.jpg" role="img" aria-label="Zen&#x27;s own pointer presses New Event in a calendar while the notch shows each step."><source src="/film/pointer.mp4" type="video/mp4"></video></div></div></div>
+</article>
+<article class="demo" data-demo>
+  <div class="demo-copy"><span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><p class="ask" data-type><span class="ask-full">where do i turn on filevault?</span><span class="ask-live" aria-hidden="true"></span></p><h3>or it shows you where.</h3><p>Ask where something is and Zen points at the real button, with a short caption, one step at a time.</p></div>
+  <div class="demo-frame"><div class="win "><div class="win-bar"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><span class="win-title">system settings</span></div><div class="win-in"><video class="clip " data-clip muted loop playsinline preload="none" poster="/film/show-me.jpg" role="img" aria-label="Zen points at the FileVault button in System Settings."><source src="/film/show-me.mp4" type="video/mp4"></video></div></div></div>
+</article>
+<article class="demo flip" data-demo>
+  <div class="demo-copy"><span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><p class="ask" data-type><span class="ask-full">clear out my duplicate files</span><span class="ask-live" aria-hidden="true"></span></p><h3>it asks before the scary bits.</h3><p>Deleting, sending, buying: Zen stops, outlines what it means to press, and waits for your yes. Deleted files go to the Trash.</p></div>
+  <div class="demo-frame"><div class="win "><div class="win-bar"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><span class="win-title">needs your ok</span></div><div class="win-in"><video class="clip " data-clip muted loop playsinline preload="none" poster="/film/asks-first.jpg" role="img" aria-label="Zen asks before moving 14 files to the Trash."><source src="/film/asks-first.mp4" type="video/mp4"></video></div></div></div>
+</article>
+<article class="demo" data-demo>
+  <div class="demo-copy"><span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><p class="ask" data-type><span class="ask-full">so, um, i think we should, uh, ship it friday</span><span class="ask-live" aria-hidden="true"></span></p><h3>the ums go. your words stay.</h3><p>Hold ⇧⌥ and talk into any text field. Say “make it shorter” right after and Zen rewrites it in place.</p></div>
+  <div class="demo-frame"><div class="win "><div class="win-bar"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><span class="win-title">new message</span></div><div class="win-in"><video class="clip " data-clip muted loop playsinline preload="none" poster="/film/dictate.jpg" role="img" aria-label="Dictation types “So I think we should ship it Friday.” and leaves out the ums."><source src="/film/dictate.mp4" type="video/mp4"></video></div></div></div>
+</article>
+</section>
 
-<section class="story black" id="how" data-story aria-labelledby="how-title">
+<section class="story" id="how" data-story aria-labelledby="how-title">
   <div class="story-pin">
-    <div class="head-split story-head on-dark">
-      <div><p class="eyebrow mint-text">01 · HOW IT WORKS</p><h2 class="h2" id="how-title">One key.<br>Four beats.</h2></div>
-    </div>
+    <div class="section-head"><h2 id="how-title">one key. four beats.</h2></div>
     <div class="story-body">
-      <ol class="beats"><li class="beat" data-beat="0"><span class="n">1</span><div><b>Hold ⌥</b><span>Zen pops out of the notch and its eyes go wide. Or just say “Hey Zen”.</span></div></li><li class="beat" data-beat="1"><span class="n">2</span><div><b>Say it</b><span>Your words appear as you talk. Your voice never leaves the Mac.</span></div></li><li class="beat" data-beat="2"><span class="n">3</span><div><b>Zen works</b><span>Each step shows in a bubble. Keep typing, it won't get in the way.</span></div></li><li class="beat" data-beat="3"><span class="n">4</span><div><b>Done ✓</b><span>A happy face, a short spoken reply, then back to napping.</span></div></li></ol>
+      <ol class="beats"><li class="beat" data-beat="0"><span class="n">1</span><div><b>hold ⌥</b><span>Zen pops out of the notch. Or just say “Hey Zen”.</span></div></li><li class="beat" data-beat="1"><span class="n">2</span><div><b>say it</b><span>Your words appear as you talk. Your voice never leaves the Mac.</span></div></li><li class="beat" data-beat="2"><span class="n">3</span><div><b>zen works</b><span>Each step shows in the notch. Keep typing, it won't get in the way.</span></div></li><li class="beat" data-beat="3"><span class="n">4</span><div><b>done</b><span>A happy face, a short spoken reply, then back to napping.</span></div></li></ol>
       <div class="screen" data-screen aria-hidden="true">
-        <div class="menubar"><b>Finder</b><span>Thu 9:41</span></div>
+        <canvas class="sky" data-sky="dusk"></canvas>
+        <div class="menubar-mini"><b>Finder</b><span>Thu 9:41</span></div>
         <div class="island" data-island><div class="in">
           <div class="i-top"><div class="i-zen"><span class="mini" data-mini></span><i></i></div><div class="i-right" data-right></div></div>
           <div class="i-main" data-main></div>
           <div class="i-foot" data-foot></div>
         </div></div>
         <div class="files"><div class="file"><span class="thumb"></span><span>Screenshot 9.30.png</span></div><div class="file"><span class="thumb"></span><span>Screenshot 9.31.png</span></div><div class="file"><span class="thumb"></span><span>Screenshot 9.32.png</span></div><div class="file"><span class="thumb"></span><span>Screenshot 9.33.png</span></div><div class="file"><span class="thumb"></span><span>Screenshot 9.34.png</span></div><div class="file"><span class="thumb"></span><span>Screenshot 9.35.png</span></div><div class="file"><span class="thumb"></span><span>Screenshot 9.36.png</span></div><div class="file"><span class="thumb"></span><span>Screenshot 9.37.png</span></div></div>
-        <div class="folder" data-folder><svg viewBox="0 0 56 44"><path d="M2 6a3 3 0 0 1 3-3h14l5 5h27a3 3 0 0 1 3 3v28a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3z" fill="#5AA6F0"/><path d="M2 13a3 3 0 0 1 3-3h46a3 3 0 0 1 3 3v26a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3z" fill="#8CC4FA"/></svg><span>Screenshots</span></div>
+        <div class="folder" data-folder><svg class="px " viewBox="0 0 18 13" width="54" height="39" shape-rendering="crispEdges" aria-hidden="true"><path fill="#62BEEA" d="M2 0h6v1h-6zM1 1h8v1h-8zM1 2h15v1h-15zM1 3h16v1h-16zM2 12h14v1h-14z"/><path fill="#8ED9FA" d="M1 5h16v1h-16zM1 6h16v1h-16zM1 7h16v1h-16zM1 8h16v1h-16zM1 9h16v1h-16zM1 10h16v1h-16zM1 11h16v1h-16z"/><path fill="#B4E8FF" d="M1 4h16v1h-16z"/></svg><span>Screenshots</span></div>
         <div class="keyhint"><span class="keycap" data-key>⌥</span><span data-keylabel>HOLD OPTION</span></div>
       </div>
     </div>
   </div>
 </section>
 
-<section class="section" id="features" aria-labelledby="features-title">
-  <div class="wrap">
-    <div class="head-center"><p class="eyebrow">02 · WHAT ZEN CAN DO</p><h2 class="h2" id="features-title">Small cloud.<br>Big helper.</h2></div>
-    <div class="features"><article class="card reveal"><div class="ico bg-amber"><svg class="pixel-icon" viewBox="0 0 8 8" fill="#000" aria-hidden="true"><path d="M4 0h2v1H4zM3 1h2v1H3zM2 2h2v1H2zM1 3h5v1H1zM3 4h2v1H3zM2 5h2v1H2zM1 6h2v1H1zM0 7h2v1H0z"/></svg></div><h3>Does the work</h3><p>Files, apps, tabs, reminders. Zen plans the steps and runs them.</p></article><article class="card reveal"><div class="ico bg-mint"><svg class="pixel-icon" viewBox="0 0 8 8" fill="#000" aria-hidden="true"><path d="M0 0h8v1H0zM0 7h8v1H0zM0 1h1v6H0zM7 1h1v6H7zM5 2h1v1H5zM4 3h1v1H4zM2 3h1v1H2zM3 4h1v1H3z"/></svg></div><h3>Asks first</h3><p>Deleting, sending, buying? Zen stops and waits for your yes.</p></article><article class="card reveal"><div class="ico bg-sky"><svg class="pixel-icon" viewBox="0 0 8 8" fill="#000" aria-hidden="true"><path d="M2 0h6v1H2zM7 1h1v4H7zM1 2h6v1H1zM6 3h1v3H6zM0 4h6v4H0z"/></svg></div><h3>Works in the back</h3><p>Long jobs fold into a tiny live bubble while you keep typing.</p></article><article class="card reveal"><div class="ico bg-pink"><svg class="pixel-icon" viewBox="0 0 8 8" fill="#000" aria-hidden="true"><path d="M0 3h2v2H0zM2 2h1v4H2zM3 1h1v6H3zM5 2h1v1H5zM5 5h1v1H5zM6 3h1v2H6zM7 1h1v1H7zM7 6h1v1H7z"/></svg></div><h3>Talks back</h3><p>A short spoken answer, then the bubble folds away.</p></article><article class="card reveal"><div class="ico bg-amber"><svg class="pixel-icon" viewBox="0 0 8 8" fill="#000" aria-hidden="true"><path d="M2 0h1v2H2zM5 0h1v2H5zM1 2h6v3H1zM2 5h4v1H2zM3 6h2v2H3z"/></svg></div><h3>Your AI plan</h3><p>Plugs into the Claude or ChatGPT plan you already have. No extra AI bill.</p></article><article class="card reveal"><div class="ico bg-mint"><svg class="pixel-icon" viewBox="0 0 8 8" fill="#000" aria-hidden="true"><path d="M2 0h4v1H2zM1 1h1v3H1zM6 1h1v3H6zM0 4h8v4H0z"/><path d="M3 5h2v2H3z" fill="#46E0A0"/></svg></div><h3>Stays on your Mac</h3><p>Your voice turns into text on the Mac. Chats live in a folder you own.</p></article></div>
+<section class="why" aria-label="Why PixelZen is free">
+  <canvas class="ribbon" data-ribbon aria-hidden="true"></canvas>
+  <div class="win note"><div class="win-bar"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><span class="win-title">notes</span></div><div class="win-in"><p>your mac has had a notch since 2021. it has never done a thing.</p>
+    <p>we thought somebody should live there.</p>
+    <p>so we made zen. it hears you on your own mac, works with the ai plan you already have, and goes back to napping when it's done.</p>
+    <p>something that can click for you should be something you can read. <mark>so every line is open source, and it's free.</mark></p>
+    <p>try it, break it, send a pull request.</p>
+    <div class="sign"><span class="faces"><img src="/assets/hpx1107.jpg" alt="" width="36" height="36"><img src="/assets/khtx1505.jpg" alt="" width="36" height="36"></span><span>harsha and karthik,<br>who made zen</span><svg class="px " viewBox="0 0 11 10" width="33" height="30" shape-rendering="crispEdges" aria-hidden="true"><path fill="#FF76BA" d="M1 0h3v1h-3zM7 0h3v1h-3zM0 1h1v1h-1zM3 1h2v1h-2zM6 1h5v1h-5zM0 2h1v1h-1zM3 2h8v1h-8zM0 3h1v1h-1zM2 3h9v1h-9zM0 4h11v1h-11zM1 5h9v1h-9zM2 6h7v1h-7zM3 7h5v1h-5zM4 8h3v1h-3zM5 9h1v1h-1z"/><path fill="#FFB3D8" d="M1 1h2v1h-2zM1 2h2v1h-2zM1 3h1v1h-1z"/></svg></div></div></div>
+</section>
+
+<section class="asks" aria-labelledby="asks-title">
+  <div class="just-ask"><h2 id="asks-title">just ask</h2><div class="just-ask-roll" aria-hidden="true"><span>just ask</span><span>just ask</span><span>just ask</span><span>just ask</span><span>just ask</span><span>just ask</span><span>just ask</span><span>just ask</span><span>just ask</span></div></div>
+  <div class="ask-wall"><article class="win tint-mint reveal"><div class="win-bar"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><span class="win-title">calendar</span></div><div class="win-in"><q>What&#x27;s on today? And move the 3 o&#x27;clock to 4.</q><p>Reads your day out loud, then moves it.</p></div></article><article class="win tint-sky reveal"><div class="win-bar"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><span class="win-title">finder</span></div><div class="win-in"><q>Put every screenshot from this week in one folder.</q><p>Tidies up while you keep typing.</p></div></article><article class="win tint-pink reveal"><div class="win-bar"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><span class="win-title">mail</span></div><div class="win-in"><q>Draft a reply to Priya saying Friday works.</q><p>Writes it, then asks before sending.</p></div></article><article class="win tint-amber reveal"><div class="win-bar"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><span class="win-title">chrome</span></div><div class="win-in"><q>Close all my tabs and remind me to call Mom at 9.</q><p>Clears the desk. Then naps too.</p></div></article><article class="win tint-violet reveal"><div class="win-bar"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><span class="win-title">preview</span></div><div class="win-in"><q>Summarize this.</q><p>Reads the whole document, not just the part on screen.</p></div></article><article class="win tint-mint reveal"><div class="win-bar"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><span class="win-title">terminal</span></div><div class="win-in"><q>Run the tests and fix the one that fails.</q><p>Runs in the background. Ask how it&#x27;s going any time.</p></div></article><article class="win tint-pink reveal"><div class="win-bar"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><span class="win-title">figma</span></div><div class="win-in"><q>Make this one blue.</q><p>Hover and say “this”. Zen knows what&#x27;s under your pointer.</p></div></article><article class="win tint-amber reveal"><div class="win-bar"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><span class="win-title">notes</span></div><div class="win-in"><q>Make it shorter.</q><p>Rewrites what you just dictated, right where it is.</p></div></article><article class="win tint-sky reveal"><div class="win-bar"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><span class="win-title">zen</span></div><div class="win-in"><q>Remember that I prefer Chrome.</q><p>Kept in a folder on your Mac that you can open and edit.</p></div></article></div>
+</section>
+
+<section class="skyline" id="free" aria-labelledby="free-title">
+  <canvas class="sky" data-sky aria-hidden="true"></canvas>
+  <div class="skyline-in">
+    <div class="section-head"><h2 id="free-title">free. and open source.</h2><p>No plans to compare. Here's all of it.</p></div>
+    <div class="trio">
+      <div class="win reveal"><div class="win-bar"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><span class="win-title">pixelzen</span></div><div class="win-in"><h3>the app</h3><b class="huge">$0</b><p class="per">forever, no card needed</p><a class="btn" href="/download" data-download>get it</a><ul class="ticks"><li>every feature</li><li>every update</li><li>up to 10 Macs on one account</li><li>nothing to cancel</li></ul></div></div>
+      <div class="win reveal"><div class="win-bar"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><span class="win-title">source</span></div><div class="win-in"><h3>the code</h3><b class="huge">100%</b><p class="per">on github, under the AGPL-3.0</p><a class="btn btn-blue" href="/github/">read it</a><ul class="ticks"><li>the Mac app, in Swift</li><li>zen’s brain, in TypeScript</li><li>this site and its sign-in</li><li>one script to build it all</li></ul></div></div>
+      <div class="win reveal"><div class="win-bar"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><span class="win-title">your ai</span></div><div class="win-in"><h3>the thinking</h3><b class="huge">yours</b><p class="per">the plan you already pay for</p><a class="btn" href="/install/">what you need</a><ul class="ticks"><li>Claude Pro or Max</li><li>or ChatGPT Plus or Pro</li><li>we never see your password</li><li>we never bill you for AI</li></ul></div></div>
+    </div>
+    <div class="win term reveal"><div class="win-bar"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><span class="win-title">terminal</span><button class="copy" type="button" data-copy="git clone https://github.com/harshapalegar/pixelzen.git
+cd pixelzen
+./build.sh --install --run">copy</button></div><pre class="win-in" tabindex="0" aria-label="terminal"><span class="t-say">or build it yourself</span>
+<span class="t-cmd">git clone https://github.com/harshapalegar/pixelzen.git</span>
+<span class="t-cmd">cd pixelzen</span>
+<span class="t-cmd">./build.sh --install --run</span>
+<span class="t-out">builds the app and zen-brain, then opens PixelZen</span>
+</pre></div>
   </div>
 </section>
 
-<section class="section chalk" id="day" aria-labelledby="day-title">
-  <div class="wrap">
-    <div class="head-split"><div><p class="eyebrow">03 · A DAY WITH ZEN</p><h2 class="h2" id="day-title">9 to 5,<br>and after.</h2></div>
-      <p class="sub">The kind of things you'll say to Zen. One key, a few words, back to what you were doing.</p></div>
-    <div class="day"><div class="slot reveal"><div class="time"><b>08:30</b></div><div class="say"><small>MORNING · YOU SAY</small><q>What's on my calendar? And move the 3 o'clock to 4.</q><p><img src="/assets/zen-happy.svg" alt="">Reads your day out loud and moves it.</p></div></div><div class="slot reveal"><div class="time"><b>11:00</b></div><div class="say"><small>DEEP WORK · YOU SAY</small><q>Put every screenshot from this week in one folder.</q><p><img src="/assets/zen-listen.svg" alt="">Tidies up while you keep typing.</p></div></div><div class="slot reveal"><div class="time"><b>15:00</b></div><div class="say"><small>MEETINGS · YOU SAY</small><q>Draft a reply to Priya saying Friday works.</q><p><img src="/assets/zen-happy.svg" alt="">Writes it, then asks before sending.</p></div></div><div class="slot reveal"><div class="time"><b>21:30</b></div><div class="say"><small>EVENING · YOU SAY</small><q>Close all my tabs and remind me to call Mom at 9.</q><p><img src="/assets/zen.svg" alt="">Clears the desk. Then it naps too.</p></div></div></div>
-  </div>
-</section>
-
-<section class="section" id="pricing" aria-labelledby="pricing-title">
-  <div class="wrap price-split">
-    <div class="copy">
-      <p class="eyebrow">04 · PRICE</p>
-      <h2 class="h2" id="pricing-title">Free.<br>And open source.</h2>
-      <p class="sub">Every feature, every update, on every Mac you sign in on. No trial, no card, no subscription. The whole app is on GitHub under the GNU AGPL v3: read it, build it, change it, and keep what you share open too.</p>
-      <div style="display:flex;gap:16px;flex-wrap:wrap"><a class="btn btn-amber" href="/download" data-hire>GET ZEN FREE →</a><a class="btn" href="https://github.com/harshapalegar/pixelzen" target="_blank" rel="noopener">VIEW ON GITHUB</a></div>
-    </div>
-    <div class="rows">
-      <div class="row reveal"><div class="who"><b>PIXELZEN</b><span>EVERY FEATURE · EVERY MAC</span></div><span class="amt">$0</span><a class="btn btn-amber" data-hire href="/download">GET IT</a></div>
-      <div class="row dark reveal"><div class="who"><b>SOURCE CODE</b><span>SWIFT + TYPESCRIPT · AGPL-3.0</span></div><span class="amt">AGPL</span><a class="btn btn-amber" href="https://github.com/harshapalegar/pixelzen" target="_blank" rel="noopener">GITHUB</a></div>
-      <div class="row reveal"><div class="who"><b>YOUR VOICE</b><span>ON-DEVICE MODELS ONLY</span></div><span class="amt">LOCAL</span><a class="btn" href="/privacy/">PRIVACY</a></div>
-      <p class="needs-ai">Zen needs your own Claude (Pro or Max) or ChatGPT (Plus or Pro) subscription to think with. PixelZen never bills you for AI.</p>
-    </div>
-  </div>
+<section class="section narrow" id="faq" aria-labelledby="faq-title">
+  <div class="section-head"><h2 id="faq-title">questions, answered</h2><p>Something else? <a href="mailto:hello@pixelzen.app">hello@pixelzen.app</a>. A person writes back.</p></div>
+  <div class="faq"><details open><summary>what is pixelzen?</summary><div><p>A voice assistant that lives in your Mac's notch. Hold Option (or say “Hey Zen”), say what you need, and Zen, a small cloud, does it on your Mac: apps, files, the browser, your screen. Then it tells you when it's done.</p></div></details><details><summary>is it really free?</summary><div><p>Yes. Every feature and every update, on up to 10 Macs. No trial, no paid tier, no card. Zen thinks with the Claude Pro or Max plan, or the ChatGPT Plus or Pro plan, you already pay for.</p></div></details><details><summary>is my voice private?</summary><div><p>Your voice never leaves your Mac. Open-source models on the Mac itself turn speech into text and give Zen its voice. Settings, memories and conversations are plain files in <code>~/.pixelzen</code>. What you ask goes to Claude or ChatGPT, on your own account.</p></div></details><details><summary>does zen watch my screen?</summary><div><p>No. Zen looks only when a request needs it, and never records in the background. Password fields are blacked out, and nothing is read while the Mac is locked.</p></div></details><details><summary>is it always listening?</summary><div><p>Only if you turn on “Hey Zen”. Otherwise the microphone is on while you talk with Zen and off a few seconds later. With “Hey Zen” on, what it hears is checked on your Mac, kept in memory for a few seconds, and never saved or sent.</p></div></details><details><summary>can it do something i didn't ask for?</summary><div><p>Zen acts on what you ask, and stops before anything risky like deleting, sending or buying. You choose how much it may do on its own in Settings → Privacy. Move your mouse and it lets go at once.</p></div></details><details><summary>do i need a mac with a notch?</summary><div><p>No. It's made for the notch and the new MacBook Pro's camera island, and works on any Apple silicon Mac on macOS 14 or later. Without a notch, Zen sits in a small island at the top of your screen.</p></div></details><details><summary>why do i sign in?</summary><div><p>So your Macs share one account and we can tell you when a new one starts using it. It's your email and nothing else. <a href="/privacy/#account">Privacy</a> has the details.</p></div></details></div>
 </section>
 </main>
-<dialog class="hire try" id="hire" aria-labelledby="hire-title">
-  <img class="hire-zen" src="/assets/zen-happy.svg" alt="" width="130" height="130">
-  <form method="dialog"><button class="hire-close" aria-label="Close">×</button></form>
+<dialog class="hire" id="hire" aria-labelledby="hire-title">
+  <div class="win-bar"><form method="dialog"><button class="hire-close" aria-label="Close"></button></form><span class="win-title">get zen</span></div>
   <div class="hire-in">
     <div class="hire-head">
-      <p class="eyebrow" style="color:var(--ink-4)" data-try-eyebrow>GET ZEN · FREE AND OPEN SOURCE</p>
-      <div class="free-day"><strong>PIXELZEN<br>IS FREE</strong><span>NO TRIAL · NO CARD · NO CATCH</span></div>
-      <h2 id="hire-title" data-try-title>Get Zen <mark>free, for good.</mark></h2>
-      <p class="hire-note" data-hire-note hidden></p>
-      <p data-try-sub>Download PixelZen and sign in with Google or your email. Every feature works on every Mac you sign in on, and the code is on GitHub.</p>
+      <img class="hire-zen" src="/assets/zen-happy.svg" alt="" width="96" height="96">
+      <div>
+        <p class="eyebrow" data-try-eyebrow>FREE AND OPEN SOURCE</p>
+        <h2 id="hire-title" data-try-title>zen is free, for good.</h2>
+        <p class="hire-note" data-hire-note hidden></p>
+        <p data-try-sub>Download PixelZen and sign in with Google or your email. Every feature works on every Mac you sign in on, up to 10.</p>
+      </div>
     </div>
     <ol class="try-steps">
       <li><span class="n">1</span><b>Download</b><span>Drag PixelZen into Applications and open it.</span></li>
-      <li><span class="n">2</span><b>Sign in</b><span>With Google or your email. The same account works on all your Macs.</span></li>
+      <li><span class="n">2</span><b>Sign in</b><span>With Google or your email. One account for all your Macs.</span></li>
       <li><span class="n">3</span><b>Hold ⌥, say hi</b><span>Zen uses the Claude or ChatGPT plan you already have.</span></li>
     </ol>
     <div class="try-cta">
-      <a class="btn btn-amber btn-dl" href="/download" data-download><svg class="pixel-icon" viewBox="0 0 8 8" fill="#000" aria-hidden="true"><path d="M3 0h2v4H3zM1 3h1v1H1zM6 3h1v1H6zM2 4h1v1H2zM5 4h1v1H5zM3 5h2v1H3zM0 6h1v2H0zM7 6h1v2H7zM0 7h8v1H0z"/></svg><span data-try-btn>DOWNLOAD NOW</span></a>
-      <span class="try-req">FREE TO DOWNLOAD · MACOS 14+ · APPLE SILICON</span>
+      <a class="btn btn-blue" href="/download" data-download><svg class="pixel-icon" viewBox="0 0 8 8" fill="currentColor" aria-hidden="true"><path d="M3 0h2v4H3zM1 3h1v1H1zM6 3h1v1H6zM2 4h1v1H2zM5 4h1v1H5zM3 5h2v1H3zM0 6h1v2H0zM7 6h1v2H7zM0 7h8v1H0z"/></svg><span data-try-btn>download for mac</span></a>
+      <a class="btn" href="/github/"><svg class="gh" viewBox="0 0 16 16" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8"/></svg><span>see the code</span></a>
     </div>
-    <p class="try-web">Rather build it yourself? <a href="https://github.com/harshapalegar/pixelzen" target="_blank" rel="noopener">The source is on GitHub</a> under the AGPL-3.0.</p>
-    <div class="assure"><span><b>FREE</b></span><span>OPEN SOURCE</span><span>AGPL-3.0</span><a href="/pricing/">WHY FREE →</a></div>
+    <p class="try-req">macOS 14 or later · Apple silicon · no card, no trial</p>
   </div>
 </dialog>
 <footer class="site-footer">
-  <canvas class="dissolve" data-dissolve aria-hidden="true"></canvas>
   <div class="foot-cta">
-    <div class="foot-hi"><img class="foot-zen" src="/assets/zen-happy.svg" alt="" width="104" height="104"><h2>Zen is waiting<br>in your notch.</h2></div>
-    <a class="btn btn-amber" href="/download" data-hire>GET ZEN FREE →</a>
+    <img class="foot-zen" src="/assets/zen-happy.svg" alt="" width="104" height="104">
+    <h2>zen is waiting in your notch.</h2>
+    <div class="cta"><a class="btn btn-blue" href="/download" data-download><svg class="pixel-icon" viewBox="0 0 8 8" fill="currentColor" aria-hidden="true"><path d="M3 0h2v4H3zM1 3h1v1H1zM6 3h1v1H6zM2 4h1v1H2zM5 4h1v1H5zM3 5h2v1H3zM0 6h1v2H0zM7 6h1v2H7zM0 7h8v1H0z"/></svg><span>download for mac</span></a><a class="btn" href="https://github.com/harshapalegar/pixelzen" target="_blank" rel="noopener"><svg class="gh" viewBox="0 0 16 16" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8"/></svg><span>star it on github</span></a></div>
   </div>
   <div class="foot-main">
     <div class="foot-brand">
-      <canvas data-wordmark width="300" height="66" role="img" aria-label="PixelZen"></canvas><span class="fallback">PIXELZEN</span>
-      <p>Zen lives in your Mac's notch. Hold Option or say “Hey Zen”. Ask, done.</p>
       <form class="notes" data-notes novalidate>
-        <label for="notes-email">ZEN'S NOTES · NEWS, TIPS, RELEASES</label>
-        <div class="notes-row"><input id="notes-email" type="email" name="email" required autocomplete="email" placeholder="you@example.com"><input class="notes-hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true"><button class="btn btn-amber" type="submit">SIGN UP</button></div>
-        <small data-notes-msg>Now and then, never spam. One-click unsubscribe. <a href="/privacy/#email">Privacy</a></small>
+        <label for="notes-email">zen's notes</label>
+        <p>News, tips and releases. Now and then, never spam.</p>
+        <div class="notes-row"><input id="notes-email" type="email" name="email" required autocomplete="email" placeholder="you@example.com"><input class="notes-hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true"><button class="btn small" type="submit">sign up</button></div>
+        <small data-notes-msg>One-click unsubscribe. <a href="/privacy/#email">Privacy</a></small>
       </form>
-      <div class="founders">
-        <a class="by-chip" href="https://x.com/hpx1107" target="_blank" rel="noopener"><img src="/assets/hpx1107.jpg" alt="" width="40" height="40"><span><small>CO-FOUNDER</small><b>HARSHA PALEGAR</b></span></a>
-        <a class="by-chip" href="https://x.com/khtx1505" target="_blank" rel="noopener"><img src="/assets/khtx1505.jpg" alt="" width="40" height="40"><span><small>CO-FOUNDER</small><b>KARTHIK</b></span></a>
-      </div>
     </div>
-    <div class="foot-col"><h4>PRODUCT</h4><a href="/#how">How it works</a><a href="/#features">Features</a><a href="/pricing/">Free &amp; open source</a><a href="https://github.com/harshapalegar/pixelzen" target="_blank" rel="noopener">GitHub</a><a href="/download" data-download>Download</a><a href="/changelog/">Changelog</a><a href="/roadmap/">Roadmap</a></div>
-    <div class="foot-col"><h4>HELP</h4><a href="/support/">Support</a><a href="/install/">Install help</a><a href="mailto:hello@pixelzen.app">Email us</a></div>
-    <div class="foot-col"><h4>LEGAL</h4><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a><a href="https://github.com/harshapalegar/pixelzen/blob/main/LICENSE" target="_blank" rel="noopener">License (AGPL-3.0)</a></div>
+    <div class="foot-col"><h3>product</h3><a href="/#features">features</a><a href="/#how">how it works</a><a href="/download" data-download>download</a><a href="/changelog/">changelog</a><a href="/roadmap/">roadmap</a></div>
+    <div class="foot-col"><h3>open source</h3><a href="/github/">the code</a><a href="https://github.com/harshapalegar/pixelzen" target="_blank" rel="noopener">github</a><a href="https://github.com/harshapalegar/pixelzen/issues" target="_blank" rel="noopener">issues</a><a href="https://github.com/harshapalegar/pixelzen/blob/main/LICENSE" target="_blank" rel="noopener">license</a></div>
+    <div class="foot-col"><h3>help</h3><a href="/support/">support</a><a href="/install/">install help</a><a href="mailto:hello@pixelzen.app">email us</a><a href="/privacy/">privacy</a><a href="/terms/">terms</a></div>
+    <div class="foot-col"><h3>made by</h3>
+      <a class="by" href="https://x.com/hpx1107" target="_blank" rel="noopener"><img src="/assets/hpx1107.jpg" alt="" width="28" height="28">harsha palegar</a>
+      <a class="by" href="https://x.com/khtx1505" target="_blank" rel="noopener"><img src="/assets/khtx1505.jpg" alt="" width="28" height="28">karthik</a>
+    </div>
   </div>
+  <canvas class="wordmark" data-wordmark aria-hidden="true"></canvas>
   <div class="game" data-game tabindex="0" role="application" aria-label="Zen runner. Press Space or tap to jump.">
     <canvas></canvas>
     <span class="score" data-score></span>
-    <p class="hint" data-hint>PLAY WHILE YOU WAIT · PRESS SPACE TO START</p>
+    <p class="hint" data-hint>PLAY WHILE IT DOWNLOADS · <span class="if-keys">PRESS SPACE</span><span class="if-touch">TAP</span> TO START</p>
   </div>
   <div class="credit">
-    <span>© 2026 PixelZen · Free and open source under the GNU AGPL v3</span>
-    <span>Claude and ChatGPT are trademarks of their owners. PixelZen is not affiliated with Anthropic or OpenAI.</span>
+    <span>© 2026 PixelZen · free and open source under the GNU AGPL v3</span>
+    <span>Claude, ChatGPT and Skydive are trademarks of their owners. PixelZen is not affiliated with Anthropic or OpenAI.</span>
   </div>
 </footer>
 </body>

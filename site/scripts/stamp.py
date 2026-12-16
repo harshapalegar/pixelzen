@@ -5,7 +5,7 @@ import re
 from pathlib import Path
 
 PUBLIC = Path(__file__).resolve().parent.parent / "public"
-ASSETS = ["styles.css", "app.js", "home.js", "footer.js", "account.js"]
+ASSETS = ["styles.css", "zen.js", "app.js", "home.js", "footer.js", "account.js"]
 versions = {a: hashlib.sha256((PUBLIC / a).read_bytes()).hexdigest()[:10] for a in ASSETS}
 
 for page in PUBLIC.rglob("*.html"):

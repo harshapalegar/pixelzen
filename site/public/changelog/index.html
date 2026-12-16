@@ -19,30 +19,42 @@
   <meta name="twitter:title" content="Changelog · PixelZen">
   <meta name="twitter:description" content="Every PixelZen release, newest first: what changed and when.">
   <meta name="twitter:image" content="https://pixelzen.app/og.png">
-  <meta name="theme-color" content="#000000">
+  <meta name="theme-color" content="#F5F5F3">
   <link rel="icon" type="image/png" sizes="32x32" href="/assets/icon/zen-32.png">
   <link rel="icon" type="image/png" sizes="64x64" href="/favicon.png">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="manifest" href="/site.webmanifest">
   <link rel="preload" href="/fonts/VT323-Regular.ttf" as="font" type="font/ttf" crossorigin>
-  <link rel="stylesheet" href="/styles.css?v=5bf1a13562">
-  <script src="/app.js?v=1c0eec0c3d" defer></script>
-  <script src="/footer.js?v=0f4448abb1" defer></script>
+  <link rel="stylesheet" href="/styles.css?v=cc640f1a10">
+  <script>try{if(localStorage.getItem("pz-night")==="1")document.documentElement.dataset.night=""}catch{}</script>
+  <script src="/zen.js?v=c42a4d8e6c" defer></script>
+  <script src="/app.js?v=8aca240b6a" defer></script>
+  <script src="/footer.js?v=9167bdb882" defer></script>
   <script defer data-website-id="pixelzen-web" data-api="/zen/p" src="/zen/z.js"></script>
 </head>
 <body>
 <a class="skip-link" href="#content">Skip to content</a>
-<header class="site-header">
-  <nav class="notch" aria-label="Main">
-    <a class="brand" href="/" aria-label="PixelZen home"><img src="/assets/zen.svg" alt="" width="44" height="44"><span>PIXELZEN</span></a>
-    <div class="nav-links" id="nav-links"><div><a href="/pricing/">Open source</a><a href="/download" data-download>Download</a><a href="/support/">Support</a><a href="/changelog/" aria-current="page">Changelog</a><a href="/roadmap/">Roadmap</a><a class="nav-signin" href="/signin/" data-signin>Sign in</a></div></div>
-    <button class="nav-menu" type="button" aria-label="Menu" aria-expanded="false" aria-controls="nav-links"><span></span></button>
+<header class="menubar">
+  <nav class="bar-left" aria-label="Main">
+    <a class="brand" href="/">pixelzen</a>
+    <div class="nav-links" id="nav-links"><a href="/#features">features</a><a href="/github/">github</a><a href="/changelog/" aria-current="page">changelog</a><a href="/roadmap/">roadmap</a><a href="/support/">support</a><a class="nav-signin" href="/signin/" data-signin>sign in</a></div>
   </nav>
-  <div class="notch-lights" id="notch-lights" aria-hidden="true"></div>
+  <button class="notch" type="button" id="notch" aria-label="Zen. Hold Option, or press here, to ask for something">
+    <span class="notch-top"><span class="notch-zen" data-notch-zen></span><span class="notch-right" data-notch-right></span></span>
+    <span class="notch-body" data-notch-body></span>
+  </button>
+  <p class="sr" role="status" data-notch-live></p>
+  <div class="bar-right">
+    <button class="lamp" type="button" data-lamp aria-label="Turn the lights off" aria-pressed="false"><svg class="px moon" viewBox="0 0 8 8" width="16" height="16" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M2 0h3v1h-3zM1 1h3v1h-3zM0 2h3v1h-3zM0 3h3v1h-3zM0 4h3v1h-3zM7 4h1v1h-1zM0 5h4v1h-4zM6 5h2v1h-2zM1 6h6v1h-6zM2 7h4v1h-4z"/></svg><svg class="px sun" viewBox="0 0 8 8" width="16" height="16" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M3 0h2v1h-2zM1 1h1v1h-1zM6 1h1v1h-1zM3 2h2v1h-2zM0 3h1v1h-1zM2 3h4v1h-4zM7 3h1v1h-1zM0 4h1v1h-1zM2 4h4v1h-4zM7 4h1v1h-1zM3 5h2v1h-2zM1 6h1v1h-1zM6 6h1v1h-1zM3 7h2v1h-2z"/></svg></button>
+    <span class="bar-icons" aria-hidden="true"><svg class="px " viewBox="0 0 9 7" width="18" height="14" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M2 0h5v1h-5zM1 1h1v1h-1zM7 1h1v1h-1zM0 2h1v1h-1zM3 2h3v1h-3zM8 2h1v1h-1zM2 3h1v1h-1zM6 3h1v1h-1zM4 4h1v1h-1zM3 5h3v1h-3zM4 6h1v1h-1z"/></svg><svg class="px " viewBox="0 0 13 7" width="26" height="14" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M0 0h12v1h-12zM0 1h1v1h-1zM11 1h1v1h-1zM0 2h1v1h-1zM2 2h7v1h-7zM11 2h2v1h-2zM0 3h1v1h-1zM2 3h7v1h-7zM11 3h2v1h-2zM0 4h1v1h-1zM2 4h7v1h-7zM11 4h2v1h-2zM0 5h1v1h-1zM11 5h1v1h-1zM0 6h12v1h-12z"/></svg></span>
+    <time class="clock" data-clock aria-hidden="true"></time>
+    <a class="bar-get" href="/download" data-download>get pixelzen</a>
+    <button class="nav-menu" type="button" aria-label="Menu" aria-expanded="false" aria-controls="nav-links"><span></span></button>
+  </div>
 </header>
 <main id="content" class="page">
 <div class="wrap">
-  <div class="page-hero"><p class="eyebrow">CHANGELOG</p><h1>What's new<br>in PixelZen.</h1><p>Every release, newest first. Zen updates itself: a new version installs while it's quiet, and your settings stay put.</p></div>
+  <div class="page-hero"><h1>what's new in pixelzen</h1><p>Every release, newest first. Zen updates itself: a new version installs while it's quiet, and your settings stay put.</p></div>
   <ol class="changelog">
   <li class="release" id="v1-5-0">
     <div class="release-meta"><a class="release-version" href="#v1-5-0">1.5.0</a><time datetime="2026-12-16">16 Dec 2026</time><span class="release-build">BUILD 160</span><span class="release-tag">LATEST</span></div>
@@ -159,62 +171,62 @@
   </ol>
 </div>
 </main>
-<dialog class="hire try" id="hire" aria-labelledby="hire-title">
-  <img class="hire-zen" src="/assets/zen-happy.svg" alt="" width="130" height="130">
-  <form method="dialog"><button class="hire-close" aria-label="Close">×</button></form>
+<dialog class="hire" id="hire" aria-labelledby="hire-title">
+  <div class="win-bar"><form method="dialog"><button class="hire-close" aria-label="Close"></button></form><span class="win-title">get zen</span></div>
   <div class="hire-in">
     <div class="hire-head">
-      <p class="eyebrow" style="color:var(--ink-4)" data-try-eyebrow>GET ZEN · FREE AND OPEN SOURCE</p>
-      <div class="free-day"><strong>PIXELZEN<br>IS FREE</strong><span>NO TRIAL · NO CARD · NO CATCH</span></div>
-      <h2 id="hire-title" data-try-title>Get Zen <mark>free, for good.</mark></h2>
-      <p class="hire-note" data-hire-note hidden></p>
-      <p data-try-sub>Download PixelZen and sign in with Google or your email. Every feature works on every Mac you sign in on, and the code is on GitHub.</p>
+      <img class="hire-zen" src="/assets/zen-happy.svg" alt="" width="96" height="96">
+      <div>
+        <p class="eyebrow" data-try-eyebrow>FREE AND OPEN SOURCE</p>
+        <h2 id="hire-title" data-try-title>zen is free, for good.</h2>
+        <p class="hire-note" data-hire-note hidden></p>
+        <p data-try-sub>Download PixelZen and sign in with Google or your email. Every feature works on every Mac you sign in on, up to 10.</p>
+      </div>
     </div>
     <ol class="try-steps">
       <li><span class="n">1</span><b>Download</b><span>Drag PixelZen into Applications and open it.</span></li>
-      <li><span class="n">2</span><b>Sign in</b><span>With Google or your email. The same account works on all your Macs.</span></li>
+      <li><span class="n">2</span><b>Sign in</b><span>With Google or your email. One account for all your Macs.</span></li>
       <li><span class="n">3</span><b>Hold ⌥, say hi</b><span>Zen uses the Claude or ChatGPT plan you already have.</span></li>
     </ol>
     <div class="try-cta">
-      <a class="btn btn-amber btn-dl" href="/download" data-download><svg class="pixel-icon" viewBox="0 0 8 8" fill="#000" aria-hidden="true"><path d="M3 0h2v4H3zM1 3h1v1H1zM6 3h1v1H6zM2 4h1v1H2zM5 4h1v1H5zM3 5h2v1H3zM0 6h1v2H0zM7 6h1v2H7zM0 7h8v1H0z"/></svg><span data-try-btn>DOWNLOAD NOW</span></a>
-      <span class="try-req">FREE TO DOWNLOAD · MACOS 14+ · APPLE SILICON</span>
+      <a class="btn btn-blue" href="/download" data-download><svg class="pixel-icon" viewBox="0 0 8 8" fill="currentColor" aria-hidden="true"><path d="M3 0h2v4H3zM1 3h1v1H1zM6 3h1v1H6zM2 4h1v1H2zM5 4h1v1H5zM3 5h2v1H3zM0 6h1v2H0zM7 6h1v2H7zM0 7h8v1H0z"/></svg><span data-try-btn>download for mac</span></a>
+      <a class="btn" href="/github/"><svg class="gh" viewBox="0 0 16 16" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8"/></svg><span>see the code</span></a>
     </div>
-    <p class="try-web">Rather build it yourself? <a href="https://github.com/harshapalegar/pixelzen" target="_blank" rel="noopener">The source is on GitHub</a> under the AGPL-3.0.</p>
-    <div class="assure"><span><b>FREE</b></span><span>OPEN SOURCE</span><span>AGPL-3.0</span><a href="/pricing/">WHY FREE →</a></div>
+    <p class="try-req">macOS 14 or later · Apple silicon · no card, no trial</p>
   </div>
 </dialog>
 <footer class="site-footer">
-  <canvas class="dissolve" data-dissolve aria-hidden="true"></canvas>
   <div class="foot-cta">
-    <div class="foot-hi"><img class="foot-zen" src="/assets/zen-happy.svg" alt="" width="104" height="104"><h2>Zen is waiting<br>in your notch.</h2></div>
-    <a class="btn btn-amber" href="/download" data-hire>GET ZEN FREE →</a>
+    <img class="foot-zen" src="/assets/zen-happy.svg" alt="" width="104" height="104">
+    <h2>zen is waiting in your notch.</h2>
+    <div class="cta"><a class="btn btn-blue" href="/download" data-download><svg class="pixel-icon" viewBox="0 0 8 8" fill="currentColor" aria-hidden="true"><path d="M3 0h2v4H3zM1 3h1v1H1zM6 3h1v1H6zM2 4h1v1H2zM5 4h1v1H5zM3 5h2v1H3zM0 6h1v2H0zM7 6h1v2H7zM0 7h8v1H0z"/></svg><span>download for mac</span></a><a class="btn" href="https://github.com/harshapalegar/pixelzen" target="_blank" rel="noopener"><svg class="gh" viewBox="0 0 16 16" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8"/></svg><span>star it on github</span></a></div>
   </div>
   <div class="foot-main">
     <div class="foot-brand">
-      <canvas data-wordmark width="300" height="66" role="img" aria-label="PixelZen"></canvas><span class="fallback">PIXELZEN</span>
-      <p>Zen lives in your Mac's notch. Hold Option or say “Hey Zen”. Ask, done.</p>
       <form class="notes" data-notes novalidate>
-        <label for="notes-email">ZEN'S NOTES · NEWS, TIPS, RELEASES</label>
-        <div class="notes-row"><input id="notes-email" type="email" name="email" required autocomplete="email" placeholder="you@example.com"><input class="notes-hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true"><button class="btn btn-amber" type="submit">SIGN UP</button></div>
-        <small data-notes-msg>Now and then, never spam. One-click unsubscribe. <a href="/privacy/#email">Privacy</a></small>
+        <label for="notes-email">zen's notes</label>
+        <p>News, tips and releases. Now and then, never spam.</p>
+        <div class="notes-row"><input id="notes-email" type="email" name="email" required autocomplete="email" placeholder="you@example.com"><input class="notes-hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true"><button class="btn small" type="submit">sign up</button></div>
+        <small data-notes-msg>One-click unsubscribe. <a href="/privacy/#email">Privacy</a></small>
       </form>
-      <div class="founders">
-        <a class="by-chip" href="https://x.com/hpx1107" target="_blank" rel="noopener"><img src="/assets/hpx1107.jpg" alt="" width="40" height="40"><span><small>CO-FOUNDER</small><b>HARSHA PALEGAR</b></span></a>
-        <a class="by-chip" href="https://x.com/khtx1505" target="_blank" rel="noopener"><img src="/assets/khtx1505.jpg" alt="" width="40" height="40"><span><small>CO-FOUNDER</small><b>KARTHIK</b></span></a>
-      </div>
     </div>
-    <div class="foot-col"><h4>PRODUCT</h4><a href="/#how">How it works</a><a href="/#features">Features</a><a href="/pricing/">Free &amp; open source</a><a href="https://github.com/harshapalegar/pixelzen" target="_blank" rel="noopener">GitHub</a><a href="/download" data-download>Download</a><a href="/changelog/">Changelog</a><a href="/roadmap/">Roadmap</a></div>
-    <div class="foot-col"><h4>HELP</h4><a href="/support/">Support</a><a href="/install/">Install help</a><a href="mailto:hello@pixelzen.app">Email us</a></div>
-    <div class="foot-col"><h4>LEGAL</h4><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a><a href="https://github.com/harshapalegar/pixelzen/blob/main/LICENSE" target="_blank" rel="noopener">License (AGPL-3.0)</a></div>
+    <div class="foot-col"><h3>product</h3><a href="/#features">features</a><a href="/#how">how it works</a><a href="/download" data-download>download</a><a href="/changelog/">changelog</a><a href="/roadmap/">roadmap</a></div>
+    <div class="foot-col"><h3>open source</h3><a href="/github/">the code</a><a href="https://github.com/harshapalegar/pixelzen" target="_blank" rel="noopener">github</a><a href="https://github.com/harshapalegar/pixelzen/issues" target="_blank" rel="noopener">issues</a><a href="https://github.com/harshapalegar/pixelzen/blob/main/LICENSE" target="_blank" rel="noopener">license</a></div>
+    <div class="foot-col"><h3>help</h3><a href="/support/">support</a><a href="/install/">install help</a><a href="mailto:hello@pixelzen.app">email us</a><a href="/privacy/">privacy</a><a href="/terms/">terms</a></div>
+    <div class="foot-col"><h3>made by</h3>
+      <a class="by" href="https://x.com/hpx1107" target="_blank" rel="noopener"><img src="/assets/hpx1107.jpg" alt="" width="28" height="28">harsha palegar</a>
+      <a class="by" href="https://x.com/khtx1505" target="_blank" rel="noopener"><img src="/assets/khtx1505.jpg" alt="" width="28" height="28">karthik</a>
+    </div>
   </div>
+  <canvas class="wordmark" data-wordmark aria-hidden="true"></canvas>
   <div class="game" data-game tabindex="0" role="application" aria-label="Zen runner. Press Space or tap to jump.">
     <canvas></canvas>
     <span class="score" data-score></span>
-    <p class="hint" data-hint>PLAY WHILE YOU WAIT · PRESS SPACE TO START</p>
+    <p class="hint" data-hint>PLAY WHILE IT DOWNLOADS · <span class="if-keys">PRESS SPACE</span><span class="if-touch">TAP</span> TO START</p>
   </div>
   <div class="credit">
-    <span>© 2026 PixelZen · Free and open source under the GNU AGPL v3</span>
-    <span>Claude and ChatGPT are trademarks of their owners. PixelZen is not affiliated with Anthropic or OpenAI.</span>
+    <span>© 2026 PixelZen · free and open source under the GNU AGPL v3</span>
+    <span>Claude, ChatGPT and Skydive are trademarks of their owners. PixelZen is not affiliated with Anthropic or OpenAI.</span>
   </div>
 </footer>
 </body>

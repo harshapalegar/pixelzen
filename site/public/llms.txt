@@ -10,7 +10,7 @@
 ## Pages
 
 - [Home](https://pixelzen.app/): what Zen does and how it works
-- [Free and open source](https://pixelzen.app/pricing/): what free means, the source code, common questions
+- [On GitHub](https://pixelzen.app/github/): the source code, how to build it, how it fits together, the license in plain words
 - [Download](https://pixelzen.app/install/): install steps and requirements
 - [Support](https://pixelzen.app/support/): common questions and fixes
 - [Changelog](https://pixelzen.app/changelog/): every release, newest first

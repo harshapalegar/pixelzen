@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>On GitHub · PixelZen</title>
+  <meta name="description" content="PixelZen is free and open source under the AGPL-3.0. Read every line, build it with one script, and send a change.">
+  <link rel="canonical" href="https://pixelzen.app/github/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="PixelZen">
+  <meta property="og:url" content="https://pixelzen.app/github/">
+  <meta property="og:title" content="On GitHub · PixelZen">
+  <meta property="og:description" content="PixelZen is free and open source under the AGPL-3.0. Read every line, build it with one script, and send a change.">
+  <meta property="og:image" content="https://pixelzen.app/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Zen, a small blue cloud, next to the words: Hold Option. Zen does the rest.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="On GitHub · PixelZen">
+  <meta name="twitter:description" content="PixelZen is free and open source under the AGPL-3.0. Read every line, build it with one script, and send a change.">
+  <meta name="twitter:image" content="https://pixelzen.app/og.png">
+  <meta name="theme-color" content="#F5F5F3">
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/icon/zen-32.png">
+  <link rel="icon" type="image/png" sizes="64x64" href="/favicon.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <link rel="preload" href="/fonts/VT323-Regular.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="/styles.css?v=cc640f1a10">
+  <script>try{if(localStorage.getItem("pz-night")==="1")document.documentElement.dataset.night=""}catch{}</script>
+  <script src="/zen.js?v=c42a4d8e6c" defer></script>
+  <script src="/app.js?v=8aca240b6a" defer></script>
+  <script src="/footer.js?v=9167bdb882" defer></script>
+  <script defer data-website-id="pixelzen-web" data-api="/zen/p" src="/zen/z.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#content">Skip to content</a>
+<header class="menubar">
+  <nav class="bar-left" aria-label="Main">
+    <a class="brand" href="/">pixelzen</a>
+    <div class="nav-links" id="nav-links"><a href="/#features">features</a><a href="/github/" aria-current="page">github</a><a href="/changelog/">changelog</a><a href="/roadmap/">roadmap</a><a href="/support/">support</a><a class="nav-signin" href="/signin/" data-signin>sign in</a></div>
+  </nav>
+  <button class="notch" type="button" id="notch" aria-label="Zen. Hold Option, or press here, to ask for something">
+    <span class="notch-top"><span class="notch-zen" data-notch-zen></span><span class="notch-right" data-notch-right></span></span>
+    <span class="notch-body" data-notch-body></span>
+  </button>
+  <p class="sr" role="status" data-notch-live></p>
+  <div class="bar-right">
+    <button class="lamp" type="button" data-lamp aria-label="Turn the lights off" aria-pressed="false"><svg class="px moon" viewBox="0 0 8 8" width="16" height="16" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M2 0h3v1h-3zM1 1h3v1h-3zM0 2h3v1h-3zM0 3h3v1h-3zM0 4h3v1h-3zM7 4h1v1h-1zM0 5h4v1h-4zM6 5h2v1h-2zM1 6h6v1h-6zM2 7h4v1h-4z"/></svg><svg class="px sun" viewBox="0 0 8 8" width="16" height="16" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M3 0h2v1h-2zM1 1h1v1h-1zM6 1h1v1h-1zM3 2h2v1h-2zM0 3h1v1h-1zM2 3h4v1h-4zM7 3h1v1h-1zM0 4h1v1h-1zM2 4h4v1h-4zM7 4h1v1h-1zM3 5h2v1h-2zM1 6h1v1h-1zM6 6h1v1h-1zM3 7h2v1h-2z"/></svg></button>
+    <span class="bar-icons" aria-hidden="true"><svg class="px " viewBox="0 0 9 7" width="18" height="14" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M2 0h5v1h-5zM1 1h1v1h-1zM7 1h1v1h-1zM0 2h1v1h-1zM3 2h3v1h-3zM8 2h1v1h-1zM2 3h1v1h-1zM6 3h1v1h-1zM4 4h1v1h-1zM3 5h3v1h-3zM4 6h1v1h-1z"/></svg><svg class="px " viewBox="0 0 13 7" width="26" height="14" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M0 0h12v1h-12zM0 1h1v1h-1zM11 1h1v1h-1zM0 2h1v1h-1zM2 2h7v1h-7zM11 2h2v1h-2zM0 3h1v1h-1zM2 3h7v1h-7zM11 3h2v1h-2zM0 4h1v1h-1zM2 4h7v1h-7zM11 4h2v1h-2zM0 5h1v1h-1zM11 5h1v1h-1zM0 6h12v1h-12z"/></svg></span>
+    <time class="clock" data-clock aria-hidden="true"></time>
+    <a class="bar-get" href="/download" data-download>get pixelzen</a>
+    <button class="nav-menu" type="button" aria-label="Menu" aria-expanded="false" aria-controls="nav-links"><span></span></button>
+  </div>
+</header>
+<main id="content">
+<section class="page-hero dotted" aria-labelledby="g-title">
+  <h1 id="g-title">read every line of zen.</h1>
+  <p>It can press buttons on your Mac, so you should be able to check how. The app, its brain and this site are all on GitHub, free, under the AGPL-3.0.</p>
+  <div class="cta"><a class="btn btn-blue big" href="https://github.com/harshapalegar/pixelzen" target="_blank" rel="noopener"><svg class="gh" viewBox="0 0 16 16" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8"/></svg><span>open on github</span></a><a class="btn big" href="/download" data-download><svg class="pixel-icon" viewBox="0 0 8 8" fill="currentColor" aria-hidden="true"><path d="M3 0h2v4H3zM1 3h1v1H1zM6 3h1v1H6zM2 4h1v1H2zM5 4h1v1H5zM3 5h2v1H3zM0 6h1v2H0zM7 6h1v2H7zM0 7h8v1H0z"/></svg><span>just get the app</span></a></div>
+  <div class="win repo-win"><div class="win-bar"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><span class="win-title">harshapalegar / pixelzen</span></div><div class="win-in"><div class="repo-head"><span class="branch">main</span><span>PixelZen 1.5.0, 16 December 2026</span><a href="/changelog/">what changed</a></div><ul class="repo"><li><a href="https://github.com/harshapalegar/pixelzen/tree/main/src/swift" target="_blank" rel="noopener"><svg class="px row-ico" viewBox="0 0 18 13" width="18" height="13" shape-rendering="crispEdges" aria-hidden="true"><path fill="#62BEEA" d="M2 0h6v1h-6zM1 1h8v1h-8zM1 2h15v1h-15zM1 3h16v1h-16zM2 12h14v1h-14z"/><path fill="#8ED9FA" d="M1 5h16v1h-16zM1 6h16v1h-16zM1 7h16v1h-16zM1 8h16v1h-16zM1 9h16v1h-16zM1 10h16v1h-16zM1 11h16v1h-16z"/><path fill="#B4E8FF" d="M1 4h16v1h-16z"/></svg><b>src/swift</b><span>the Mac app: the notch, the keys, hearing, speaking, screen control</span></a></li><li><a href="https://github.com/harshapalegar/pixelzen/tree/main/src/typescript" target="_blank" rel="noopener"><svg class="px row-ico" viewBox="0 0 18 13" width="18" height="13" shape-rendering="crispEdges" aria-hidden="true"><path fill="#62BEEA" d="M2 0h6v1h-6zM1 1h8v1h-8zM1 2h15v1h-15zM1 3h16v1h-16zM2 12h14v1h-14z"/><path fill="#8ED9FA" d="M1 5h16v1h-16zM1 6h16v1h-16zM1 7h16v1h-16zM1 8h16v1h-16zM1 9h16v1h-16zM1 10h16v1h-16zM1 11h16v1h-16z"/><path fill="#B4E8FF" d="M1 4h16v1h-16z"/></svg><b>src/typescript</b><span>zen-brain: talks to Claude or ChatGPT, runs tasks, keeps memory</span></a></li><li><a href="https://github.com/harshapalegar/pixelzen/tree/main/site" target="_blank" rel="noopener"><svg class="px row-ico" viewBox="0 0 18 13" width="18" height="13" shape-rendering="crispEdges" aria-hidden="true"><path fill="#62BEEA" d="M2 0h6v1h-6zM1 1h8v1h-8zM1 2h15v1h-15zM1 3h16v1h-16zM2 12h14v1h-14z"/><path fill="#8ED9FA" d="M1 5h16v1h-16zM1 6h16v1h-16zM1 7h16v1h-16zM1 8h16v1h-16zM1 9h16v1h-16zM1 10h16v1h-16zM1 11h16v1h-16z"/><path fill="#B4E8FF" d="M1 4h16v1h-16z"/></svg><b>site</b><span>this website and the sign-in API behind it</span></a></li><li><a href="https://github.com/harshapalegar/pixelzen/tree/main/tests" target="_blank" rel="noopener"><svg class="px row-ico" viewBox="0 0 18 13" width="18" height="13" shape-rendering="crispEdges" aria-hidden="true"><path fill="#62BEEA" d="M2 0h6v1h-6zM1 1h8v1h-8zM1 2h15v1h-15zM1 3h16v1h-16zM2 12h14v1h-14z"/><path fill="#8ED9FA" d="M1 5h16v1h-16zM1 6h16v1h-16zM1 7h16v1h-16zM1 8h16v1h-16zM1 9h16v1h-16zM1 10h16v1h-16zM1 11h16v1h-16z"/><path fill="#B4E8FF" d="M1 4h16v1h-16z"/></svg><b>tests</b><span>Swift, TypeScript and API tests; ./test.sh runs them all</span></a></li><li><a href="https://github.com/harshapalegar/pixelzen/tree/main/docs" target="_blank" rel="noopener"><svg class="px row-ico" viewBox="0 0 18 13" width="18" height="13" shape-rendering="crispEdges" aria-hidden="true"><path fill="#62BEEA" d="M2 0h6v1h-6zM1 1h8v1h-8zM1 2h15v1h-15zM1 3h16v1h-16zM2 12h14v1h-14z"/><path fill="#8ED9FA" d="M1 5h16v1h-16zM1 6h16v1h-16zM1 7h16v1h-16zM1 8h16v1h-16zM1 9h16v1h-16zM1 10h16v1h-16zM1 11h16v1h-16z"/><path fill="#B4E8FF" d="M1 4h16v1h-16z"/></svg><b>docs</b><span>how the parts work and why they are built that way</span></a></li><li><a href="https://github.com/harshapalegar/pixelzen/tree/main/third_party" target="_blank" rel="noopener"><svg class="px row-ico" viewBox="0 0 18 13" width="18" height="13" shape-rendering="crispEdges" aria-hidden="true"><path fill="#62BEEA" d="M2 0h6v1h-6zM1 1h8v1h-8zM1 2h15v1h-15zM1 3h16v1h-16zM2 12h14v1h-14z"/><path fill="#8ED9FA" d="M1 5h16v1h-16zM1 6h16v1h-16zM1 7h16v1h-16zM1 8h16v1h-16zM1 9h16v1h-16zM1 10h16v1h-16zM1 11h16v1h-16z"/><path fill="#B4E8FF" d="M1 4h16v1h-16z"/></svg><b>third_party</b><span>the open-source work PixelZen stands on, with every license</span></a></li><li><a href="https://github.com/harshapalegar/pixelzen/blob/main/README.md" target="_blank" rel="noopener"><i class="row-file"></i><b>README.md</b><span>start here</span></a></li><li><a href="https://github.com/harshapalegar/pixelzen/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener"><i class="row-file"></i><b>CONTRIBUTING.md</b><span>how to send a change</span></a></li><li><a href="https://github.com/harshapalegar/pixelzen/blob/main/LICENSE" target="_blank" rel="noopener"><i class="row-file"></i><b>LICENSE</b><span>GNU AGPL v3</span></a></li><li><a href="https://github.com/harshapalegar/pixelzen/blob/main/SECURITY.md" target="_blank" rel="noopener"><i class="row-file"></i><b>SECURITY.md</b><span>found a hole? tell us here</span></a></li></ul></div></div>
+</section>
+
+<section class="section" id="build" aria-labelledby="b-title">
+  <div class="split">
+    <div class="split-copy"><h2 id="b-title">three lines to your own copy.</h2><p>You need Bun, Swift (Xcode or the Command Line Tools) and an Apple silicon Mac. The first build fetches what it needs and takes a few minutes.</p><p><a href="https://github.com/harshapalegar/pixelzen#build-it-yourself" target="_blank" rel="noopener">The README has the details</a>, with switches for local builds and how to run your own sign-in server.</p></div>
+    <div class="win term "><div class="win-bar"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><span class="win-title">build it yourself</span><button class="copy" type="button" data-copy="git clone https://github.com/harshapalegar/pixelzen.git
+cd pixelzen
+./build.sh --install --run">copy</button></div><pre class="win-in" tabindex="0" aria-label="build it yourself"><span class="t-cmd">git clone https://github.com/harshapalegar/pixelzen.git</span>
+<span class="t-cmd">cd pixelzen</span>
+<span class="t-cmd">./build.sh --install --run</span>
+<span class="t-out">builds the app and zen-brain, then opens PixelZen</span>
+<span class="t-cmd">./test.sh</span>
+<span class="t-out">type check, TypeScript, API and Swift tests</span>
+</pre></div>
+  </div>
+</section>
+
+<section class="skyline" aria-labelledby="m-title">
+  <canvas class="sky" data-sky aria-hidden="true"></canvas>
+  <div class="skyline-in">
+    <div class="section-head"><h2 id="m-title">how it fits together</h2><p>Your voice and your files stay inside the big window.</p></div>
+    <div class="map">
+      <div class="win map-mac"><div class="win-bar"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><span class="win-title">your mac</span></div><div class="win-in"><div class="map-pair">
+        <div class="part"><img src="/assets/zen-listen.svg" alt="" width="64" height="64"><h3>PixelZen.app</h3><p>Swift. The notch, the keys, on-device hearing and speech, and the hands that press buttons.</p></div>
+        <span class="wire" aria-hidden="true"></span>
+        <div class="part"><svg class="px " viewBox="0 0 14 13" width="56" height="52" shape-rendering="crispEdges" aria-hidden="true"><path fill="#16181F" d="M0 0h14v1h-14zM0 1h1v1h-1zM13 1h1v1h-1zM0 2h1v1h-1zM7 2h2v1h-2zM13 2h1v1h-1zM0 3h1v1h-1zM7 3h2v1h-2zM13 3h1v1h-1zM0 4h1v1h-1zM13 4h1v1h-1zM0 5h1v1h-1zM13 5h1v1h-1zM0 6h1v1h-1zM13 6h1v1h-1zM0 7h1v1h-1zM13 7h1v1h-1zM0 8h1v1h-1zM3 8h8v1h-8zM13 8h1v1h-1zM0 9h1v1h-1zM13 9h1v1h-1zM0 10h1v1h-1zM3 10h5v1h-5zM13 10h1v1h-1zM0 11h1v1h-1zM13 11h1v1h-1zM0 12h14v1h-14z"/><path fill="#C9CCD2" d="M3 1h7v1h-7zM3 2h4v1h-4zM9 2h1v1h-1zM3 3h4v1h-4zM9 3h1v1h-1zM3 4h7v1h-7z"/><path fill="#FFFFFF" d="M2 7h10v1h-10zM2 8h1v1h-1zM11 8h1v1h-1zM2 9h10v1h-10zM2 10h1v1h-1zM8 10h4v1h-4zM2 11h10v1h-10z"/><path fill="#5CCCF9" d="M1 1h2v1h-2zM10 1h3v1h-3zM1 2h2v1h-2zM10 2h3v1h-3zM1 3h2v1h-2zM10 3h3v1h-3zM1 4h2v1h-2zM10 4h3v1h-3zM1 5h12v1h-12zM1 6h12v1h-12zM1 7h1v1h-1zM12 7h1v1h-1zM1 8h1v1h-1zM12 8h1v1h-1zM1 9h1v1h-1zM12 9h1v1h-1zM1 10h1v1h-1zM12 10h1v1h-1zM1 11h1v1h-1zM12 11h1v1h-1z"/></svg><h3>zen-brain</h3><p>TypeScript on Bun. Plans the work, runs background tasks, asks before risky steps.</p></div>
+      </div>
+      <p class="map-disk"><svg class="px " viewBox="0 0 18 13" width="36" height="26" shape-rendering="crispEdges" aria-hidden="true"><path fill="#62BEEA" d="M2 0h6v1h-6zM1 1h8v1h-8zM1 2h15v1h-15zM1 3h16v1h-16zM2 12h14v1h-14z"/><path fill="#8ED9FA" d="M1 5h16v1h-16zM1 6h16v1h-16zM1 7h16v1h-16zM1 8h16v1h-16zM1 9h16v1h-16zM1 10h16v1h-16zM1 11h16v1h-16z"/><path fill="#B4E8FF" d="M1 4h16v1h-16z"/></svg><span><code>~/.pixelzen</code> settings, memories and conversations, as plain files</span></p></div></div>
+      <div class="map-out">
+        <div class="win "><div class="win-bar"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><span class="win-title">your ai plan</span></div><div class="win-in"><h3>Claude or ChatGPT</h3><p>Gets what you asked, through Claude Code or Codex, signed in as you.</p></div></div>
+        <div class="win "><div class="win-bar"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><span class="win-title">pixelzen.app</span></div><div class="win-in"><h3>sign-in</h3><p>Gets your email and one check-in a day. Never your voice, requests or files.</p></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="l-title">
+  <div class="section-head"><h2 id="l-title">the license, in plain words</h2><p>The <a href="https://github.com/harshapalegar/pixelzen/blob/main/LICENSE" target="_blank" rel="noopener">full AGPL-3.0 text</a> is what counts. This is the gist.</p></div>
+  <div class="trio">
+    <div class="win tint-mint"><div class="win-bar"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><span class="win-title">you can</span></div><div class="win-in"><ul class="ticks"><li>use it anywhere, at work too</li><li>read it and learn from it</li><li>change it and build your own</li><li>share it, changed or not</li></ul></div></div>
+    <div class="win tint-amber"><div class="win-bar"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><span class="win-title">if you share it</span></div><div class="win-in"><ul class="ticks also"><li>share your full source as well</li><li>keep it under the AGPL-3.0</li><li>same if others use it over a network</li><li>keep the copyright notices</li></ul></div></div>
+    <div class="win tint-pink"><div class="win-bar"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><span class="win-title">please don’t</span></div><div class="win-in"><ul class="ticks nos"><li>ship a closed-source fork</li><li>call your fork PixelZen</li><li>use the Zen mascot for it</li></ul></div></div>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="c-title">
+  <div class="split">
+    <div class="split-copy"><h2 id="c-title">send us something.</h2><p>A typo, a fix, a feature from <a href="/roadmap/">the roadmap</a>. Small changes are easiest to say yes to.</p><div class="cta left"><a class="btn" href="https://github.com/harshapalegar/pixelzen/issues" target="_blank" rel="noopener">browse issues</a><a class="btn" href="https://github.com/harshapalegar/pixelzen/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener">contributing guide</a></div></div>
+    <ol class="todo">
+      <li><b>Find something to fix</b><span>An open issue, or a thing that annoyed you today.</span></li>
+      <li><b>Fork it and make a branch</b><span>Keep it to one change.</span></li>
+      <li><b>Run <code>./test.sh</code></b><span>Types, tests and Swift formatting, all in one.</span></li>
+      <li><b>Open a pull request</b><span>Say what you changed and how you checked it. A person reviews it.</span></li>
+    </ol>
+  </div>
+</section>
+
+<section class="section narrow" id="faq" aria-labelledby="gf-title">
+  <div class="section-head"><h2 id="gf-title">questions, answered</h2></div>
+  <div class="faq"><details open><summary>what does the license let me do?</summary><div><p>Use it, read it, change it and build it. If you share a changed version, or run one for other people over a network, publish your full source under the same license. The license covers the code; the PixelZen name and the Zen mascot stay with us, so give a fork its own name and icon. Third-party parts keep their own licenses, listed in <a href="https://github.com/harshapalegar/pixelzen/blob/main/third_party/ACKNOWLEDGEMENTS.md" target="_blank" rel="noopener">ACKNOWLEDGEMENTS.md</a>.</p></div></details><details><summary>is pixelzen really free?</summary><div><p>Yes. Every feature, every update, on up to 10 Macs. It used to be a yearly subscription; it's free for everyone now, including anyone who paid before.</p></div></details><details><summary>i paid for a plan before. what happens now?</summary><div><p>Nothing changes on your Macs: Zen keeps working, now free. Your subscription has been cancelled, so you won't be charged again. Questions? Email <a href="mailto:hello@pixelzen.app">hello@pixelzen.app</a>.</p></div></details><details><summary>do i have to sign in if i build it myself?</summary><div><p>Local builds can skip sign-in: run the app with <code>ZEN_LICENSE_BYPASS=1</code>. The README lists the other switches.</p></div></details><details><summary>i found a bug. where does it go?</summary><div><p>In <a href="https://github.com/harshapalegar/pixelzen/issues" target="_blank" rel="noopener">GitHub issues</a>. Say what you asked, what happened, and your macOS version. Security problems go to the address in <a href="https://github.com/harshapalegar/pixelzen/blob/main/SECURITY.md" target="_blank" rel="noopener">SECURITY.md</a> instead.</p></div></details><details><summary>do i need claude or chatgpt?</summary><div><p>Yes. Zen thinks with the Claude Pro or Max plan, or the ChatGPT Plus or Pro plan, you already pay for. PixelZen never sees your password and never bills you for AI.</p></div></details></div>
+</section>
+</main>
+<dialog class="hire" id="hire" aria-labelledby="hire-title">
+  <div class="win-bar"><form method="dialog"><button class="hire-close" aria-label="Close"></button></form><span class="win-title">get zen</span></div>
+  <div class="hire-in">
+    <div class="hire-head">
+      <img class="hire-zen" src="/assets/zen-happy.svg" alt="" width="96" height="96">
+      <div>
+        <p class="eyebrow" data-try-eyebrow>FREE AND OPEN SOURCE</p>
+        <h2 id="hire-title" data-try-title>zen is free, for good.</h2>
+        <p class="hire-note" data-hire-note hidden></p>
+        <p data-try-sub>Download PixelZen and sign in with Google or your email. Every feature works on every Mac you sign in on, up to 10.</p>
+      </div>
+    </div>
+    <ol class="try-steps">
+      <li><span class="n">1</span><b>Download</b><span>Drag PixelZen into Applications and open it.</span></li>
+      <li><span class="n">2</span><b>Sign in</b><span>With Google or your email. One account for all your Macs.</span></li>
+      <li><span class="n">3</span><b>Hold ⌥, say hi</b><span>Zen uses the Claude or ChatGPT plan you already have.</span></li>
+    </ol>
+    <div class="try-cta">
+      <a class="btn btn-blue" href="/download" data-download><svg class="pixel-icon" viewBox="0 0 8 8" fill="currentColor" aria-hidden="true"><path d="M3 0h2v4H3zM1 3h1v1H1zM6 3h1v1H6zM2 4h1v1H2zM5 4h1v1H5zM3 5h2v1H3zM0 6h1v2H0zM7 6h1v2H7zM0 7h8v1H0z"/></svg><span data-try-btn>download for mac</span></a>
+      <a class="btn" href="/github/"><svg class="gh" viewBox="0 0 16 16" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8"/></svg><span>see the code</span></a>
+    </div>
+    <p class="try-req">macOS 14 or later · Apple silicon · no card, no trial</p>
+  </div>
+</dialog>
+<footer class="site-footer">
+  <div class="foot-cta">
+    <img class="foot-zen" src="/assets/zen-happy.svg" alt="" width="104" height="104">
+    <h2>zen is waiting in your notch.</h2>
+    <div class="cta"><a class="btn btn-blue" href="/download" data-download><svg class="pixel-icon" viewBox="0 0 8 8" fill="currentColor" aria-hidden="true"><path d="M3 0h2v4H3zM1 3h1v1H1zM6 3h1v1H6zM2 4h1v1H2zM5 4h1v1H5zM3 5h2v1H3zM0 6h1v2H0zM7 6h1v2H7zM0 7h8v1H0z"/></svg><span>download for mac</span></a><a class="btn" href="https://github.com/harshapalegar/pixelzen" target="_blank" rel="noopener"><svg class="gh" viewBox="0 0 16 16" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8"/></svg><span>star it on github</span></a></div>
+  </div>
+  <div class="foot-main">
+    <div class="foot-brand">
+      <form class="notes" data-notes novalidate>
+        <label for="notes-email">zen's notes</label>
+        <p>News, tips and releases. Now and then, never spam.</p>
+        <div class="notes-row"><input id="notes-email" type="email" name="email" required autocomplete="email" placeholder="you@example.com"><input class="notes-hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true"><button class="btn small" type="submit">sign up</button></div>
+        <small data-notes-msg>One-click unsubscribe. <a href="/privacy/#email">Privacy</a></small>
+      </form>
+    </div>
+    <div class="foot-col"><h3>product</h3><a href="/#features">features</a><a href="/#how">how it works</a><a href="/download" data-download>download</a><a href="/changelog/">changelog</a><a href="/roadmap/">roadmap</a></div>
+    <div class="foot-col"><h3>open source</h3><a href="/github/">the code</a><a href="https://github.com/harshapalegar/pixelzen" target="_blank" rel="noopener">github</a><a href="https://github.com/harshapalegar/pixelzen/issues" target="_blank" rel="noopener">issues</a><a href="https://github.com/harshapalegar/pixelzen/blob/main/LICENSE" target="_blank" rel="noopener">license</a></div>
+    <div class="foot-col"><h3>help</h3><a href="/support/">support</a><a href="/install/">install help</a><a href="mailto:hello@pixelzen.app">email us</a><a href="/privacy/">privacy</a><a href="/terms/">terms</a></div>
+    <div class="foot-col"><h3>made by</h3>
+      <a class="by" href="https://x.com/hpx1107" target="_blank" rel="noopener"><img src="/assets/hpx1107.jpg" alt="" width="28" height="28">harsha palegar</a>
+      <a class="by" href="https://x.com/khtx1505" target="_blank" rel="noopener"><img src="/assets/khtx1505.jpg" alt="" width="28" height="28">karthik</a>
+    </div>
+  </div>
+  <canvas class="wordmark" data-wordmark aria-hidden="true"></canvas>
+  <div class="game" data-game tabindex="0" role="application" aria-label="Zen runner. Press Space or tap to jump.">
+    <canvas></canvas>
+    <span class="score" data-score></span>
+    <p class="hint" data-hint>PLAY WHILE IT DOWNLOADS · <span class="if-keys">PRESS SPACE</span><span class="if-touch">TAP</span> TO START</p>
+  </div>
+  <div class="credit">
+    <span>© 2026 PixelZen · free and open source under the GNU AGPL v3</span>
+    <span>Claude, ChatGPT and Skydive are trademarks of their owners. PixelZen is not affiliated with Anthropic or OpenAI.</span>
+  </div>
+</footer>
+</body>
+</html>

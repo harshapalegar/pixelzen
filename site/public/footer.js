@@ -1,157 +1,71 @@
-// The footer on every page: a pixel band dissolving into the footer, the PIXELZEN wordmark that assembles itself
-// out of pixels, and a little runner game where Zen hops over pop-up windows and collects hearts.
+// The footer on every page: the pixelzen wordmark built out of little folders, and a runner game where Zen hops over
+// pop-up windows and collects hearts.
 (() => {
   "use strict";
-  const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const { REDUCED, whileVisible, fitCanvas } = window.ZenKit;
   const DPR = () => Math.min(2, window.devicePixelRatio || 1);
-  const ZEN = ["#6CCBF7", "#8FB4F8", "#B9A3F0", "#E69ADB", "#FF86C2"];
 
-  // Runs `tick` on animation frames only while `el` is on screen.
-  function whileVisible(el, tick) {
-    let raf = 0, on = false;
-    const loop = (t) => { if (!on) return; tick(t); raf = requestAnimationFrame(loop); };
-    const io = new IntersectionObserver(([e]) => {
-      on = e.isIntersecting;
-      cancelAnimationFrame(raf);
-      if (on) raf = requestAnimationFrame(loop);
-    });
-    io.observe(el);
-  }
-
-  // ---------------------------------------------------------------- dissolve band
-  const band = document.querySelector("[data-dissolve]");
-  if (band) {
-    const ctx = band.getContext("2d");
-    let cols = 0, rows = 0, cell = 8, grid = [];
-    const roll = (r) => {
-      const t = r / rows;                       // 0 at the top, 1 at the bottom
-      const p = Math.pow(Math.max(0, 1 - t * 1.18), 1.7);
-      if (Math.random() >= p) return null;
-      // Mostly ink; a few of Zen's colours sparkle in the fraying edge.
-      return t > .22 && Math.random() < .14 ? ZEN[(Math.random() * ZEN.length) | 0] : "#000";
-    };
-    function build() {
-      const w = band.clientWidth, h = band.clientHeight, d = DPR();
-      cell = w < 600 ? 6 : 8;
-      band.width = Math.round(w * d); band.height = Math.round(h * d);
-      ctx.setTransform(d, 0, 0, d, 0, 0);
-      cols = Math.ceil(w / cell); rows = Math.ceil(h / cell);
-      grid = Array.from({ length: rows }, (_, r) => Array.from({ length: cols }, () => roll(r)));
-      draw();
-    }
-    function draw() {
-      ctx.clearRect(0, 0, band.width, band.height);
-      for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
-        const k = grid[r][c];
-        if (k) { ctx.fillStyle = k; ctx.fillRect(c * cell, r * cell, cell, cell); }
-      }
-    }
-    build();
-    let rw = band.clientWidth;
-    addEventListener("resize", () => { if (band.clientWidth !== rw) { rw = band.clientWidth; build(); } });
-    if (!REDUCED) {
-      let last = 0;
-      whileVisible(band, (t) => {
-        if (t - last < 110) return;
-        last = t;
-        // Re-roll a handful of cells in the fraying part so the edge shimmers.
-        for (let i = 0; i < cols / 3; i++) {
-          const r = Math.floor(rows * (.25 + Math.random() * .75)), c = (Math.random() * cols) | 0;
-          grid[r][c] = roll(r);
-        }
-        draw();
-      });
-    }
-  }
-
-  // ---------------------------------------------------------------- pixel wordmark
+  // ---------------------------------------------------------------- wordmark
   const mark = document.querySelector("[data-wordmark]");
   if (mark) {
-    (() => {
-      // PIXELZEN on a 5×7 pixel font; each pixel is drawn as a block.
-      const FONT = {
-        P: ["XXXX.", "X...X", "X...X", "XXXX.", "X....", "X....", "X...."],
-        I: ["XXXXX", "..X..", "..X..", "..X..", "..X..", "..X..", "XXXXX"],
-        X: ["X...X", "X...X", ".X.X.", "..X..", ".X.X.", "X...X", "X...X"],
-        E: ["XXXXX", "X....", "X....", "XXXX.", "X....", "X....", "XXXXX"],
-        L: ["X....", "X....", "X....", "X....", "X....", "X....", "XXXXX"],
-        Z: ["XXXXX", "....X", "...X.", "..X..", ".X...", "X....", "XXXXX"],
-        N: ["X...X", "XX..X", "X.X.X", "X..XX", "X...X", "X...X", "X...X"],
-      };
-      const cells = [];
-      [..."PIXELZEN"].forEach((ch, i) => FONT[ch].forEach((row, y) => [...row].forEach((k, x) => {
-        if (k === "X") cells.push({ x: i * 6 + x, y, d: Math.random() });
-      })));
-      const tw = 8 * 6 - 1, minY = 0;
-      const S = 7, PAD = 2, H = 7;
-      const W = tw * S, HH = (H + PAD * 2) * S, d = DPR();
-      mark.width = W * d; mark.height = HH * d;
-      mark.style.aspectRatio = `${W} / ${HH}`;
-      const ctx = mark.getContext("2d");
-      ctx.setTransform(d, 0, 0, d, 0, 0);
-      mark.closest(".foot-brand").classList.add("ready");
-      // Black and blue, dithered: more blue at the top, more black at the bottom, and it keeps shimmering.
-      const BLUE = ["#1F4BFF", "#3D6BFF"];
-      const roll = (y) => (Math.random() < 1.05 - (y / (H - 1)) * 1.1 ? BLUE[Math.random() < .8 ? 0 : 1] : "#000");
-      cells.forEach((c) => (c.k = roll(c.y)));
-      const lit = new Set(cells.map((c) => c.x + "," + c.y));
-      const strays = []; // loose pixels around the letters that blink in and out, like the band above
-      for (let y = -PAD; y < H + PAD; y++) for (let x = 0; x < tw; x++) if (!lit.has(x + "," + y)) strays.push({ x, y, on: false, k: "#000" });
-      const color = (c) => c.k;
-      let start = 0, pointer = null;
-      const ease = (t) => 1 - Math.pow(1 - t, 3);
-      function draw(t) {
-        ctx.clearRect(0, 0, W, HH);
-        const el = start ? t - start : 1e9;
-        let busy = false;
-        for (const c of cells) {
-          const k = REDUCED ? 1 : Math.min(1, Math.max(0, (el - c.d * 700 - (c.x / tw) * 500) / 520));
-          if (k < 1) busy = true;
-          let ox = 0, oy = (1 - ease(k)) * -(30 + c.d * 40);
-          if (pointer) {
-            const dx = c.x * S - pointer.x, dy = (c.y - minY + PAD) * S - pointer.y, dist = Math.hypot(dx, dy);
-            if (dist < 46) { const f = (46 - dist) / 46; ox += (dx / (dist || 1)) * f * 8; oy += (dy / (dist || 1)) * f * 8; busy = true; }
-          }
-          ctx.globalAlpha = k <= 0 ? 0 : Math.min(1, .25 + k);
-          ctx.fillStyle = color(c);
-          ctx.fillRect(Math.round(c.x * S + ox), Math.round((c.y - minY + PAD) * S + oy), S, S);
-        }
-        ctx.globalAlpha = 1;
-        if (el > 1600) for (const p of strays) if (p.on) { ctx.fillStyle = p.k; ctx.fillRect(p.x * S, (p.y + PAD) * S, S, S); }
-        return busy;
+    const FONT = { // x-height 5, two rows above for l and the dot of i, two below for p
+      p: ["", "", "XXXX.", "X...X", "X...X", "X...X", "XXXX.", "X....", "X...."], i: ["X", "", "X", "X", "X", "X", "X", "", ""],
+      x: ["", "", "X...X", ".X.X.", "..X..", ".X.X.", "X...X", "", ""], e: ["", "", ".XXX.", "X...X", "XXXXX", "X....", ".XXXX", "", ""],
+      l: ["X", "X", "X", "X", "X", "X", "X", "", ""], z: ["", "", "XXXXX", "...X.", "..X..", ".X...", "XXXXX", "", ""], n: ["", "", "XXXX.", "X...X", "X...X", "X...X", "X...X", "", ""],
+    };
+    const tiles = [];
+    let cols = 0;
+    for (const ch of "pixelzen") {
+      const rows = FONT[ch], w = Math.max(...rows.map((r) => r.length));
+      rows.forEach((row, y) => [...row].forEach((k, x) => { if (k === "X") tiles.push({ x: cols + x, y, ox: 0, oy: 0, vx: 0, vy: 0, d: Math.random() }); }));
+      cols += w + 1;
+    }
+    cols -= 1;
+    const ART = [".ddd....", "dddddddd", "hhhhhhhh", "mmmmmmmm", "mmmmmmmm", "mmmmmmmm", "dddddddd"];
+    const sprites = Array.from({ length: cols }, (_, i) => {
+      const c = document.createElement("canvas"); c.width = 8; c.height = 7;
+      const x = c.getContext("2d"), hue = 197 + i / cols * 135; // Zen's own sweep: sky, violet, pink
+      const tone = { d: `hsl(${hue} 74% 62%)`, h: `hsl(${hue} 92% 87%)`, m: `hsl(${hue} 86% 74%)` };
+      ART.forEach((row, r) => [...row].forEach((k, q) => { if (tone[k]) { x.fillStyle = tone[k]; x.fillRect(q, r, 1, 1); } }));
+      return c;
+    });
+    let ctx, w = 0, cell = 0, started = REDUCED ? -1e9 : 0, pointer = null, calm = 0;
+    const size = () => {
+      w = mark.clientWidth; cell = w / cols;
+      mark.style.height = Math.ceil(cell * 9.6) + "px";
+      ({ ctx } = fitCanvas(mark)); draw(performance.now());
+    };
+    function draw(now) {
+      ctx.clearRect(0, 0, w, mark.clientHeight); ctx.imageSmoothingEnabled = false;
+      for (const t of tiles) {
+        // Falls in from above, column by column, with one small bounce.
+        const k = started ? Math.min(1, Math.max(0, (now - started - t.x / cols * 700 - t.d * 260 + t.y * -24 + 200) / 620)) : 0;
+        if (k <= 0) continue;
+        const fall = k < .7 ? 1 - Math.pow(k / .7, 2) : Math.sin((k - .7) / .3 * Math.PI) * .06;
+        ctx.drawImage(sprites[t.x], t.x * cell + t.ox - cell * .06, t.y * cell + cell * .3 - fall * cell * 12 + t.oy, cell * 1.12, cell * .98);
       }
-      draw(0);
-      const io = new IntersectionObserver(([e]) => {
-        if (!e.isIntersecting || start) return;
-        io.disconnect();
-        start = performance.now();
-        const loop = (t) => { if (draw(t)) requestAnimationFrame(loop); };
-        requestAnimationFrame(loop);
-      }, { threshold: .4 });
+    }
+    new ResizeObserver(() => { if (mark.clientWidth !== w) size(); }).observe(mark);
+    size();
+    if (!REDUCED) {
+      const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { started = performance.now(); io.disconnect(); } }, { threshold: .35 });
       io.observe(mark);
-      if (!REDUCED) {
-        let last = 0;
-        whileVisible(mark, (t) => {
-          if (!start || t - last < 140) return;
-          last = t;
-          for (let i = 0; i < 10; i++) { const c = cells[(Math.random() * cells.length) | 0]; c.k = roll(c.y); }
-          for (const p of strays) {
-            if (p.on && Math.random() < .25) p.on = false;
-            else if (!p.on && Math.random() < .006) { p.on = true; p.k = Math.random() < .6 ? BLUE[0] : "#000"; }
+      whileVisible(mark, (now) => {
+        let busy = now - started < 2200;
+        for (const t of tiles) {
+          if (pointer) {
+            const dx = (t.x + .5) * cell + t.ox - pointer.x, dy = (t.y + .8) * cell + t.oy - pointer.y, dist = Math.hypot(dx, dy) || 1, R = cell * 2.6;
+            if (dist < R) { const f = (1 - dist / R) * 2.4; t.vx += dx / dist * f; t.vy += dy / dist * f; }
           }
-          if (!ticking) draw(t);
-        });
-      }
-      let ticking = false;
-      const kick = () => { if (ticking) return; ticking = true; const loop = (t) => { if (draw(t) || pointer) requestAnimationFrame(loop); else ticking = false; }; requestAnimationFrame(loop); };
-      mark.addEventListener("pointermove", (e) => {
-        if (REDUCED) return;
-        const r = mark.getBoundingClientRect();
-        pointer = { x: (e.clientX - r.left) * (W / r.width), y: (e.clientY - r.top) * (HH / r.height) };
-        kick();
+          t.vx = (t.vx - t.ox * .06) * .84; t.vy = (t.vy - t.oy * .06) * .84; t.ox += t.vx; t.oy += t.vy;
+          if (Math.abs(t.vx) + Math.abs(t.vy) + Math.abs(t.ox) + Math.abs(t.oy) > .1) busy = true;
+        }
+        if (busy) calm = now;
+        if (started && now - calm < 200) draw(now);
       });
-      mark.addEventListener("pointerleave", () => { pointer = null; kick(); });
-    })();
+      mark.addEventListener("pointermove", (e) => { const r = mark.getBoundingClientRect(); pointer = { x: e.clientX - r.left, y: e.clientY - r.top }; });
+      mark.addEventListener("pointerleave", () => { pointer = null; });
+    }
   }
 
   // ---------------------------------------------------------------- Zen runner

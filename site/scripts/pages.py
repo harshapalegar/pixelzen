@@ -1,5 +1,5 @@
-"""Builds every page of pixelzen.app around one shared notch nav, hire popup and footer, from the Paper file
-"PixelZen — Zen in the Notch", page "Website v2". Run: python3 site/scripts/pages.py."""
+"""Builds every page of pixelzen.app: one menu bar (with Zen in its notch), one download popup and one footer around
+each page's body. The design is docs/zen/SITE-V3-PLAN.md. Run: python3 site/scripts/pages.py."""
 import json
 from datetime import date
 from html import escape
@@ -10,8 +10,88 @@ CHANGELOG = Path(__file__).resolve().parent.parent / "changelog.json"
 
 GITHUB = "https://github.com/harshapalegar/pixelzen"
 
-NAV = [("Open source", "/pricing/", "pricing"), ("Download", "/download", "download"), ("Support", "/support/", "support"),
-       ("Changelog", "/changelog/", "changelog"), ("Roadmap", "/roadmap/", "roadmap")]
+NAV = [("features", "/#features", "features"), ("github", "/github/", "github"), ("changelog", "/changelog/", "changelog"),
+       ("roadmap", "/roadmap/", "roadmap"), ("support", "/support/", "support")]
+
+
+def px_path(rows, ch="#", size=1, x0=0, y0=0):
+    """SVG path data for the cells of ASCII art `rows` that hold `ch`: one rectangle per run of cells in a row."""
+    d = []
+    for y, row in enumerate(rows):
+        x = 0
+        while x < len(row):
+            if row[x] != ch:
+                x += 1
+                continue
+            start = x
+            while x < len(row) and row[x] == ch:
+                x += 1
+            w = (x - start) * size
+            d.append(f"M{x0 + start * size} {y0 + y * size}h{w}v{size}h-{w}z")
+    return "".join(d)
+
+
+# Things lying around on the desktop: ASCII pixel art, one character per colour.
+ART_COLORS = {"#": "#16181F", "b": "#62BEEA", "B": "#8ED9FA", "c": "#B4E8FF", "g": "#C9CCD2", "G": "#A6AAB3", "l": "#E6E8EC",
+              "w": "#FFFFFF", "r": "#FF5A3C", "p": "#FF76BA", "P": "#FFB3D8", "y": "#FFC24A", "m": "#46E0A0", "v": "#B9A3F0",
+              "n": "#8A5A3A", "s": "#5CCCF9"}
+ART = {
+    "folder": ["..bbbbbb..........", ".bbbbbbbb.........", ".bbbbbbbbbbbbbbb..", ".bbbbbbbbbbbbbbbb.", ".cccccccccccccccc.",
+               ".BBBBBBBBBBBBBBBB.", ".BBBBBBBBBBBBBBBB.", ".BBBBBBBBBBBBBBBB.", ".BBBBBBBBBBBBBBBB.", ".BBBBBBBBBBBBBBBB.",
+               ".BBBBBBBBBBBBBBBB.", ".BBBBBBBBBBBBBBBB.", "..bbbbbbbbbbbbbb.."],
+    "trash": ["....yy...pp...", "..ssyyy.ppprr.", "..ssswwwwprrr.", "GGGGGGGGGGGGGG", "GllllllllllllG", ".GlgGlgGlgGlG.",
+              ".GlgGlgGlgGlG.", ".GlgGlgGlgGlG.", ".GlgGlgGlgGlG.", "..GgGlgGlgGG..", "..GgGlgGlgGG..", "..GgGlgGlgGG..",
+              "..GGGGGGGGGG.."],
+    "floppy": ["##############", "#ssgggggggsss#", "#ssgggg##gsss#", "#ssgggg##gsss#", "#ssgggggggsss#", "#ssssssssssss#",
+               "#ssssssssssss#", "#swwwwwwwwwws#", "#sw########ws#", "#swwwwwwwwwws#", "#sw#####wwwws#", "#swwwwwwwwwws#",
+               "##############"],
+    "heart": [".ppp...ppp.", "pPPpp.ppppp", "pPPpppppppp", "pPppppppppp", "ppppppppppp", ".ppppppppp.", "..ppppppp..", "...ppppp...",
+              "....ppp....", ".....p....."],
+    "cup": ["..g...g....", "...g...g...", "..g...g....", "...........", "wwwwwwwww..", "wnnnnnnnwgg", "wwwwwwwww.g", "wwwwwwwww.g",
+            "wwwwwwwwwgg", "wwwwwwwww..", ".lllllll...", "..lllll...."],
+    "ball": ["....rrrr....", "..rrrrrryy..", ".pprrrryyyy.", ".pppprryyyy.", "pppppppyymmm", "vvppppwwmmmm", "vvvvvwwsmmmm",
+             "vvvvvvssssmm", ".vvvvssssss.", ".vvvsssssss.", "..vvssssss..", "....ssss...."],
+    "chute": ["......ssssssssss......", "...ssssssccccsspppp...", "..ssssswwwwwwppppppp..", ".ssssswwwwwwwwpppppp..",
+              "ssssswwwwwwwwwwppppppp", "ssssswwwwwwwwwwppppppp", "ss.sswww.ww.wwwpp.pppp", "#....#...##...#....#.#",
+              ".#....#..##..#....#...", "..#....#.##.#....#....", "...#...#.##.#...#.....", "....#...#..#...#......", ".....#..#..#..#......."],
+    "arrow": ["#..........", "##.........", "#s#........", "#ss#.......", "#sss#......", "#svvv#.....", "#vvvvv#....", "#vvvppp#...",
+              "#ppppppp#..", "#ppp#####..", "#p##p#.....", "##.#pp#....", "....#p#....", ".....#....."],
+    "moon": ["..###...", ".###....", "###.....", "###.....", "###....#", "####..##", ".######.", "..####.."],
+    "sun": ["...##...", ".#....#.", "...##...", "#.####.#", "#.####.#", "...##...", ".#....#.", "...##..."],
+    "wifi": ["..#####..", ".#.....#.", "#..###..#", "..#...#..", "....#....", "...###...", "....#...."],
+    "battery": ["############.", "#..........#.", "#.#######..##", "#.#######..##", "#.#######..##", "#..........#.", "############."],
+}
+
+
+def art(name, px=3, cls="", color=None):
+    """A sprite as an inline SVG, px CSS pixels per cell. color: draw every '#' cell in this colour instead."""
+    rows = ART[name]
+    w = max(len(r) for r in rows)
+    paths = "".join(f'<path fill="{color if color and ch == "#" else fill}" d="{px_path(rows, ch)}"/>'
+                    for ch, fill in ART_COLORS.items() if any(ch in r for r in rows))
+    return (f'<svg class="px {cls}" viewBox="0 0 {w} {len(rows)}" width="{w * px}" height="{len(rows) * px}" '
+            f'shape-rendering="crispEdges" aria-hidden="true">{paths}</svg>')
+
+
+GH_MARK = ('<svg class="gh" viewBox="0 0 16 16" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 '
+           '5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 '
+           '1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 '
+           '0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 '
+           '3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8"/></svg>')
+
+
+def win(title, body, cls="", tag="div", attrs=""):
+    """A desktop window: three pixel lights, a title and whatever goes inside."""
+    return (f'<{tag} class="win {cls}"{attrs}><div class="win-bar"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>'
+            f'<span class="win-title">{title}</span></div><div class="win-in">{body}</div></{tag}>')
+
+
+def clip(name, label=None, cls=""):
+    """A silent looping clip from public/film, played by app.js only while it's on screen."""
+    a11y = f'role="img" aria-label="{escape(label)}"' if label else 'aria-hidden="true"'
+    return (f'<video class="clip {cls}" data-clip muted loop playsinline preload="none" poster="/film/{name}.jpg" {a11y}>'
+            f'<source src="/film/{name}.mp4" type="video/mp4"></video>')
+
 
 # 8×8 pixel icons, drawn on a grid so they stay crisp at any size.
 ICONS = {
@@ -37,17 +117,6 @@ ICONS = {
 
 def icon(name, color="#000"):
     return f'<svg class="pixel-icon" viewBox="0 0 8 8" fill="{color}" aria-hidden="true">{ICONS[name]}</svg>'
-
-
-def nav_links(current):
-    cur = ' aria-current="page"'
-    # Download starts the download and opens the try-free popup with what comes next (app.js, [data-download]).
-    dl = ' data-download'
-    links = "".join(f'<a href="{href}"{dl if key == "download" else ""}{cur if key == current else ""}>{label}</a>'
-                    for label, href, key in NAV)
-    # Sign in, or (app.js, when the pz_in cookie says so) Account: the site's own account page.
-    signin = f'<a class="nav-signin" href="/signin/" data-signin{cur if current in ("signin", "account") else ""}>Sign in</a>'
-    return links + signin
 
 
 SITE = "https://pixelzen.app"
@@ -89,13 +158,15 @@ def head(title, desc, robots="", extra_head="", canonical=None, og_desc=None, tr
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{title}</title>
   <meta name="description" content="{desc}">
-  {canon}{robots}<meta name="theme-color" content="#000000">
+  {canon}{robots}<meta name="theme-color" content="#F5F5F3">
   <link rel="icon" type="image/png" sizes="32x32" href="/assets/icon/zen-32.png">
   <link rel="icon" type="image/png" sizes="64x64" href="/favicon.png">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="manifest" href="/site.webmanifest">
   <link rel="preload" href="/fonts/VT323-Regular.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="stylesheet" href="/styles.css">
+  <script>try{{if(localStorage.getItem("pz-night")==="1")document.documentElement.dataset.night=""}}catch{{}}</script>
+  <script src="/zen.js" defer></script>
   <script src="/app.js" defer></script>
   <script src="/footer.js" defer></script>
 {ANALYTICS if track else ""}{extra_head}</head>
@@ -103,81 +174,94 @@ def head(title, desc, robots="", extra_head="", canonical=None, og_desc=None, tr
 
 
 def body_open(current="", body_attrs=""):
-    links = nav_links(current)
+    cur = ' aria-current="page"'
+    links = "".join(f'<a href="{href}"{cur if key == current else ""}>{label}</a>' for label, href, key in NAV)
+    # Sign in, or (app.js, when the pz_in cookie says so) Account: the site's own account page.
+    signin = f'<a class="nav-signin" href="/signin/" data-signin{cur if current in ("signin", "account") else ""}>sign in</a>'
     return f"""<body{body_attrs}>
 <a class="skip-link" href="#content">Skip to content</a>
-<header class="site-header">
-  <nav class="notch" aria-label="Main">
-    <a class="brand" href="/" aria-label="PixelZen home"><img src="/assets/zen.svg" alt="" width="44" height="44"><span>PIXELZEN</span></a>
-    <div class="nav-links" id="nav-links"><div>{links}</div></div>
-    <button class="nav-menu" type="button" aria-label="Menu" aria-expanded="false" aria-controls="nav-links"><span></span></button>
+<header class="menubar">
+  <nav class="bar-left" aria-label="Main">
+    <a class="brand" href="/">pixelzen</a>
+    <div class="nav-links" id="nav-links">{links}{signin}</div>
   </nav>
-  <div class="notch-lights" id="notch-lights" aria-hidden="true"></div>
+  <button class="notch" type="button" id="notch" aria-label="Zen. Hold Option, or press here, to ask for something">
+    <span class="notch-top"><span class="notch-zen" data-notch-zen></span><span class="notch-right" data-notch-right></span></span>
+    <span class="notch-body" data-notch-body></span>
+  </button>
+  <p class="sr" role="status" data-notch-live></p>
+  <div class="bar-right">
+    <button class="lamp" type="button" data-lamp aria-label="Turn the lights off" aria-pressed="false">{art("moon", 2, "moon", "currentColor")}{art("sun", 2, "sun", "currentColor")}</button>
+    <span class="bar-icons" aria-hidden="true">{art("wifi", 2, "", "currentColor")}{art("battery", 2, "", "currentColor")}</span>
+    <time class="clock" data-clock aria-hidden="true"></time>
+    <a class="bar-get" href="/download" data-download>get pixelzen</a>
+    <button class="nav-menu" type="button" aria-label="Menu" aria-expanded="false" aria-controls="nav-links"><span></span></button>
+  </div>
 </header>
 """
 
 
-DL = icon("download")
+DL = icon("download", "currentColor")
 
-# The popup every "try" button opens (id "hire" for app.js): how to start, and the download. A download started anywhere on the page opens it as "Your download has started" with the same steps.
-HIRE = f"""<dialog class="hire try" id="hire" aria-labelledby="hire-title">
-  <img class="hire-zen" src="/assets/zen-happy.svg" alt="" width="130" height="130">
-  <form method="dialog"><button class="hire-close" aria-label="Close">×</button></form>
+# The popup every "get" button opens (id "hire" for app.js): how to start, and the download. A download started anywhere on the page opens it as "Your download has started" with the same steps.
+HIRE = f"""<dialog class="hire" id="hire" aria-labelledby="hire-title">
+  <div class="win-bar"><form method="dialog"><button class="hire-close" aria-label="Close"></button></form><span class="win-title">get zen</span></div>
   <div class="hire-in">
     <div class="hire-head">
-      <p class="eyebrow" style="color:var(--ink-4)" data-try-eyebrow>GET ZEN · FREE AND OPEN SOURCE</p>
-      <div class="free-day"><strong>PIXELZEN<br>IS FREE</strong><span>NO TRIAL · NO CARD · NO CATCH</span></div>
-      <h2 id="hire-title" data-try-title>Get Zen <mark>free, for good.</mark></h2>
-      <p class="hire-note" data-hire-note hidden></p>
-      <p data-try-sub>Download PixelZen and sign in with Google or your email. Every feature works on every Mac you sign in on, and the code is on GitHub.</p>
+      <img class="hire-zen" src="/assets/zen-happy.svg" alt="" width="96" height="96">
+      <div>
+        <p class="eyebrow" data-try-eyebrow>FREE AND OPEN SOURCE</p>
+        <h2 id="hire-title" data-try-title>zen is free, for good.</h2>
+        <p class="hire-note" data-hire-note hidden></p>
+        <p data-try-sub>Download PixelZen and sign in with Google or your email. Every feature works on every Mac you sign in on, up to 10.</p>
+      </div>
     </div>
     <ol class="try-steps">
       <li><span class="n">1</span><b>Download</b><span>Drag PixelZen into Applications and open it.</span></li>
-      <li><span class="n">2</span><b>Sign in</b><span>With Google or your email. The same account works on all your Macs.</span></li>
+      <li><span class="n">2</span><b>Sign in</b><span>With Google or your email. One account for all your Macs.</span></li>
       <li><span class="n">3</span><b>Hold ⌥, say hi</b><span>Zen uses the Claude or ChatGPT plan you already have.</span></li>
     </ol>
     <div class="try-cta">
-      <a class="btn btn-amber btn-dl" href="/download" data-download>{DL}<span data-try-btn>DOWNLOAD NOW</span></a>
-      <span class="try-req">FREE TO DOWNLOAD · MACOS 14+ · APPLE SILICON</span>
+      <a class="btn btn-blue" href="/download" data-download>{DL}<span data-try-btn>download for mac</span></a>
+      <a class="btn" href="/github/">{GH_MARK}<span>see the code</span></a>
     </div>
-    <p class="try-web">Rather build it yourself? <a href="{GITHUB}" target="_blank" rel="noopener">The source is on GitHub</a> under the AGPL-3.0.</p>
-    <div class="assure"><span><b>FREE</b></span><span>OPEN SOURCE</span><span>AGPL-3.0</span><a href="/pricing/">WHY FREE →</a></div>
+    <p class="try-req">macOS 14 or later · Apple silicon · no card, no trial</p>
   </div>
 </dialog>
 """
 
 FOOTER = f"""<footer class="site-footer">
-  <canvas class="dissolve" data-dissolve aria-hidden="true"></canvas>
   <div class="foot-cta">
-    <div class="foot-hi"><img class="foot-zen" src="/assets/zen-happy.svg" alt="" width="104" height="104"><h2>Zen is waiting<br>in your notch.</h2></div>
-    <a class="btn btn-amber" href="/download" data-hire>GET ZEN FREE →</a>
+    <img class="foot-zen" src="/assets/zen-happy.svg" alt="" width="104" height="104">
+    <h2>zen is waiting in your notch.</h2>
+    <div class="cta"><a class="btn btn-blue" href="/download" data-download>{DL}<span>download for mac</span></a><a class="btn" href="{GITHUB}" target="_blank" rel="noopener">{GH_MARK}<span>star it on github</span></a></div>
   </div>
   <div class="foot-main">
     <div class="foot-brand">
-      <canvas data-wordmark width="300" height="66" role="img" aria-label="PixelZen"></canvas><span class="fallback">PIXELZEN</span>
-      <p>Zen lives in your Mac's notch. Hold Option or say “Hey Zen”. Ask, done.</p>
       <form class="notes" data-notes novalidate>
-        <label for="notes-email">ZEN'S NOTES · NEWS, TIPS, RELEASES</label>
-        <div class="notes-row"><input id="notes-email" type="email" name="email" required autocomplete="email" placeholder="you@example.com"><input class="notes-hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true"><button class="btn btn-amber" type="submit">SIGN UP</button></div>
-        <small data-notes-msg>Now and then, never spam. One-click unsubscribe. <a href="/privacy/#email">Privacy</a></small>
+        <label for="notes-email">zen's notes</label>
+        <p>News, tips and releases. Now and then, never spam.</p>
+        <div class="notes-row"><input id="notes-email" type="email" name="email" required autocomplete="email" placeholder="you@example.com"><input class="notes-hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true"><button class="btn small" type="submit">sign up</button></div>
+        <small data-notes-msg>One-click unsubscribe. <a href="/privacy/#email">Privacy</a></small>
       </form>
-      <div class="founders">
-        <a class="by-chip" href="https://x.com/hpx1107" target="_blank" rel="noopener"><img src="/assets/hpx1107.jpg" alt="" width="40" height="40"><span><small>CO-FOUNDER</small><b>HARSHA PALEGAR</b></span></a>
-        <a class="by-chip" href="https://x.com/khtx1505" target="_blank" rel="noopener"><img src="/assets/khtx1505.jpg" alt="" width="40" height="40"><span><small>CO-FOUNDER</small><b>KARTHIK</b></span></a>
-      </div>
     </div>
-    <div class="foot-col"><h4>PRODUCT</h4><a href="/#how">How it works</a><a href="/#features">Features</a><a href="/pricing/">Free &amp; open source</a><a href="{GITHUB}" target="_blank" rel="noopener">GitHub</a><a href="/download" data-download>Download</a><a href="/changelog/">Changelog</a><a href="/roadmap/">Roadmap</a></div>
-    <div class="foot-col"><h4>HELP</h4><a href="/support/">Support</a><a href="/install/">Install help</a><a href="mailto:hello@pixelzen.app">Email us</a></div>
-    <div class="foot-col"><h4>LEGAL</h4><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a><a href="{GITHUB}/blob/main/LICENSE" target="_blank" rel="noopener">License (AGPL-3.0)</a></div>
+    <div class="foot-col"><h3>product</h3><a href="/#features">features</a><a href="/#how">how it works</a><a href="/download" data-download>download</a><a href="/changelog/">changelog</a><a href="/roadmap/">roadmap</a></div>
+    <div class="foot-col"><h3>open source</h3><a href="/github/">the code</a><a href="{GITHUB}" target="_blank" rel="noopener">github</a><a href="{GITHUB}/issues" target="_blank" rel="noopener">issues</a><a href="{GITHUB}/blob/main/LICENSE" target="_blank" rel="noopener">license</a></div>
+    <div class="foot-col"><h3>help</h3><a href="/support/">support</a><a href="/install/">install help</a><a href="mailto:hello@pixelzen.app">email us</a><a href="/privacy/">privacy</a><a href="/terms/">terms</a></div>
+    <div class="foot-col"><h3>made by</h3>
+      <a class="by" href="https://x.com/hpx1107" target="_blank" rel="noopener"><img src="/assets/hpx1107.jpg" alt="" width="28" height="28">harsha palegar</a>
+      <a class="by" href="https://x.com/khtx1505" target="_blank" rel="noopener"><img src="/assets/khtx1505.jpg" alt="" width="28" height="28">karthik</a>
+    </div>
   </div>
+  <canvas class="wordmark" data-wordmark aria-hidden="true"></canvas>
   <div class="game" data-game tabindex="0" role="application" aria-label="Zen runner. Press Space or tap to jump.">
     <canvas></canvas>
     <span class="score" data-score></span>
-    <p class="hint" data-hint>PLAY WHILE YOU WAIT · PRESS SPACE TO START</p>
+    <p class="hint" data-hint>PLAY WHILE IT DOWNLOADS · <span class="if-keys">PRESS SPACE</span><span class="if-touch">TAP</span> TO START</p>
   </div>
   <div class="credit">
-    <span>© 2026 PixelZen · Free and open source under the GNU AGPL v3</span>
-    <span>Claude and ChatGPT are trademarks of their owners. PixelZen is not affiliated with Anthropic or OpenAI.</span>
+    <span>© 2026 PixelZen · free and open source under the GNU AGPL v3</span>
+    <span>Claude, ChatGPT and Skydive are trademarks of their owners. PixelZen is not affiliated with Anthropic or OpenAI.</span>
   </div>
 </footer>
 """
@@ -212,12 +296,12 @@ page("signin/index.html", "Sign in", "Sign in to PixelZen with Google or your em
   <div class="page-head">{ICON}<p class="eyebrow" id="si-eyebrow">SIGN IN</p><h1 id="si-title">Sign in to PixelZen.</h1>
     <p class="lede" id="si-lede">One free account for this site and every Mac you use PixelZen on. New here? Signing in makes your account.</p></div>
   <div class="panel" id="si-panel">
-    <a class="btn btn-dark block" id="si-google" href="/api/auth/google/start?web=1&amp;next=%2Faccount%2F"><span class="g-mark" aria-hidden="true">G</span><span>CONTINUE WITH GOOGLE</span></a>
+    <a class="btn btn-blue block" id="si-google" href="/api/auth/google/start?web=1&amp;next=%2Faccount%2F"><span class="g-mark" aria-hidden="true">G</span><span>CONTINUE WITH GOOGLE</span></a>
     <div class="or-line"><span>OR WITH YOUR EMAIL</span></div>
     <form class="field" id="si-form" novalidate>
       <input id="si-email" type="email" name="email" required autocomplete="email" placeholder="you@example.com" aria-label="Email">
       <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
-      <button class="btn btn-amber" type="submit">EMAIL ME A LINK</button>
+      <button class="btn btn-blue" type="submit">EMAIL ME A LINK</button>
     </form>
     <p class="msg" id="si-msg" role="status"></p>
   </div>
@@ -234,12 +318,12 @@ page("signin/email/index.html", "Sign in", "Finish signing in to PixelZen.", f""
   <div class="page-head">{ICON}<p class="eyebrow">SIGN IN</p><h1 id="se-title">One press and you're in.</h1></div>
   <div class="panel" id="se-panel">
     <p id="se-msg">This link signs you in to PixelZen. It works once.</p>
-    <button class="btn btn-amber" type="button" id="se-go">SIGN IN TO PIXELZEN</button>
+    <button class="btn btn-blue" type="button" id="se-go">SIGN IN TO PIXELZEN</button>
   </div>
   <div class="panel" id="se-app" hidden>
     <h2>Back to PixelZen</h2>
     <p id="se-app-msg">PixelZen is signing you in. You can close this tab.</p>
-    <div style="display:flex;gap:12px;flex-wrap:wrap"><a class="btn btn-dark" id="se-open" href="pixelzen://signed-in">OPEN PIXELZEN</a><a class="btn" href="/account/">YOUR ACCOUNT</a></div>
+    <div style="display:flex;gap:12px;flex-wrap:wrap"><a class="btn btn-blue" id="se-open" href="pixelzen://signed-in">OPEN PIXELZEN</a><a class="btn" href="/account/">YOUR ACCOUNT</a></div>
     <p class="fine-print" style="margin:18px 0 0">On your phone? Type the 6-digit code from the same email into PixelZen on your Mac.</p>
   </div>
 </div>
@@ -255,7 +339,7 @@ page("account/index.html", "Your account", "Your PixelZen account and its Macs."
       <h2 class="ac-plan-name" id="ac-plan-name"></h2>
       <p id="ac-plan-when"></p>
       <div class="ac-actions">
-        <a class="btn btn-amber btn-dl" href="/download" data-download>{DL}<span>DOWNLOAD FOR MAC</span></a>
+        <a class="btn btn-blue" href="/download" data-download>{DL}<span>DOWNLOAD FOR MAC</span></a>
         <a class="btn" href="{GITHUB}" target="_blank" rel="noopener">SOURCE ON GITHUB</a>
       </div>
       <p class="msg" id="ac-msg" role="status"></p>
@@ -285,7 +369,7 @@ page("welcome/index.html", "Welcome", "Get PixelZen going on your Mac.", f"""<di
       <li><span class="n">4</span><b>Hold ⌥, say hi</b><span>Sign in to Claude or ChatGPT once, and Zen is ready to work.</span></li>
     </ol>
     <div class="ac-actions">
-      <a class="btn btn-amber btn-dl" href="/download" id="wl-again">{DL}<span>DOWNLOAD AGAIN</span></a>
+      <a class="btn btn-blue" href="/download" id="wl-again">{DL}<span>DOWNLOAD AGAIN</span></a>
       <a class="btn" href="/install/">INSTALL HELP</a>
     </div>
     <p class="fine-print" style="margin:14px 0 0" id="wl-dl-note">Download didn't start? Press Download again. MacOS 14 or later, Apple silicon.</p>
@@ -357,197 +441,320 @@ LD = {"@context": "https://schema.org", "@graph": [
      "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD", "url": SITE + "/download",
                 "availability": "https://schema.org/InStock"}},
 ]}
-FILES = "".join(f'<div class="file"><span class="thumb"></span><span>Screenshot 9.{30 + i}.png</span></div>' for i in range(8))
-FEATURES = [
-    ("bolt", "bg-amber", "Does the work", "Files, apps, tabs, reminders. Zen plans the steps and runs them."),
-    ("check", "bg-mint", "Asks first", "Deleting, sending, buying? Zen stops and waits for your yes."),
-    ("layers", "bg-sky", "Works in the back", "Long jobs fold into a tiny live bubble while you keep typing."),
-    ("speaker", "bg-pink", "Talks back", "A short spoken answer, then the bubble folds away."),
-    ("plug", "bg-amber", "Your AI plan", "Plugs into the Claude or ChatGPT plan you already have. No extra AI bill."),
-    ("lock", "bg-mint", "Stays on your Mac", "Your voice turns into text on the Mac. Chats live in a folder you own."),
+# ---------------------------------------------------------------- homepage pieces
+def ask_bubble(text):
+    """A request in a speech bubble; app.js types it when it comes into view (without it, the text is just there)."""
+    return f'<p class="ask" data-type><span class="ask-full">{escape(text)}</span><span class="ask-live" aria-hidden="true"></span></p>'
+
+
+WAVE = '<span class="wave" aria-hidden="true">' + "<i></i>" * 13 + "</span>"
+
+
+def faq(items, first_open=True):
+    return ('<div class="faq">' + "".join(
+        f'<details{" id=\"new-mac\"" if "new Mac" in q else ""}{" open" if i == 0 and first_open else ""}><summary>{q}</summary><div><p>{a}</p></div></details>'
+        for i, (q, a) in enumerate(items)) + "</div>")
+
+
+def strike_bar():
+    """The line through "skydive": rows of pixel blocks with ragged ends, stretched over the word."""
+    rows = ["..##.#######################.######################..", ".####################################################.",
+            "######################################################", ".#####################################################",
+            "...####.######################.####################.#."]
+    return (f'<svg class="cut" viewBox="0 0 {len(rows[0])} {len(rows)}" preserveAspectRatio="none" shape-rendering="crispEdges" '
+            f'aria-hidden="true"><path d="{px_path([r.ljust(54, ".") for r in rows])}"/></svg>')
+
+
+# The hero's desktop. Each thing has a place for a wide screen (x and y, from the left or right edge) and, if it stays on
+# a phone, a second one (data-phone). All of it is decoration: app and page work the same without it.
+def desk_win(name, title, side, x, y, w, rot=0, show="", ratio="16 / 9"):
+    return (f'<div class="thing dwin t-{name} {show}" data-thing="win" style="{side}:{x}%;top:{y}px;width:{w}px;--r:{rot}deg;--ratio:{ratio}">'
+            f'<div class="win"><div class="win-bar"><span class="lights"><i data-shut></i><i></i><i></i></span></div>'
+            f'<div class="win-in">{clip(name)}</div></div><span class="cap">{title}</span></div>')
+
+
+def desk_icon(sprite_name, label, side, x, y, px=3, rot=0, show="", extra=""):
+    cap = f'<span class="cap">{label}</span>' if label else ""
+    return (f'<div class="thing dicon {show}" data-thing="icon"{extra} style="{side}:{x}%;top:{y}px;--r:{rot}deg">'
+            f'{art(sprite_name, px)}{cap}</div>')
+
+
+DESK = "".join([
+    desk_win("before", "before-zen.mov", "left", 2.6, 104, 132, 0, "lg", "400 / 640"),
+    desk_win("draws", "it-draws.mov", "left", 22, 76, 204, 0, "md"),
+    desk_win("pointer", "own-pointer.mov", "left", 3.4, 432, 236, 0, "md"),
+    desk_win("dictate", "the-ums-go.mov", "left", 8.5, 668, 178, 0, "xl"),
+    desk_win("takeover", "grab-the-mouse.mov", "right", 14, 92, 232, 0, "md"),
+    desk_win("play", "out-to-play.mov", "right", 2.4, 344, 206, 0, "lg"),
+    desk_win("show-me", "right-there.mov", "right", 4.6, 596, 238, 0, "lg"),
+    desk_icon("folder", "screenshots", "left", 16.6, 300, 3, 0, "md p1"),
+    desk_icon("folder", "invoices", "right", 20.5, 420, 3, 0, "lg"),
+    desk_icon("trash", "trash", "right", 3.2, 118, 4, 0, "md p2", ' data-trash'),
+    desk_icon("floppy", "", "left", 14.8, 112, 3, -8, "lg p3"),
+    desk_icon("heart", "", "right", 34.5, 112, 3, 6, "lg p4"),
+    desk_icon("cup", "", "left", 22.4, 596, 4, 0, "xl"),
+    desk_icon("ball", "", "left", 39.5, 130, 2, 0, "lg"),
+    '<div class="thing dicon stamp lg p5" data-thing="icon" style="right:22.5%;top:300px;--r:-9deg"><b>free</b><span>AGPL-3.0</span></div>',
+])
+
+DEMOS = [
+    ("put tomorrow's flights in my calendar", "you say it. it gets done.", "ask", "calendar",
+     "Files, apps, tabs, reminders, email drafts. Zen plans the steps, runs them, and tells you out loud when it's finished.",
+     "Zen adds two flights to the calendar, makes a deck and finds a café, one request after another."),
+    ("add coffee with alex at two", "it brings its own pointer.", "pointer", "own-pointer",
+     "Zen glides to each button with a pointer of its own, so you can follow every click. The notch names each step as it happens.",
+     "Zen's own pointer presses New Event in a calendar while the notch shows each step."),
+    ("where do i turn on filevault?", "or it shows you where.", "show-me", "system settings",
+     "Ask where something is and Zen points at the real button, with a short caption, one step at a time.",
+     "Zen points at the FileVault button in System Settings."),
+    ("clear out my duplicate files", "it asks before the scary bits.", "asks-first", "needs your ok",
+     "Deleting, sending, buying: Zen stops, outlines what it means to press, and waits for your yes. Deleted files go to the Trash.",
+     "Zen asks before moving 14 files to the Trash."),
+    ("so, um, i think we should, uh, ship it friday", "the ums go. your words stay.", "dictate", "new message",
+     "Hold ⇧⌥ and talk into any text field. Say “make it shorter” right after and Zen rewrites it in place.",
+     "Dictation types “So I think we should ship it Friday.” and leaves out the ums."),
 ]
-DAY = [
-    ("08:30", "MORNING", "What's on my calendar? And move the 3 o'clock to 4.", "zen-happy", "Reads your day out loud and moves it."),
-    ("11:00", "DEEP WORK", "Put every screenshot from this week in one folder.", "zen-listen", "Tidies up while you keep typing."),
-    ("15:00", "MEETINGS", "Draft a reply to Priya saying Friday works.", "zen-happy", "Writes it, then asks before sending."),
-    ("21:30", "EVENING", "Close all my tabs and remind me to call Mom at 9.", "zen", "Clears the desk. Then it naps too."),
+
+
+def demo_row(i, d):
+    ask, title, video, window, text, alt = d
+    return f"""<article class="demo{" flip" if i % 2 else ""}" data-demo>
+  <div class="demo-copy">{WAVE}{ask_bubble(ask)}<h3>{title}</h3><p>{text}</p></div>
+  <div class="demo-frame">{win(window, clip(video, alt))}</div>
+</article>
+"""
+
+
+ASKS = [
+    ("calendar", "What's on today? And move the 3 o'clock to 4.", "Reads your day out loud, then moves it."),
+    ("finder", "Put every screenshot from this week in one folder.", "Tidies up while you keep typing."),
+    ("mail", "Draft a reply to Priya saying Friday works.", "Writes it, then asks before sending."),
+    ("chrome", "Close all my tabs and remind me to call Mom at 9.", "Clears the desk. Then naps too."),
+    ("preview", "Summarize this.", "Reads the whole document, not just the part on screen."),
+    ("terminal", "Run the tests and fix the one that fails.", "Runs in the background. Ask how it's going any time."),
+    ("figma", "Make this one blue.", "Hover and say “this”. Zen knows what's under your pointer."),
+    ("notes", "Make it shorter.", "Rewrites what you just dictated, right where it is."),
+    ("zen", "Remember that I prefer Chrome.", "Kept in a folder on your Mac that you can open and edit."),
 ]
+TINTS = ["mint", "sky", "pink", "amber", "violet", "mint", "pink", "amber", "sky"]
+
 BEATS = [
-    ("Hold ⌥", "Zen pops out of the notch and its eyes go wide. Or just say “Hey Zen”."),
-    ("Say it", "Your words appear as you talk. Your voice never leaves the Mac."),
-    ("Zen works", "Each step shows in a bubble. Keep typing, it won't get in the way."),
-    ("Done ✓", "A happy face, a short spoken reply, then back to napping."),
+    ("hold ⌥", "Zen pops out of the notch. Or just say “Hey Zen”."),
+    ("say it", "Your words appear as you talk. Your voice never leaves the Mac."),
+    ("zen works", "Each step shows in the notch. Keep typing, it won't get in the way."),
+    ("done", "A happy face, a short spoken reply, then back to napping."),
+]
+FILES = "".join(f'<div class="file"><span class="thumb"></span><span>Screenshot 9.{30 + i}.png</span></div>' for i in range(8))
+
+CLONE = "git clone https://github.com/harshapalegar/pixelzen.git\ncd pixelzen\n./build.sh --install --run"
+
+
+def terminal(title, lines, copy, cls=""):
+    body = "".join(f'<span class="t-{kind}">{text}</span>\n' for kind, text in lines)
+    return (f'<div class="win term {cls}"><div class="win-bar"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>'
+            f'<span class="win-title">{title}</span><button class="copy" type="button" data-copy="{escape(copy)}">copy</button></div>'
+            f'<pre class="win-in" tabindex="0" aria-label="{title}">{body}</pre></div>')
+
+
+BUILD_LINES = [("cmd", "git clone https://github.com/harshapalegar/pixelzen.git"), ("cmd", "cd pixelzen"),
+               ("cmd", "./build.sh --install --run"), ("out", "builds the app and zen-brain, then opens PixelZen")]
+
+HOME_FAQ = [
+    ("what is pixelzen?", "A voice assistant that lives in your Mac's notch. Hold Option (or say “Hey Zen”), say what you need, and Zen, a small cloud, does it on your Mac: apps, files, the browser, your screen. Then it tells you when it's done."),
+    ("is it really free?", "Yes. Every feature and every update, on up to 10 Macs. No trial, no paid tier, no card. Zen thinks with the Claude Pro or Max plan, or the ChatGPT Plus or Pro plan, you already pay for."),
+    ("is my voice private?", "Your voice never leaves your Mac. Open-source models on the Mac itself turn speech into text and give Zen its voice. Settings, memories and conversations are plain files in <code>~/.pixelzen</code>. What you ask goes to Claude or ChatGPT, on your own account."),
+    ("does zen watch my screen?", "No. Zen looks only when a request needs it, and never records in the background. Password fields are blacked out, and nothing is read while the Mac is locked."),
+    ("is it always listening?", "Only if you turn on “Hey Zen”. Otherwise the microphone is on while you talk with Zen and off a few seconds later. With “Hey Zen” on, what it hears is checked on your Mac, kept in memory for a few seconds, and never saved or sent."),
+    ("can it do something i didn't ask for?", "Zen acts on what you ask, and stops before anything risky like deleting, sending or buying. You choose how much it may do on its own in Settings → Privacy. Move your mouse and it lets go at once."),
+    ("do i need a mac with a notch?", "No. It's made for the notch and the new MacBook Pro's camera island, and works on any Apple silicon Mac on macOS 14 or later. Without a notch, Zen sits in a small island at the top of your screen."),
+    ("why do i sign in?", 'So your Macs share one account and we can tell you when a new one starts using it. It\'s your email and nothing else. <a href="/privacy/#account">Privacy</a> has the details.'),
 ]
 
 home = head(
-    "PixelZen: Say it. Zen does it.",
-    "A voice assistant in your Mac's notch. Hold Option or say “Hey Zen”, and Zen does it with the Claude or ChatGPT "
-    "plan you already pay for. Free and open source.",
+    "PixelZen: the free voice assistant in your Mac's notch",
+    "Hold Option, say it, and Zen does it on your Mac, with the Claude or ChatGPT plan you already pay for. Free and "
+    "open source.",
     canonical="/",
-    og_desc="A voice assistant that lives in your Mac's notch. Hold Option or say “Hey Zen”, and Zen does it. Free and open source.",
+    og_desc="A voice assistant that lives in your Mac's notch. Hold Option, say it, and Zen does it. Free and open source.",
     extra_head="""  <script src="/home.js" defer></script>
   <script type="application/ld+json">
   """ + json.dumps(LD, ensure_ascii=False, separators=(",", ":")) + """
   </script>
-""") + body_open("", " data-autohire") + f"""<main id="content">
+""") + body_open("", ' class="home"') + f"""<main id="content">
 
-<section class="hero" aria-labelledby="hero-title">
-  <p class="tag"><i></i>A VOICE ASSISTANT THAT LIVES IN YOUR NOTCH</p>
-  <div class="hero-zen-wrap">
-    <div class="bubble" id="heroBubble" aria-live="polite"><b>Hi! I'm Zen.</b><span>Scroll and I'll show you.</span></div>
-    <div class="hero-zen" id="heroZen" role="img" aria-label="Zen, the PixelZen mascot. Click to boop."><span class="bob"></span></div>
+<section class="desk" id="top" data-desk aria-labelledby="hero-title">
+  <canvas class="dots" data-dots aria-hidden="true"></canvas>
+  <div class="things" data-things aria-hidden="true">{DESK}</div>
+  <div class="hero">
+    <h1 id="hero-title" data-strike>
+      <span class="was"><s>skydive</s>{strike_bar()}</span>
+      <span class="now">use pixelzen</span>
+      <span class="hero-zen" id="heroZen" aria-hidden="true"><span class="chute">{art("chute", 5)}</span><span class="bob"></span></span>
+      <span class="cutter" aria-hidden="true">{art("arrow", 3)}</span>
+    </h1>
+    <p class="hero-sub">the free, open-source assistant that lives in your mac's notch. <br>hold a key, say it, and zen does it.</p>
+    <div class="cta">
+      <a class="btn btn-blue big" href="/download" data-download>{DL}<span>download for mac</span></a>
+      <a class="btn big" href="/github/">{GH_MARK}<span>see the code</span></a>
+    </div>
+    <p class="hero-fine"><span>free forever. macos 14 or later, apple silicon</span><button class="psst" type="button" data-psst><span class="key">⌥</span><span class="if-keys">hold option right now. zen's up there.</span><span class="if-touch">tap the notch. zen's up there.</span></button></p>
   </div>
-  <h1 id="hero-title">Say it.<br>Zen does it.</h1>
-  <ol class="how3" aria-label="How it works">
-    <li><span class="h3i key">⌥</span><b>Hold Option</b></li>
-    <li class="arrow" aria-hidden="true">→</li>
-    <li><span class="h3i wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><b>Say it</b></li>
-    <li class="arrow" aria-hidden="true">→</li>
-    <li><span class="h3i done">{icon("check")}</span><b>Zen does it</b></li>
-  </ol>
-  <p class="uses"><span><i style="background:var(--amber)"></i>Claude</span><span><i style="background:var(--mint)"></i>ChatGPT</span><em>uses the plan you already pay for</em></p>
-  <div class="cta">
-    <a class="btn btn-amber btn-dl btn-hero-dl" href="/download" data-download>{DL}<span>DOWNLOAD FOR MAC</span></a>
-    <a class="btn" href="#how"><svg width="14" height="16" viewBox="0 0 14 16" aria-hidden="true"><path d="M1 1.5v13l12-6.5z" fill="currentColor"/></svg>WATCH ZEN WORK</a>
-  </div>
-  <p class="hero-free"><b class="price">Free</b> and open source · <a href="{GITHUB}" target="_blank" rel="noopener">star it on GitHub</a></p>
-  <ul class="fine"><li>FREE FOREVER</li><li>AGPL-3.0 LICENSED</li><li>MACOS 14+ · APPLE SILICON</li></ul>
+  <figure class="film" id="film">
+    <div class="film-in"><video data-film playsinline preload="none" poster="/film/hello.jpg" aria-label="The PixelZen film, one minute"><source src="/film/hello.mp4" type="video/mp4"></video>
+    <button class="btn glass" type="button" data-play><svg width="14" height="16" viewBox="0 0 7 8" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M0 0h2v1h1v1h2v1h1v1h1v0h-1v1h-1v1h-2v1h-1v1h-2z"/></svg><span>play the film</span></button></div>
+    <figcaption class="cap">hello-zen.mov · 1 min, sound on</figcaption>
+  </figure>
 </section>
 
-<section class="ask-belt" id="ask-belt" aria-label="Things you can ask Zen" hidden></section>
+<section class="demos" id="features" aria-label="What Zen does">
+{"".join(demo_row(i, d) for i, d in enumerate(DEMOS))}</section>
 
-<section class="story black" id="how" data-story aria-labelledby="how-title">
+<section class="story" id="how" data-story aria-labelledby="how-title">
   <div class="story-pin">
-    <div class="head-split story-head on-dark">
-      <div><p class="eyebrow mint-text">01 · HOW IT WORKS</p><h2 class="h2" id="how-title">One key.<br>Four beats.</h2></div>
-    </div>
+    <div class="section-head"><h2 id="how-title">one key. four beats.</h2></div>
     <div class="story-body">
       <ol class="beats">{"".join(f'<li class="beat" data-beat="{i}"><span class="n">{i + 1}</span><div><b>{t}</b><span>{d}</span></div></li>' for i, (t, d) in enumerate(BEATS))}</ol>
       <div class="screen" data-screen aria-hidden="true">
-        <div class="menubar"><b>Finder</b><span>Thu 9:41</span></div>
+        <canvas class="sky" data-sky="dusk"></canvas>
+        <div class="menubar-mini"><b>Finder</b><span>Thu 9:41</span></div>
         <div class="island" data-island><div class="in">
           <div class="i-top"><div class="i-zen"><span class="mini" data-mini></span><i></i></div><div class="i-right" data-right></div></div>
           <div class="i-main" data-main></div>
           <div class="i-foot" data-foot></div>
         </div></div>
         <div class="files">{FILES}</div>
-        <div class="folder" data-folder><svg viewBox="0 0 56 44"><path d="M2 6a3 3 0 0 1 3-3h14l5 5h27a3 3 0 0 1 3 3v28a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3z" fill="#5AA6F0"/><path d="M2 13a3 3 0 0 1 3-3h46a3 3 0 0 1 3 3v26a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3z" fill="#8CC4FA"/></svg><span>Screenshots</span></div>
+        <div class="folder" data-folder>{art("folder", 3)}<span>Screenshots</span></div>
         <div class="keyhint"><span class="keycap" data-key>⌥</span><span data-keylabel>HOLD OPTION</span></div>
       </div>
     </div>
   </div>
 </section>
 
-<section class="section" id="features" aria-labelledby="features-title">
-  <div class="wrap">
-    <div class="head-center"><p class="eyebrow">02 · WHAT ZEN CAN DO</p><h2 class="h2" id="features-title">Small cloud.<br>Big helper.</h2></div>
-    <div class="features">{"".join(f'<article class="card reveal"><div class="ico {bg}">{icon(ic)}</div><h3>{t}</h3><p>{d}</p></article>' for ic, bg, t, d in FEATURES)}</div>
+<section class="why" aria-label="Why PixelZen is free">
+  <canvas class="ribbon" data-ribbon aria-hidden="true"></canvas>
+  {win("notes", '''<p>your mac has had a notch since 2021. it has never done a thing.</p>
+    <p>we thought somebody should live there.</p>
+    <p>so we made zen. it hears you on your own mac, works with the ai plan you already have, and goes back to napping when it's done.</p>
+    <p>something that can click for you should be something you can read. <mark>so every line is open source, and it's free.</mark></p>
+    <p>try it, break it, send a pull request.</p>
+    <div class="sign"><span class="faces"><img src="/assets/hpx1107.jpg" alt="" width="36" height="36"><img src="/assets/khtx1505.jpg" alt="" width="36" height="36"></span><span>harsha and karthik,<br>who made zen</span>''' + art("heart", 3) + "</div>", "note")}
+</section>
+
+<section class="asks" aria-labelledby="asks-title">
+  <div class="just-ask"><h2 id="asks-title">just ask</h2><div class="just-ask-roll" aria-hidden="true">{"<span>just ask</span>" * 9}</div></div>
+  <div class="ask-wall">{"".join(win(app, f'<q>{escape(q)}</q><p>{escape(a)}</p>', f"tint-{t} reveal", "article") for (app, q, a), t in zip(ASKS, TINTS))}</div>
+</section>
+
+<section class="skyline" id="free" aria-labelledby="free-title">
+  <canvas class="sky" data-sky aria-hidden="true"></canvas>
+  <div class="skyline-in">
+    <div class="section-head"><h2 id="free-title">free. and open source.</h2><p>No plans to compare. Here's all of it.</p></div>
+    <div class="trio">
+      {win("pixelzen", f'<h3>the app</h3><b class="huge">$0</b><p class="per">forever, no card needed</p><a class="btn" href="/download" data-download>get it</a><ul class="ticks"><li>every feature</li><li>every update</li><li>up to 10 Macs on one account</li><li>nothing to cancel</li></ul>', "reveal")}
+      {win("source", f'<h3>the code</h3><b class="huge">100%</b><p class="per">on github, under the AGPL-3.0</p><a class="btn btn-blue" href="/github/">read it</a><ul class="ticks"><li>the Mac app, in Swift</li><li>zen’s brain, in TypeScript</li><li>this site and its sign-in</li><li>one script to build it all</li></ul>', "reveal")}
+      {win("your ai", f'<h3>the thinking</h3><b class="huge">yours</b><p class="per">the plan you already pay for</p><a class="btn" href="/install/">what you need</a><ul class="ticks"><li>Claude Pro or Max</li><li>or ChatGPT Plus or Pro</li><li>we never see your password</li><li>we never bill you for AI</li></ul>', "reveal")}
+    </div>
+    {terminal("terminal", [("say", "or build it yourself"), *BUILD_LINES], CLONE, "reveal")}
   </div>
 </section>
 
-<section class="section chalk" id="day" aria-labelledby="day-title">
-  <div class="wrap">
-    <div class="head-split"><div><p class="eyebrow">03 · A DAY WITH ZEN</p><h2 class="h2" id="day-title">9 to 5,<br>and after.</h2></div>
-      <p class="sub">The kind of things you'll say to Zen. One key, a few words, back to what you were doing.</p></div>
-    <div class="day">{"".join(f'<div class="slot reveal"><div class="time"><b>{t}</b></div><div class="say"><small>{w} · YOU SAY</small><q>{q}</q><p><img src="/assets/{img}.svg" alt="">{r}</p></div></div>' for t, w, q, img, r in DAY)}</div>
-  </div>
-</section>
-
-<section class="section" id="pricing" aria-labelledby="pricing-title">
-  <div class="wrap price-split">
-    <div class="copy">
-      <p class="eyebrow">04 · PRICE</p>
-      <h2 class="h2" id="pricing-title">Free.<br>And open source.</h2>
-      <p class="sub">Every feature, every update, on every Mac you sign in on. No trial, no card, no subscription. The whole app is on GitHub under the GNU AGPL v3: read it, build it, change it, and keep what you share open too.</p>
-      <div style="display:flex;gap:16px;flex-wrap:wrap"><a class="btn btn-amber" href="/download" data-hire>GET ZEN FREE →</a><a class="btn" href="{GITHUB}" target="_blank" rel="noopener">VIEW ON GITHUB</a></div>
-    </div>
-    <div class="rows">
-      <div class="row reveal"><div class="who"><b>PIXELZEN</b><span>EVERY FEATURE · EVERY MAC</span></div><span class="amt">$0</span><a class="btn btn-amber" data-hire href="/download">GET IT</a></div>
-      <div class="row dark reveal"><div class="who"><b>SOURCE CODE</b><span>SWIFT + TYPESCRIPT · AGPL-3.0</span></div><span class="amt">AGPL</span><a class="btn btn-amber" href="{GITHUB}" target="_blank" rel="noopener">GITHUB</a></div>
-      <div class="row reveal"><div class="who"><b>YOUR VOICE</b><span>ON-DEVICE MODELS ONLY</span></div><span class="amt">LOCAL</span><a class="btn" href="/privacy/">PRIVACY</a></div>
-      <p class="needs-ai">Zen needs your own Claude (Pro or Max) or ChatGPT (Plus or Pro) subscription to think with. PixelZen never bills you for AI.</p>
-    </div>
-  </div>
+<section class="section narrow" id="faq" aria-labelledby="faq-title">
+  <div class="section-head"><h2 id="faq-title">questions, answered</h2><p>Something else? <a href="mailto:hello@pixelzen.app">hello@pixelzen.app</a>. A person writes back.</p></div>
+  {faq(HOME_FAQ)}
 </section>
 </main>
 """ + HIRE + FOOTER + "</body>\n</html>\n"
 write("index.html", home)
 
-# ---------------------------------------------------------------- free and open source (/pricing/, so old links land here)
-INCLUDES = [
-    ("bolt", "bg-amber", "Every feature", "No tiers, no locked buttons, no pro version."),
-    ("mac", "bg-sky", "Every Mac", "Sign in on each Mac you use. Up to 10 on one account."),
-    ("refresh", "bg-mint", "Every update", "Zen updates itself while it's quiet."),
-    ("lock", "bg-pink", "Private by design", "Voice and chats stay on your Mac."),
-    ("plug", "bg-amber", "Bring your AI", "Claude or ChatGPT, the plan you have."),
-    ("code", "bg-sky", "Open source", "AGPL-3.0. Read it, build it, change it."),
-    ("mail", "bg-mint", "A human for help", "Email us, a person writes back."),
-    ("heart", "bg-pink", "No card, ever", "Nothing to buy, nothing to cancel."),
+# ---------------------------------------------------------------- /github/: the code, how to build it, the license (old /pricing/ links land here)
+TREE = f"{GITHUB}/tree/main/"
+REPO = [
+    ("src/swift", "the Mac app: the notch, the keys, hearing, speaking, screen control"),
+    ("src/typescript", "zen-brain: talks to Claude or ChatGPT, runs tasks, keeps memory"),
+    ("site", "this website and the sign-in API behind it"),
+    ("tests", "Swift, TypeScript and API tests; ./test.sh runs them all"),
+    ("docs", "how the parts work and why they are built that way"),
+    ("third_party", "the open-source work PixelZen stands on, with every license"),
 ]
-FREE_FAQ = [
-    ("Is PixelZen really free?", "Yes. Every feature, every update, on every Mac you sign in on. There's no trial, no paid tier and no card to add. PixelZen used to be a yearly subscription; it's free for everyone now, including anyone who paid before."),
-    ("Why do I sign in, then?", "Your account is what lets Zen follow you from Mac to Mac, and lets us tell you when a new Mac starts using it. It's your email and nothing else: sign in with Google or with a link we email you."),
-    ("No Google account?", "No problem. Sign in with your email instead: we send you a link (and, in the app, a 6-digit code). Google or email, one address is one account."),
-    ("Where's the source code?", f'On GitHub: <a href="{GITHUB}" target="_blank" rel="noopener">{GITHUB.removeprefix("https://")}</a>. The Mac app is Swift, Zen\'s brain is TypeScript on Bun, and the site and its sign-in API run on Cloudflare. The README walks through how it all fits together and how to build it.'),
-    ("What's the license?", f'The GNU Affero General Public License v3 (AGPL-3.0). You can use it, read it, change it and build it yourself. If you share a changed version, or run one for other people over a network, you must publish your full source under the same license; closed-source forks are not allowed, and a fork needs its own name and icon. The third-party parts keep their own licenses, listed in <a href="{GITHUB}/blob/main/third_party/ACKNOWLEDGEMENTS.md" target="_blank" rel="noopener">ACKNOWLEDGEMENTS.md</a> and in the app under Settings → Account → Acknowledgements.'),
-    ("I paid for a plan before. What happens now?", 'Nothing changes on your Macs: Zen keeps working, now free. Your subscription has been cancelled, so you won\'t be charged again. Questions? Email <a href="mailto:hello@pixelzen.app">hello@pixelzen.app</a>.'),
-    ("I got a new Mac. Now what?", "Open PixelZen on the new Mac and sign in with the same account. A Mac you stop using frees its spot by itself after 90 days, or turn it off in Settings → License."),
-    ("Do I need Claude or ChatGPT?", "Yes. Zen thinks with the Claude Pro or Max plan, or the ChatGPT Plus or Pro plan, you already pay for. PixelZen never sees your password and never bills you for AI."),
-    ("Can I contribute?", f'Yes, please. Open an issue or a pull request on <a href="{GITHUB}" target="_blank" rel="noopener">GitHub</a>. The README covers building, testing and how the pieces fit.'),
+REPO_FILES = [("README.md", "start here"), ("CONTRIBUTING.md", "how to send a change"), ("LICENSE", "GNU AGPL v3"), ("SECURITY.md", "found a hole? tell us here")]
+GITHUB_FAQ = [
+    ("what does the license let me do?", f'Use it, read it, change it and build it. If you share a changed version, or run one for other people over a network, publish your full source under the same license. The license covers the code; the PixelZen name and the Zen mascot stay with us, so give a fork its own name and icon. Third-party parts keep their own licenses, listed in <a href="{GITHUB}/blob/main/third_party/ACKNOWLEDGEMENTS.md" target="_blank" rel="noopener">ACKNOWLEDGEMENTS.md</a>.'),
+    ("is pixelzen really free?", "Yes. Every feature, every update, on up to 10 Macs. It used to be a yearly subscription; it's free for everyone now, including anyone who paid before."),
+    ("i paid for a plan before. what happens now?", 'Nothing changes on your Macs: Zen keeps working, now free. Your subscription has been cancelled, so you won\'t be charged again. Questions? Email <a href="mailto:hello@pixelzen.app">hello@pixelzen.app</a>.'),
+    ("do i have to sign in if i build it myself?", "Local builds can skip sign-in: run the app with <code>ZEN_LICENSE_BYPASS=1</code>. The README lists the other switches."),
+    ("i found a bug. where does it go?", f'In <a href="{GITHUB}/issues" target="_blank" rel="noopener">GitHub issues</a>. Say what you asked, what happened, and your macOS version. Security problems go to the address in <a href="{GITHUB}/blob/main/SECURITY.md" target="_blank" rel="noopener">SECURITY.md</a> instead.'),
+    ("do i need claude or chatgpt?", "Yes. Zen thinks with the Claude Pro or Max plan, or the ChatGPT Plus or Pro plan, you already pay for. PixelZen never sees your password and never bills you for AI."),
 ]
+repo_rows = "".join(f'<li><a href="{TREE}{p}" target="_blank" rel="noopener">{art("folder", 1, "row-ico")}<b>{p}</b><span>{d}</span></a></li>' for p, d in REPO)
+repo_rows += "".join(f'<li><a href="{GITHUB}/blob/main/{p}" target="_blank" rel="noopener"><i class="row-file"></i><b>{p}</b><span>{d}</span></a></li>' for p, d in REPO_FILES)
 
-page("pricing/index.html", "Free and open source", "PixelZen is free and open source: every feature, every update, on every Mac you sign in on. No trial, no card. AGPL-3.0 on GitHub.",
-     f"""<section class="page-hero" aria-labelledby="p-title">
-  <p class="eyebrow">FREE AND OPEN SOURCE</p>
-  <h1 id="p-title">Free.<br>And open source.</h1>
-  <p>Every feature and every update, on every Mac you sign in on. No trial, no card, no subscription. The whole app is on GitHub under the GNU AGPL v3.</p>
-  <div style="display:flex;gap:16px;flex-wrap:wrap;justify-content:center;margin-top:28px"><a class="btn btn-amber btn-dl" href="/download" data-download>{DL}<span>DOWNLOAD FOR MAC</span></a><a class="btn" href="{GITHUB}" target="_blank" rel="noopener">{icon("code")}<span>VIEW ON GITHUB</span></a></div>
+page("github/index.html", "On GitHub", "PixelZen is free and open source under the AGPL-3.0. Read every line, build it with one script, and send a change.",
+     f"""<section class="page-hero dotted" aria-labelledby="g-title">
+  <h1 id="g-title">read every line of zen.</h1>
+  <p>It can press buttons on your Mac, so you should be able to check how. The app, its brain and this site are all on GitHub, free, under the AGPL-3.0.</p>
+  <div class="cta"><a class="btn btn-blue big" href="{GITHUB}" target="_blank" rel="noopener">{GH_MARK}<span>open on github</span></a><a class="btn big" href="/download" data-download>{DL}<span>just get the app</span></a></div>
+  {win("harshapalegar / pixelzen", f'<div class="repo-head"><span class="branch">main</span><span>PixelZen {LATEST["version"]}, {date.fromisoformat(LATEST["date"]).day} {date.fromisoformat(LATEST["date"]).strftime("%B %Y")}</span><a href="/changelog/">what changed</a></div><ul class="repo">{repo_rows}</ul>', "repo-win")}
 </section>
-<section class="section" style="padding-top:24px" aria-labelledby="inc-title">
-  <div class="wrap">
-    <div class="head-split"><div><p class="eyebrow">WHAT YOU GET</p><h2 class="h2" id="inc-title">No tiers. No catch.</h2></div><p class="sub">There's one PixelZen, and everyone gets all of it.</p></div>
-    <div class="includes">{"".join(f'<div class="include"><div class="ico {bg}">{icon(ic)}</div><b>{t}</b><span>{d}</span></div>' for ic, bg, t, d in INCLUDES)}</div>
+
+<section class="section" id="build" aria-labelledby="b-title">
+  <div class="split">
+    <div class="split-copy"><h2 id="b-title">three lines to your own copy.</h2><p>You need Bun, Swift (Xcode or the Command Line Tools) and an Apple silicon Mac. The first build fetches what it needs and takes a few minutes.</p><p><a href="{GITHUB}#build-it-yourself" target="_blank" rel="noopener">The README has the details</a>, with switches for local builds and how to run your own sign-in server.</p></div>
+    {terminal("build it yourself", [*BUILD_LINES, ("cmd", "./test.sh"), ("out", "type check, TypeScript, API and Swift tests")], CLONE)}
   </div>
 </section>
-<section class="section black on-dark" aria-labelledby="next-title">
-  <div class="wrap">
-    <div class="head-split"><div><p class="eyebrow mint-text">GETTING STARTED</p><h2 class="h2" id="next-title">From download to<br>“Hi!” in 2 minutes.</h2></div></div>
-    <div class="steps">
-      <div class="step reveal"><span class="n">01</span><b>Download</b><span>Drag PixelZen into Applications and open it.</span></div>
-      <div class="step reveal"><span class="n">02</span><b>Sign in</b><span>With Google or your email. Zen unlocks by itself.</span></div>
-      <div class="step reveal"><span class="n">03</span><b>Connect your AI</b><span>Sign in to Claude or ChatGPT once, in the app.</span></div>
-      <div class="step last reveal"><span class="n">04</span><b>Hold ⌥, say hi</b><span>Zen pops out of the notch and gets to work.</span></div>
+
+<section class="skyline" aria-labelledby="m-title">
+  <canvas class="sky" data-sky aria-hidden="true"></canvas>
+  <div class="skyline-in">
+    <div class="section-head"><h2 id="m-title">how it fits together</h2><p>Your voice and your files stay inside the big window.</p></div>
+    <div class="map">
+      {win("your mac", f'''<div class="map-pair">
+        <div class="part"><img src="/assets/zen-listen.svg" alt="" width="64" height="64"><h3>PixelZen.app</h3><p>Swift. The notch, the keys, on-device hearing and speech, and the hands that press buttons.</p></div>
+        <span class="wire" aria-hidden="true"></span>
+        <div class="part">{art("floppy", 4)}<h3>zen-brain</h3><p>TypeScript on Bun. Plans the work, runs background tasks, asks before risky steps.</p></div>
+      </div>
+      <p class="map-disk">{art("folder", 2)}<span><code>~/.pixelzen</code> settings, memories and conversations, as plain files</span></p>''', "map-mac")}
+      <div class="map-out">
+        {win("your ai plan", "<h3>Claude or ChatGPT</h3><p>Gets what you asked, through Claude Code or Codex, signed in as you.</p>", "", "div")}
+        {win("pixelzen.app", "<h3>sign-in</h3><p>Gets your email and one check-in a day. Never your voice, requests or files.</p>", "", "div")}
+      </div>
     </div>
   </div>
 </section>
-<section class="section" aria-label="Open source and requirements">
-  <div class="wrap tiles">
-    <div class="tile refund reveal"><span class="big7">$0</span><h3>Free. For good.</h3><p>No trial that runs out, no feature behind a paywall, nothing to cancel.</p></div>
-    <div class="tile reveal"><small>OPEN SOURCE</small>
-      <h3>Read every line.</h3><p>The Mac app (Swift), Zen's brain (TypeScript on Bun) and this site's sign-in API are all on <a href="{GITHUB}" target="_blank" rel="noopener">GitHub</a> under the AGPL-3.0. Build it yourself with one script.</p></div>
-    <div class="tile reveal"><small>YOU'LL NEED</small>
-      <ul class="needs">
-        <li><span class="sq" style="background:#000">{icon("mac", "#fff")}</span>A Mac with Apple silicon on macOS 14 or later</li>
-        <li><span class="sq" style="background:var(--amber)"></span>Claude Pro or Max, or</li>
-        <li><span class="sq" style="background:var(--mint)"></span>ChatGPT Plus or Pro</li>
-      </ul>
-      <p style="font-size:15px">Your AI plan isn't included. Zen uses the one you already pay for.</p></div>
+
+<section class="section" aria-labelledby="l-title">
+  <div class="section-head"><h2 id="l-title">the license, in plain words</h2><p>The <a href="{GITHUB}/blob/main/LICENSE" target="_blank" rel="noopener">full AGPL-3.0 text</a> is what counts. This is the gist.</p></div>
+  <div class="trio">
+    {win("you can", '<ul class="ticks"><li>use it anywhere, at work too</li><li>read it and learn from it</li><li>change it and build your own</li><li>share it, changed or not</li></ul>', "tint-mint")}
+    {win("if you share it", '<ul class="ticks also"><li>share your full source as well</li><li>keep it under the AGPL-3.0</li><li>same if others use it over a network</li><li>keep the copyright notices</li></ul>', "tint-amber")}
+    {win("please don’t", '<ul class="ticks nos"><li>ship a closed-source fork</li><li>call your fork PixelZen</li><li>use the Zen mascot for it</li></ul>', "tint-pink")}
   </div>
 </section>
-<section class="section" style="padding-top:0" aria-labelledby="pfaq-title">
-  <div class="wrap two-col">
-    <div class="side"><p class="eyebrow">QUESTIONS</p><h2 class="h2" id="pfaq-title" style="font-size:clamp(40px,4.6vw,56px)">Asked a lot.</h2><p class="sub">Something else? Email <a href="mailto:hello@pixelzen.app">hello@pixelzen.app</a> and a human replies.</p></div>
-    <div class="faq">{"".join(f'<details{" open" if i == 0 else ""}><summary>{q}</summary><p>{a}</p></details>' for i, (q, a) in enumerate(FREE_FAQ))}</div>
+
+<section class="section" aria-labelledby="c-title">
+  <div class="split">
+    <div class="split-copy"><h2 id="c-title">send us something.</h2><p>A typo, a fix, a feature from <a href="/roadmap/">the roadmap</a>. Small changes are easiest to say yes to.</p><div class="cta left"><a class="btn" href="{GITHUB}/issues" target="_blank" rel="noopener">browse issues</a><a class="btn" href="{GITHUB}/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener">contributing guide</a></div></div>
+    <ol class="todo">
+      <li><b>Find something to fix</b><span>An open issue, or a thing that annoyed you today.</span></li>
+      <li><b>Fork it and make a branch</b><span>Keep it to one change.</span></li>
+      <li><b>Run <code>./test.sh</code></b><span>Types, tests and Swift formatting, all in one.</span></li>
+      <li><b>Open a pull request</b><span>Say what you changed and how you checked it. A person reviews it.</span></li>
+    </ol>
   </div>
 </section>
-""", current="pricing", full=True, canonical="/pricing/")
+
+<section class="section narrow" id="faq" aria-labelledby="gf-title">
+  <div class="section-head"><h2 id="gf-title">questions, answered</h2></div>
+  {faq(GITHUB_FAQ)}
+</section>
+""", current="github", full=True, canonical="/github/")
 
 # ---------------------------------------------------------------- download (fallback until a release sets /download)
 INSTALL = f"""<div class="page-narrow">
-  <div class="page-head">{ICON}<p class="eyebrow">DOWNLOAD</p><h1>Get Zen on your Mac.</h1>
+  <div class="page-head">{ICON}<h1>Get Zen on your Mac.</h1>
     <p style="margin:0;font-size:17px;color:var(--ink-3)">Free and open source. Open it, sign in with Google or your email, and Zen is ready.</p>
-    <div style="display:flex;gap:16px;flex-wrap:wrap;margin-top:8px"><a class="btn btn-amber btn-dl" href="/download" data-download>{DL}<span>DOWNLOAD FOR MAC</span></a><a class="btn" href="{GITHUB}" target="_blank" rel="noopener">BUILD FROM SOURCE</a></div>
-    <p style="margin:0;font-family:var(--font-zen);font-size:18px;color:var(--ink-4)">MACOS 14 SONOMA OR LATER · APPLE SILICON (M1 AND NEWER)</p>
+    <div class="cta left"><a class="btn btn-blue" href="/download" data-download>{DL}<span>DOWNLOAD FOR MAC</span></a><a class="btn" href="{GITHUB}" target="_blank" rel="noopener">BUILD FROM SOURCE</a></div>
+    <p class="fine-print" style="margin:0">macOS 14 Sonoma or later, Apple silicon (M1 and newer).</p>
   </div>
   <div class="panel"><h2>Install in three steps</h2>
     <ol class="steps-list">
@@ -567,7 +774,7 @@ page("download/index.html", "Download", "Download PixelZen for Mac.", INSTALL, c
 
 # ---------------------------------------------------------------- legal
 page("privacy/index.html", "Privacy", "What PixelZen keeps on your Mac, and the little it sends anywhere else.", """<article class="page-narrow legal">
-  <div class="page-head"><p class="eyebrow">PRIVACY</p><h1>Privacy</h1><p class="updated">Last updated: December 16, 2026</p></div>
+  <div class="page-head"><h1>Privacy</h1><p class="updated">Last updated: December 16, 2026</p></div>
   <p>PixelZen is free and open source, so you don't have to take this page's word for it: every line of the app and of pixelzen.app's sign-in API is on <a href="https://github.com/harshapalegar/pixelzen">GitHub</a>.</p>
   <h2>What stays on your Mac</h2>
   <p>Your settings, memories, conversation history and dictation history are plain files in <code>~/.pixelzen</code> on your Mac. We have no copy.</p>
@@ -603,7 +810,7 @@ page("privacy/index.html", "Privacy", "What PixelZen keeps on your Mac, and the 
 """, canonical="/privacy/")
 
 page("terms/index.html", "Terms", "The terms for using PixelZen.", """<article class="page-narrow legal">
-  <div class="page-head"><p class="eyebrow">TERMS</p><h1>Terms</h1><p class="updated">Last updated: December 16, 2026</p></div>
+  <div class="page-head"><h1>Terms</h1><p class="updated">Last updated: December 16, 2026</p></div>
   <h2>The app</h2>
   <p>PixelZen is a macOS assistant that lives in the notch. It works through the Claude Code or Codex app on your Mac, signed in with your own Claude or ChatGPT plan, which you pay for separately.</p>
   <h2>Free and open source</h2>
@@ -637,13 +844,13 @@ SUPPORT_FAQ = [
 ]
 page("support/index.html", "Support", "Get help with PixelZen: signing in, new Macs, bugs and fixes.", f"""<div class="wrap">
   <div class="help-hero">
-    <div><p class="eyebrow">SUPPORT</p><h1>How can<br>Zen help?</h1><p>Pick a box. If none fit, a human answers <a href="mailto:hello@pixelzen.app">hello@pixelzen.app</a>, usually within a day.</p></div>
+    <div><h1>how can zen help?</h1><p>Pick a box. If none fit, a human answers <a href="mailto:hello@pixelzen.app">hello@pixelzen.app</a>, usually within a day.</p></div>
     <img class="zen-pic" src="/assets/zen-listen.svg" alt="">
   </div>
   <div class="help-grid">{"".join(f'<a href="{h}"><article class="card"><div class="ico {bg}">{icon(ic)}</div><h3>{t}</h3><p>{d}</p></article></a>' for h, ic, bg, t, d in HELP)}</div>
   <div class="two-col" style="margin-top:clamp(72px,9vw,120px)">
-    <div class="side"><p class="eyebrow">QUICK FIXES</p><h2 class="h2" style="font-size:clamp(40px,4.6vw,56px)">Common<br>questions.</h2></div>
-    <div class="faq">{"".join(f'<details{" id=\"new-mac\"" if "new Mac" in q else ""}{" open" if i == 0 else ""}><summary>{q}</summary><p>{a}</p></details>' for i, (q, a) in enumerate(SUPPORT_FAQ))}</div>
+    <div class="side"><h2>common questions</h2></div>
+    {faq(SUPPORT_FAQ)}
   </div>
 </div>
 """, current="support", canonical="/support/")
@@ -663,7 +870,7 @@ def release_html(entry, is_latest):
 
 
 page("changelog/index.html", "Changelog", "Every PixelZen release, newest first: what changed and when.", f"""<div class="wrap">
-  <div class="page-hero"><p class="eyebrow">CHANGELOG</p><h1>What's new<br>in PixelZen.</h1><p>Every release, newest first. Zen updates itself: a new version installs while it's quiet, and your settings stay put.</p></div>
+  <div class="page-hero"><h1>what's new in pixelzen</h1><p>Every release, newest first. Zen updates itself: a new version installs while it's quiet, and your settings stay put.</p></div>
   <ol class="changelog">
 {"".join(release_html(e, i == 0) for i, e in enumerate(RELEASES))}  </ol>
 </div>
@@ -709,7 +916,7 @@ ROADMAP = [
      "demo": "Ask “Where do I turn on FileVault?” Zen points at the switch in System Settings and stays on it as you scroll."},
     {"version": "1.3", "slug": "write-it", "icon": "pen", "theme": "Write it", "short": "Dictation that never leaves your Mac.",
      "title": "Dictation as fast as typing, that never leaves your Mac.",
-     "lead": "Clean, faithful dictation in every app. Offline, and unlimited on every plan.",
+     "lead": "Clean, faithful dictation in every app. Offline, and unlimited.",
      "items": [
          "Fillers out, punctuation in, and “Tuesday, no, Wednesday” becomes “Wednesday”. It never adds words you didn't say.",
          "It learns your words. Fix a name once and Zen offers to remember it.",
@@ -797,26 +1004,9 @@ PROMISES = [
     ("plug", "bg-amber", "No meters", "Zen runs on the Claude or ChatGPT plan you already have, so there are no credits and no usage meters."),
     ("eye", "bg-sky", "Never watches", "No background screen capture and no activity tracking, ever. Zen looks only when you ask."),
     ("check", "bg-pink", "Asks first", "By default, sending, deleting or buying waits for your yes."),
-    ("layers", "bg-mint", "Every feature, every plan", "Plans differ only in how many Macs. Nothing on this page is kept for a pricier plan."),
+    ("layers", "bg-mint", "Free, all of it", "Nothing on this page will sit behind a price. The code is open too."),
     ("mac", "bg-amber", "Light on your Mac", "Zen waits using under half a percent of your CPU, and nothing animates out of sight."),
 ]
-
-
-def px_path(rows, ch="#", size=1, x0=0, y0=0):
-    """SVG path data for the cells of ASCII art `rows` that hold `ch`: one rectangle per run of cells in a row."""
-    d = []
-    for y, row in enumerate(rows):
-        x = 0
-        while x < len(row):
-            if row[x] != ch:
-                x += 1
-                continue
-            start = x
-            while x < len(row) and row[x] == ch:
-                x += 1
-            w = (x - start) * size
-            d.append(f"M{x0 + start * size} {y0 + y * size}h{w}v{size}h-{w}z")
-    return "".join(d)
 
 
 # The stops' icons, on the same 8×8 grid as ICONS.
@@ -1004,9 +1194,8 @@ LEGEND = ('<ul class="rm-legend" aria-label="Map key"><li><img src="/assets/zen.
           + ('<li><i class="shipped"></i>Shipped</li>' if HERE else "")
           + '<li><i class="next"></i>Up next</li><li><i></i>Planned</li><li><i class="exploring"></i>Exploring</li></ul>')
 page("roadmap/index.html", "Roadmap", "What's next for PixelZen, stop by stop: Zen pointing at the exact button, private dictation, jobs that run while you're away, offline answers and your own language.", f"""<section class="page-hero" aria-labelledby="rm-title">
-  <p class="eyebrow">ROADMAP</p>
-  <h1 id="rm-title">Where Zen<br>is going.</h1>
-  <p>{AHEAD_TEXT} ahead, one theme at a time. Every plan gets every feature, and each update installs itself while Zen is quiet.</p>
+  <h1 id="rm-title">where zen is going</h1>
+  <p>{AHEAD_TEXT} ahead, one theme at a time. Everyone gets every feature, and each update installs itself while Zen is quiet.</p>
   <ul class="fine"><li>PICK A STOP TO SEE WHAT'S THERE</li><li>THE ROUTE CAN CHANGE</li></ul>
   {roadmap_map()}
   {LEGEND}
@@ -1019,17 +1208,16 @@ page("roadmap/index.html", "Roadmap", "What's next for PixelZen, stop by stop: Z
 </section>
 <section class="section chalk" aria-labelledby="keep-title">
   <div class="wrap">
-    <div class="head-split"><div><p class="eyebrow">WHAT WON'T CHANGE</p><h2 class="h2" id="keep-title">New tricks.<br>Same Zen.</h2></div><p class="sub">Whatever ships next, these stay true. They're why Zen is built the way it is.</p></div>
+    <div class="section-head"><h2 id="keep-title">new tricks, same zen</h2><p>Whatever ships next, these stay true.</p></div>
     <div class="features">{"".join(f'<article class="card reveal"><div class="ico {bg}">{icon(ic)}</div><h3>{t}</h3><p>{d}</p></article>' for ic, bg, t, d in PROMISES)}</div>
   </div>
 </section>
 <section class="section" aria-labelledby="idea-title">
   <div class="wrap">
-    <div class="head-center" style="margin-bottom:0">
-      <p class="eyebrow">YOUR TURN</p>
-      <h2 class="h2" id="idea-title">What should Zen<br>learn next?</h2>
-      <p class="sub">Tell us what you'd hand to Zen. A person reads every email, and the best ideas end up on this page.</p>
-      <div class="cta"><a class="btn btn-amber" href="mailto:hello@pixelzen.app?subject=An%20idea%20for%20Zen">EMAIL AN IDEA</a><a class="btn" href="/changelog/">SEE WHAT SHIPPED</a></div>
+    <div class="section-head" style="margin-bottom:0">
+      <h2 id="idea-title">what should zen learn next?</h2>
+      <p>Tell us what you'd hand to Zen. A person reads every email, and the best ideas end up on this page.</p>
+      <div class="cta"><a class="btn btn-blue" href="mailto:hello@pixelzen.app?subject=An%20idea%20for%20Zen">EMAIL AN IDEA</a><a class="btn" href="/changelog/">SEE WHAT SHIPPED</a></div>
     </div>
   </div>
 </section>
@@ -1040,11 +1228,11 @@ for code, title, line in (("404", "Not found", "Zen looked everywhere. This page
     page(f"{code}.html", title, title + ".", f"""<div class="page-narrow" style="text-align:center;padding-top:clamp(48px,7vw,88px)">
   <img src="{face}" alt="" width="160" height="160" style="margin:0 auto 24px;animation:bob 3.6s ease-in-out infinite">
   <p class="eyebrow">{code}</p><h1 style="margin:12px 0 28px">{line}</h1>
-  <a class="btn btn-amber" href="/">BACK HOME</a>
+  <a class="btn btn-blue" href="/">BACK HOME</a>
 </div>
 """, noindex=True)
 
-ORDER = ["/", "/pricing/", "/install/", "/support/", "/changelog/", "/roadmap/", "/privacy/", "/terms/"]
+ORDER = ["/", "/github/", "/install/", "/support/", "/changelog/", "/roadmap/", "/privacy/", "/terms/"]
 urls = sorted(set(SITEMAP), key=lambda u: ORDER.index(u) if u in ORDER else len(ORDER))
 LASTMOD = {"/": RELEASES[0]["date"], "/changelog/": RELEASES[0]["date"],
            "/roadmap/": max(RELEASES[0]["date"], ROADMAP_UPDATED.isoformat())}

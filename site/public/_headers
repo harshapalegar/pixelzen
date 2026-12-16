@@ -8,6 +8,8 @@
 
 /app.js
   Cache-Control: public, max-age=0, must-revalidate
+/zen.js
+  Cache-Control: public, max-age=0, must-revalidate
 /home.js
   Cache-Control: public, max-age=0, must-revalidate
 /footer.js
@@ -16,6 +18,8 @@
   Cache-Control: public, max-age=0, must-revalidate
 /launch/*
   Cache-Control: public, max-age=0, must-revalidate
+/film/*
+  Cache-Control: public, max-age=86400
 /assets/*
   Cache-Control: public, max-age=86400
 /fonts/*

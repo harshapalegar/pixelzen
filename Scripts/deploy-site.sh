@@ -10,10 +10,10 @@ BRANCH="${PIXELZEN_CLOUDFLARE_BRANCH:-master}"
 if command -v wrangler >/dev/null 2>&1; then WRANGLER=(wrangler); else WRANGLER=(npx --yes wrangler@4); fi
 
 cd "$SITE_DIR"
-for f in public/index.html public/app.js public/home.js public/footer.js wrangler.toml; do
+for f in public/index.html public/zen.js public/app.js public/home.js public/footer.js wrangler.toml; do
   [[ -f "$f" ]] || { echo "Missing site/$f" >&2; exit 1; }
 done
-node --check public/app.js && node --check public/home.js && node --check public/footer.js
+node --check public/zen.js && node --check public/app.js && node --check public/home.js && node --check public/footer.js
 python3 scripts/pages.py >/dev/null
 python3 scripts/stamp.py >/dev/null
 
