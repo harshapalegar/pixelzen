@@ -17,4 +17,5 @@ FLAGS=()
   # CLT 26.x ships _Testing_Foundation without its Modules; skip the Foundation cross-import overlay.
   -Xswiftc -Xfrontend -Xswiftc -disable-cross-import-overlays
 )
-swift test "${FLAGS[@]}" 2>&1 | grep -E "✔|✘|error:|Test run"
+# One at a time: all 1,300 at once kept the Mac so busy that the tests of how long things take failed (about 85 s).
+swift test --no-parallel "${FLAGS[@]}" 2>&1 | grep -E "✔|✘|error:|Test run"

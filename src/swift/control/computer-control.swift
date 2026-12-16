@@ -152,6 +152,18 @@ final class ComputerControl {
 		}
 	}
 
+	/// You told task `owner` to go on after taking the mouse back from it (through the conversation, or a message). Only
+	/// the takeover is lifted: one you stopped stays stopped.
+	func resumeAfterYield(owner: String) {
+		let hadYielded = stopLock.withLock { yieldedOwners.remove(owner) != nil }
+		guard hadYielded else { return }
+		Log.info(message: "control: task \(owner) has the screen again")
+		queue.async {
+			self.target.startsOver(owner)
+			self.views[owner]?.latestRedactedDisplay = nil
+		}
+	}
+
 	/// What the brain says of task `job`: whether it's going. Its word that a stopped task runs again opens the gate.
 	func brainSays(job: String, isGoing: Bool) { stopLock.withLock { gate.brainSays(job: job, isGoing: isGoing) } }
 

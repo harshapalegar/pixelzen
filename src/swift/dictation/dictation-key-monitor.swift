@@ -22,6 +22,8 @@ final class DictationKeyMonitor {
 	}
 	private var otherInput: (() -> Void)?
 
+	/// Off in tests, which send their own keys: what you type during a run isn't theirs.
+	private let watchesKeyboard: Bool
 	private var isInstalled = false
 	private var retry: Timer?
 
@@ -44,11 +46,40 @@ final class DictationKeyMonitor {
 	private var revealTimer: DispatchSourceTimer?
 	private var pendingReveal: PendingReveal?
 
-	/// Tap thread only.
+	/// Set before its thread starts, then only read.
 	private var tap: CFMachPort?
+	private var tapOwner: TapOwner?
+
+	/// What the tap holds on to: the monitor can go while a key is on its way. (It was an unretained pointer, and the
+	/// tests, which make many monitors, crashed when someone typed during a run.)
+	private final class TapOwner {
+		weak var monitor: DictationKeyMonitor?
+		private let lock = NSLock()
+		private var runLoop: CFRunLoop?
+
+		init(_ monitor: DictationKeyMonitor) { self.monitor = monitor }
+
+		/// The tap's thread, before its run loop starts.
+		func runs(on loop: CFRunLoop) { lock.withLock { runLoop = loop } }
+
+		/// The tap is invalid by now: a thread that hasn't begun finds nothing to wait for, and ends by itself.
+		func stop() {
+			guard let loop = lock.withLock({ runLoop }) else { return }
+			CFRunLoopStop(loop)
+			CFRunLoopWakeUp(loop)
+		}
+	}
+
+	init(watchesKeyboard: Bool = true) { self.watchesKeyboard = watchesKeyboard }
 
 	deinit {
 		lock.withLock { cancelRevealTimerLocked() }
+		retry?.invalidate()
+		if let tap {
+			CGEvent.tapEnable(tap: tap, enable: false)
+			CFMachPortInvalidate(tap)
+		}
+		tapOwner?.stop()
 	}
 
 	/// Main thread. Installs the tap the first time talk-key or dictation is on (retrying until Accessibility is granted).
@@ -72,7 +103,7 @@ final class DictationKeyMonitor {
 			}
 			return router.isWatching
 		}
-		if isWatching, !isInstalled, retry == nil { installOrRetry() }
+		if isWatching, watchesKeyboard, !isInstalled, retry == nil { installOrRetry() }
 	}
 
 	/// Main thread.
@@ -110,26 +141,33 @@ final class DictationKeyMonitor {
 		let mask = types.reduce(CGEventMask(0)) { $0 | (1 << $1.rawValue) }
 		let callback: CGEventTapCallBack = { _, type, event, info in
 			if let info {
-				Unmanaged<DictationKeyMonitor>.fromOpaque(info).takeUnretainedValue().handle(type: type, event: event)
+				Unmanaged<TapOwner>.fromOpaque(info).takeUnretainedValue().monitor?.handle(type: type, event: event)
 			}
 			return Unmanaged.passUnretained(event)
 		}
-		// The monitor lives as long as the app (the controller owns it), so an unretained pointer is safe.
+		let owner = TapOwner(self)
+		let info = Unmanaged.passRetained(owner)  // released by the thread, once nothing more can come
 		guard
 			let tap = CGEvent.tapCreate(
 				tap: .cgSessionEventTap, place: .headInsertEventTap, options: .defaultTap, eventsOfInterest: mask,
-				callback: callback, userInfo: Unmanaged.passUnretained(self).toOpaque()),
+				callback: callback, userInfo: info.toOpaque()),
 			let source = CFMachPortCreateRunLoopSource(nil, tap, 0)
 		else {
+			info.release()
 			Log.info(message: "dictation: couldn't create the key tap")
 			return false
 		}
 		self.tap = tap
+		tapOwner = owner
 		isInstalled = true
 		let thread = Thread {
-			CFRunLoopAddSource(CFRunLoopGetCurrent(), source, .commonModes)
-			CGEvent.tapEnable(tap: tap, enable: true)
-			CFRunLoopRun()
+			owner.runs(on: CFRunLoopGetCurrent())
+			if CFMachPortIsValid(tap) {
+				CFRunLoopAddSource(CFRunLoopGetCurrent(), source, .commonModes)
+				CGEvent.tapEnable(tap: tap, enable: true)
+				CFRunLoopRun()
+			}
+			info.release()
 		}
 		thread.name = "zen.dictation-keys"
 		thread.qualityOfService = .userInteractive

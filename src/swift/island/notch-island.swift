@@ -166,10 +166,8 @@ private struct RestingIslandView: View {
 					WorkingDots()
 				})
 		}
-		if let walk = state.walkthrough {
-			let line =
-				walk.status.isFinished
-				? walk.headline : walk.canContinue ? "Paused · \(walk.stepIndex)/\(walk.stepTotal)" : walk.instruction
+		if let walk = state.restingWalkthrough {
+			let line = walk.status.isFinished ? walk.headline : walk.canContinue ? "Paused" : walk.instruction
 			return AnyView(
 				HStack(spacing: 6) {
 					PixelText(line, size: m.text, isUppercased: false).lineLimit(1).truncationMode(.tail)
@@ -757,7 +755,7 @@ struct ExpandedIslandView: View {
 
 	private var placeholder: String {
 		guard let task = openTask else { return "Ask Zen anything…" }
-		if task.isCutOff, task.canContinue { return "Tell \(task.name) how to carry on…" }
+		if (task.isCutOff && task.canContinue) || task.isPaused { return "Tell \(task.name) how to carry on…" }
 		return task.isDone ? "Pick up \(task.name) again…" : "Message \(task.name)…"
 	}
 
@@ -846,6 +844,19 @@ private struct TaskDetail: View {
 						.buttonStyle(.zen(.primary, wide: true))
 					Button(action: stop) { Label("Stop", systemImage: "stop.fill") }
 						.buttonStyle(.zen(.danger, wide: true))
+				}
+			} else if task.isPaused {
+				// You took the mouse back: Continue gives it the screen again.
+				HStack(spacing: 8) {
+					if task.engine == engine.rawValue {
+						Button(action: continueTask) { Label("Continue", systemImage: "play.fill") }
+							.buttonStyle(.zen(.primary, wide: true))
+					}
+					Button(action: stop) { Label("Stop", systemImage: "stop.fill") }
+						.buttonStyle(.zen(.danger, wide: true))
+				}
+				if task.engine != engine.rawValue {
+					FinePrint("It ran on \(task.engineTitle): switch to \(task.engineTitle) to carry it on.")
 				}
 			} else if !task.isDone {
 				HStack(spacing: 8) {

@@ -133,6 +133,13 @@ extension Closer {
 		return !letters.contains { (0x41...0x24F).contains($0.value) || (0x1E00...0x1EFF).contains($0.value) }
 	}
 
+	/// Any letters of another alphabet (Greek, Cyrillic, Chinese…), also among Latin ones.
+	static func hasOtherAlphabet(text: String) -> Bool {
+		text.unicodeScalars.contains {
+			$0.properties.isAlphabetic && $0.value >= 0x370 && !(0x1D00...0x214F).contains($0.value)
+		}
+	}
+
 	/// Only hesitation sounds ("uh", "hmm", "mm"): nothing was said.
 	static func isNoise(text: String) -> Bool {
 		let said = text.lowercased().components(separatedBy: CharacterSet.letters.inverted).filter { !$0.isEmpty }

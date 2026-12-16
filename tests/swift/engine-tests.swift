@@ -119,6 +119,8 @@ import Testing
 	}
 
 	@Test func requestsThatMentionComingOutAreRequests() {
+		#expect(Intent.petEnabled(text: "And go back to the notch.") == false)
+		#expect(Intent.petEnabled(text: "Okay, now come out") == true)
 		#expect(Intent.petEnabled(text: "When does the new iPhone come out?") == nil)
 		#expect(Intent.petEnabled(text: "go home and check my email") == nil)
 	}

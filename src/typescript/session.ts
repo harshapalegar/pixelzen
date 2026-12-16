@@ -35,6 +35,7 @@ import {
 	openRuns,
 	setTaskHost,
 	taskFinished,
+	taskReporting,
 	taskSessionStarted,
 	taskSettled,
 	taskStepDone,
@@ -1046,6 +1047,7 @@ class Conversation implements TaskRun {
 		if (steps != null) log({ msg: this.job == null ? steps : `${steps} job=${this.job}` })
 		const unspoken = this.speech.hasGiven && !isError ? { unspoken: this.speech.unspoken({ result: text }) } : {}
 		this.newTurn()
+		if (this.job != null) taskReporting({ run: this, job: this.job, isError })
 		this.emit({
 			type: 'result',
 			text,

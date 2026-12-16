@@ -181,9 +181,8 @@ struct PointLifetime {
 						step: target.step.map { ($0.index, $0.total) }, isInMenu: target.anchor?.isInMenu ?? false))
 			}
 		case .offscreen(let edge, let windowFrame):
-			if old != geometry.placement {
-				Log.info(message: "guide: ring hidden (offscreen)")
-			}
+			// Once as it goes out of view: the arrow follows the window, many times a second while it scrolls.
+			if old == nil || old == .onscreen { Log.info(message: "guide: ring hidden (offscreen)") }
 			display.showOffscreen(edge: edge, windowFrame: windowFrame, caption: PointTarget.scrollCaption(edge))
 		}
 	}

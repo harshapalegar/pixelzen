@@ -53,7 +53,11 @@ extension RingPanel: GuideRing {}
 		isHidden = false
 		guard !isReducedMotion(), let layout = ring.shownLayout, let arrow = layout.arrowRect else { return }
 		// The tracker sends the arrow again on every read while the control is out of view: Zen stays put.
-		if !wasHidden, perchedRing == arrow { return }
+		if !wasHidden, let last = perchedRing,
+			hypot(arrow.midX - last.midX, arrow.midY - last.midY) <= Self.reperchDistance
+		{
+			return
+		}
 		perchedRing = arrow
 		flight.retarget(
 			to: FlightTarget(ring: arrow, control: arrow, caption: layout.captionRect), captionSide: layout.captionSide)

@@ -180,6 +180,9 @@ struct ControlResult {
 	var sent: [SentItem] = []
 	/// Refused for want of this permission: the app shows its card too (never sent to the brain).
 	var needs: MacPermission? = nil
+
+	/// Refused, or cut short, because you took the mouse or keyboard back: the brain knows the work isn't done.
+	var isYielded: Bool { isError && text == ComputerControl.yieldRefusal }
 }
 
 struct ControlError: Error {

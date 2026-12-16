@@ -43,8 +43,11 @@ final class BrainBridge {
 		case screen(reason: String, job: String?)
 		/// A task started, was messaged, waits for you, finished, stopped or was cut off. `step`: the steps it has done
 		/// (nil from an older brain); `steps`, for a cut-off one, the latest of them, which its card lists. `engine`: the
-		/// one it runs on (`EngineID`'s raw value, or a newer PixelZen's), which alone can carry it on.
-		case task(job: String, name: String, status: TaskStatus, step: Int?, steps: [TaskStep], engine: String)
+		/// one it runs on (`EngineID`'s raw value, or a newer PixelZen's), which alone can carry it on. `isCarriedOn`: you
+		/// told it to go on, so it may use the screen again if you had taken the mouse back from it.
+		case task(
+			job: String, name: String, status: TaskStatus, step: Int?, steps: [TaskStep], engine: String,
+			isCarriedOn: Bool = false)
 		/// The skills Zen can use (the user's Claude Code skills, plugins' and projects').
 		case skills([Skill])
 		/// An MCP server's sign-in page was opened in the browser (`url`), or couldn't be (`error`).
@@ -311,7 +314,8 @@ final class BrainBridge {
 			process != nil
 			&& send(
 				command: .controlResult(
-					id: id, text: result.text, isError: result.isError, images: result.imagePaths, sent: result.sent))
+					id: id, text: result.text, isError: result.isError, images: result.imagePaths, sent: result.sent,
+					isYielded: result.isYielded))
 		if !isSent { ScreenshotFile.remove(result.imagePaths) }
 	}
 	func confirm(id: String, allowed: Bool) {
@@ -351,7 +355,8 @@ final class BrainBridge {
 		case reset
 		case continueSession(sessionId: String)
 		case confirmResult(id: String, allowed: Bool)
-		case controlResult(id: String, text: String, isError: Bool, images: [String], sent: [SentItem] = [])
+		case controlResult(
+			id: String, text: String, isError: Bool, images: [String], sent: [SentItem] = [], isYielded: Bool = false)
 		case mcpStatus
 		case yourTurnDone(job: String)
 		case walkthroughEvent(event: WalkthroughEvent, seq: Int?)
@@ -369,6 +374,7 @@ final class BrainBridge {
 
 		private enum Key: String, CodingKey {
 			case type, text, job, seq, id, isAllowed, isError, images, sent, sessionId, name, interrupted, upTo, event
+			case isYielded
 		}
 		private enum InterruptedKey: String, CodingKey {
 			case heard, unheard
@@ -434,13 +440,14 @@ final class BrainBridge {
 				try container.encode("confirmResult", forKey: .type)
 				try container.encode(id, forKey: .id)
 				try container.encode(allowed, forKey: .isAllowed)
-			case .controlResult(let id, let text, let isError, let images, let sent):
+			case .controlResult(let id, let text, let isError, let images, let sent, let isYielded):
 				try container.encode("controlResult", forKey: .type)
 				try container.encode(id, forKey: .id)
 				try container.encode(text, forKey: .text)
 				try container.encode(isError, forKey: .isError)
 				try container.encode(images, forKey: .images)
 				if !sent.isEmpty { try container.encode(sent, forKey: .sent) }
+				if isYielded { try container.encode(true, forKey: .isYielded) }
 			case .yourTurnDone(let job):
 				try container.encode("yourTurnDone", forKey: .type)
 				try container.encode(job, forKey: .job)
@@ -467,7 +474,9 @@ final class BrainBridge {
 		case yourTurnEnded(id: String, job: String, reason: String)
 		case mcpStatus(MCPStatusReport)
 		case screen(reason: String, job: String?)
-		case task(job: String, name: String, status: TaskStatus, step: Int?, steps: [TaskStep], engine: String)
+		case task(
+			job: String, name: String, status: TaskStatus, step: Int?, steps: [TaskStep], engine: String,
+			isCarriedOn: Bool = false)
 		case skills([Skill])
 		case mcpSignIn(name: String, url: String?, error: String?)
 		case mcpSignInDone(name: String, status: String)
@@ -481,7 +490,8 @@ final class BrainBridge {
 		private enum Key: String, CodingKey {
 			case type, name, summary, text, isError, isInterrupted, isDelegated, id, reason, msg, job, seq,
 				action, servers, question, detail, target,
-				problems, status, skills, url, error, unspoken, step, steps, engine, what, open, isReminder, minutes
+				problems, status, skills, url, error, unspoken, step, steps, engine, what, open, isReminder, minutes,
+				isCarriedOn
 		}
 		/// A confirm card's optional screen target (`{element}` or `{coordinate: [x, y]}`).
 		private struct RawConfirmTarget: Decodable {
@@ -567,7 +577,8 @@ final class BrainBridge {
 					step: try? c.decodeIfPresent(Int.self, forKey: .step),
 					steps: (try? c.decodeIfPresent([TaskStep].self, forKey: .steps)) ?? [],
 					// Every task ran on Claude before tasks said their engine.
-					engine: (try? c.decodeIfPresent(String.self, forKey: .engine)) ?? EngineID.claude.rawValue)
+					engine: (try? c.decodeIfPresent(String.self, forKey: .engine)) ?? EngineID.claude.rawValue,
+					isCarriedOn: (try? c.decodeIfPresent(Bool.self, forKey: .isCarriedOn)) ?? false)
 			case .skills: self = .skills(try c.decode([Skill].self, forKey: .skills))
 			case .mcpSignIn:
 				self = .mcpSignIn(
@@ -632,8 +643,11 @@ final class BrainBridge {
 		case .yourTurn(let card): onEvent?(.yourTurn(card))
 		case .yourTurnEnded(let id, let job, let reason): onEvent?(.yourTurnEnded(id: id, job: job, reason: reason))
 		case .mcpStatus(let report): onEvent?(.mcpStatus(report))
-		case .task(let job, let name, let status, let step, let steps, let engine):
-			onEvent?(.task(job: job, name: name, status: status, step: step, steps: steps, engine: engine))
+		case .task(let job, let name, let status, let step, let steps, let engine, let isCarriedOn):
+			onEvent?(
+				.task(
+					job: job, name: name, status: status, step: step, steps: steps, engine: engine,
+					isCarriedOn: isCarriedOn))
 		case .skills(let skills): onEvent?(.skills(skills))
 		case .mcpSignIn(let name, let url, let error): onEvent?(.mcpSignIn(name: name, url: url, error: error))
 		case .mcpSignInDone(let name, let status): onEvent?(.mcpSignInDone(name: name, status: status))

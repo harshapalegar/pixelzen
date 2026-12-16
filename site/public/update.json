@@ -1,11 +1,11 @@
 {
-	"version": "1.5.0",
-	"build": 160,
-	"url": "https://dl.pixelzen.app/PixelZen-1.5.0-160.dmg",
-	"sha256": "97714842029c2676822bc82274429aa1f3531f4963315e062428fc0694aabdbe",
+	"version": "1.5.1",
+	"build": 161,
+	"url": "https://dl.pixelzen.app/PixelZen-1.5.1-161.dmg",
+	"sha256": "d979be838b933466334a8c7022d8dc3d6e2647b1cf4c3800b1fa9c81aefd1067",
 	"minimumSystemVersion": "14.0",
 	"critical": false,
 	"notarized": true,
-	"releasedAt": "2026-12-16T09:17:33.054Z",
-	"notes": "PixelZen is free and open source. Zen gets its own pointer, live steps in the notch, and hands you control the moment you move the mouse."
+	"releasedAt": "2026-12-16T16:34:56.671Z",
+	"notes": "Ask for several things at once and each gets its own task. Take the mouse back and a task pauses, ready to continue, instead of saying it's done. Walkthroughs no longer get stuck."
 }

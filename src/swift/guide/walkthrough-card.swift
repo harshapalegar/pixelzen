@@ -157,7 +157,9 @@ struct WalkthroughCardState: Equatable, Sendable {
 		let index = min(max(1, progress.index), total)
 		let status: Status =
 			switch progress.phase {
-			case .running: isWaiting ? .waiting : .running
+			case .running:
+				progress.isFailed
+					? .failed(prompt: Walkthrough.failurePrompt) : isWaiting ? .waiting : .running
 			case .paused: .paused
 			case .finished: .finished(done: total, skipped: 0, stopped: false)
 			}

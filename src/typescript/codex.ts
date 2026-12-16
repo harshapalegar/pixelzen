@@ -433,20 +433,27 @@ export async function lastContextTokens({ path }: { path: string }): Promise<num
  * use Google Chrome", "The browser access host is unavailable") and their `::browser-complete{…}` markers reached the
  * voice (docs/zen/SCREEN-CONTROL-PLAN.md, problem 2).
  */
-const ZEN_FEATURES_OFF = ['computer_use', 'browser_use', 'browser_use_external', 'in_app_browser']
+const ZEN_FEATURES_OFF = ['computer_use', 'browser_use', 'browser_use_external', 'in_app_browser', 'plugins']
 
 /**
  * Zen's own setup for its Codex process. The user's MCP servers and plugins start with every Codex process and add
  * their tools to every prompt; Zen's ChatGPT uses its own tools, the shell, web search and the user's ChatGPT apps
  * (Gmail…) instead. They all stay on for Codex itself, which reads its config.toml as usual.
+ *
+ * Codex splits a `-c` path at its dots and knows no quotes there: `plugins."x@y".enabled=false` set nothing, so Codex's
+ * own Computer Use (`cua_repl`) stayed on and worked the screen past a takeover, and `mcp_servers."my.server"…` kept
+ * Codex from starting. A name that needs quotes goes in the value instead, a table Codex merges into its own.
+ * `features.plugins` covers the plugins that aren't in config.toml (docs/zen/MULTITASK-PLAN.md, A3).
  */
 export function zenOnlyOverrides({ configText }: { configText: string }): string[] {
 	const overrides: string[] = ZEN_FEATURES_OFF.map((feature) => `features.${feature}=false`)
 	for (const m of configText.matchAll(/^\s*\[mcp_servers\.("[^"\n]+"|[A-Za-z0-9_-]+)\]\s*$/gm)) {
-		overrides.push(`mcp_servers.${m[1]}.enabled=false`)
+		overrides.push(
+			m[1]!.startsWith('"') ? `mcp_servers={${m[1]}={enabled=false}}` : `mcp_servers.${m[1]}.enabled=false`,
+		)
 	}
 	for (const m of configText.matchAll(/^\s*\[plugins\.("[^"\n]+"|[A-Za-z0-9_-]+)\]\s*$/gm)) {
-		overrides.push(`plugins.${m[1]}.enabled=false`)
+		overrides.push(`plugins={${m[1]}={enabled=false}}`)
 	}
 	return overrides.flatMap((o) => ['-c', o])
 }

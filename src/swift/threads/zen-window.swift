@@ -300,6 +300,10 @@ struct ZenWindowView: View {
 						}
 					}
 					.font(UI.caption).foregroundStyle(.secondary)
+					if task.state == .paused, task.engine == settings.config.engine.rawValue {
+						Button("Continue") { actions.continueTask(task.id) }
+							.controlSize(.small).help("Give it the screen back and let it go on")
+					}
 					if task.state == .interrupted {
 						// Cut off when Zen's brain stopped: carry it on where it stopped (on the engine it ran on), or
 						// put it away.

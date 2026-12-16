@@ -156,6 +156,35 @@ import Testing
 		#expect(state.tasks.map(\.progressTitle) == ["Working on it", "Queued"])
 	}
 
+	@Test func aPausedTaskIsntAtWorkButKeepsItsCard() {
+		let state = IslandState()
+		state.taskGoing(id: "p", name: "Song", status: .paused)
+		#expect(state.tasks[0].isPaused && state.runningTasks.isEmpty && state.shownTasks.map(\.id) == ["p"])
+		state.taskStarted(id: "a", name: "Report")
+		state.taskStarted(id: "d", name: "Done one")
+		state.taskFinished(id: "d")
+		#expect(state.runningTasks.map(\.id) == ["a"])
+		#expect(state.shownTasks.map(\.id) == ["p", "a"])  // before what has finished
+		state.taskGoing(id: "p", name: "Song", status: .running)
+		#expect(state.runningTasks.map(\.id) == ["p", "a"])
+		state.taskFinished(id: "p")
+		#expect(!state.tasks[0].isPaused)
+	}
+
+	@Test func aPausedWalkthroughGivesTheNotchBack() throws {
+		let state = IslandState()
+		let running = try #require(WalkthroughCardState.start(title: "Wallpaper", instructions: ["One", "Two"]))
+		state.walkthrough = running
+		state.taskStarted(id: "a", name: "Report")
+		#expect(state.restingWalkthrough == running)  // you're in it
+		state.walkthrough = running.pausing()
+		#expect(state.restingWalkthrough == nil)  // the task is what's happening
+		state.taskFinished(id: "a")
+		#expect(state.restingWalkthrough != nil)
+		state.isWalkthroughQuiet = true
+		#expect(state.restingWalkthrough == nil && state.walkthrough != nil)
+	}
+
 	@Test func aRestartInterruptsWhatTheBrainWasRunning() {
 		let state = IslandState()
 		state.taskStarted(id: "a", name: "Rename files")

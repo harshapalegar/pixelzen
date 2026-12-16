@@ -22,7 +22,7 @@ import Testing
 
 	/// A Zen launched signed out: locked, the keys watched, nothing else started.
 	private func lockedZen(_ nudge: SignInNudge = .signIn) -> (Controller, Counter) {
-		let controller = Controller(config: Config())
+		let controller = Controller(config: Config(), dictationKeys: DictationKeyMonitor(watchesKeyboard: false))
 		controller.lockForLicense(isQuiet: true)
 		controller.signInNudge = { nudge }
 		let opened = Counter()
@@ -249,7 +249,7 @@ import Testing
 	// MARK: Signed in, or paused
 
 	@Test func signedInThereIsNoPrompt() async {
-		let zen = Controller(config: Config())
+		let zen = Controller(config: Config(), dictationKeys: DictationKeyMonitor(watchesKeyboard: false))
 		zen.signInNudge = { .signIn }
 		zen.dictationKeys.onEvent = { [weak zen] event in zen?.keyEvent(event) }
 		// Licensed but not started yet (setup still finishing): the keys do nothing at all.

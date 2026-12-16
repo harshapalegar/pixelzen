@@ -30,6 +30,7 @@ import { emit, log } from './protocol'
 import {
 	isResumingTask,
 	taskFinished,
+	taskReporting,
 	taskSessionStarted,
 	taskStepDone,
 	type Task,
@@ -249,6 +250,7 @@ export class CodexTask implements TaskRun, Subscriber {
 			if (this.isClosed) break
 			const asked = this.turn?.asked ?? [text]
 			this.turn = null
+			taskReporting({ run: this, job: this.job, isError: reply.isError })
 			emit({ type: 'result', text: reply.text, isError: reply.isError, job: this.job })
 			if (!reply.isError) void this.transcript?.reply({ text: reply.text, model: this.model })
 			log({ msg: `task ${this.job}: ${reply.isError ? 'failed' : 'answered'}: ${reply.text.slice(0, 160)}` })
@@ -393,7 +395,10 @@ export class CodexTask implements TaskRun, Subscriber {
 					const step = turn.steps.get(String(item.id))
 					if (step != null) {
 						turn.steps.delete(String(item.id))
-						taskStepDone({ job: this.job, ...step })
+						// A search starts without its words: they come with the finished item.
+						const summary = step.summary === '' ? stepSummary(transcriptTool({ item })) : step.summary
+						if (summary !== step.summary) emit({ type: 'tool', name: step.tool, summary, job: this.job })
+						taskStepDone({ job: this.job, tool: step.tool, summary })
 					}
 				}
 				return

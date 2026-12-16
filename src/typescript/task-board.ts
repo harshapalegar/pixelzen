@@ -4,7 +4,7 @@
 // A task runs on the engine it started on: on the other one it can be listed, stopped or put away, not carried on.
 
 import { approvals } from './approvals'
-import { releaseScreen, resumeControl, stopControl } from './control'
+import { endYield, hasYielded, isWaitingForWord, releaseScreen, resumeControl, stopControl, userSpoke } from './control'
 import { emit, log } from './protocol'
 import {
 	loadTaskEntries,
@@ -159,9 +159,10 @@ function findTask({ name }: { name: string }): Task | null {
 
 /**
  * Tells the app where a task is, with how many steps it has done (and, cut off, the latest of them for its card), and
- * the engine it runs on.
+ * the engine it runs on. `isCarriedOn`: the user has just told it something, so it may use the screen again even if they
+ * had taken the mouse back from it.
  */
-function taskEvent({ task }: { task: Task }) {
+function taskEvent({ task, isCarriedOn = false }: { task: Task; isCarriedOn?: boolean }) {
 	const steps =
 		task.status === 'interrupted'
 			? shownSteps({ entry: { steps: task.recentSteps, stepCount: task.steps } })
@@ -174,6 +175,7 @@ function taskEvent({ task }: { task: Task }) {
 		sessionId: task.sessionId,
 		engine: task.engine,
 		...steps,
+		...(isCarriedOn ? { isCarriedOn: true } : {}),
 	})
 }
 
@@ -181,14 +183,24 @@ function taskEvent({ task }: { task: Task }) {
  * A task's state changes: saved (in order with its other lines, once it has a session; until then its record and state
  * are written together when the session starts), then the app is told.
  */
-function setStatus({ task, status, error }: { task: Task; status: TaskState; error?: string }) {
+function setStatus({
+	task,
+	status,
+	error,
+	isCarriedOn = false,
+}: {
+	task: Task
+	status: TaskState
+	error?: string
+	isCarriedOn?: boolean
+}) {
 	task.status = status
 	// Stop means stop (FOUNDATION-PLAN §4): a task that stopped, was cut off or ended has whatever it still asks of the
 	// screen refused (a call left waiting for it too), and lets go of it for the next task in line, until it runs again.
 	if (status === 'running' || status === 'waiting' || status === 'queued') resumeControl({ job: task.id })
 	else stopControl({ job: task.id })
 	if (task.sessionId != null) void recordTaskState({ taskId: task.id, state: status, step: task.steps, error })
-	taskEvent({ task })
+	taskEvent({ task, isCarriedOn })
 }
 
 /** A task's session began (or changed): saved with its record, so a restart can find it. */
@@ -274,8 +286,15 @@ export async function needsUser({
 	return { text: await yourTurn.ask({ job, name: task.name, what: shown, destination: given.destination }), isError: false }
 }
 
+/** The user answered a task that waits for them: if they'd taken the mouse back from it meanwhile, it may go on. */
+function giveScreenBack({ task }: { task: Task }) {
+	if (endYield({ job: task.id })) taskEvent({ task, isCarriedOn: true })
+}
+
 /** Done on a task's Your turn card. */
 export function yourTurnDone({ job }: { job: string }) {
+	const task = tasks.get(job)
+	if (task != null && yourTurn.waitingFor({ job }) != null) giveScreenBack({ task })
 	if (!yourTurn.done({ job })) log({ msg: `your turn: done for task ${job}, which wasn't waiting` })
 }
 
@@ -283,6 +302,22 @@ export function yourTurnDone({ job }: { job: string }) {
 function taskOf({ run, job }: { run: TaskRun; job: string | null }): Task | null {
 	const task = job == null ? undefined : tasks.get(job)
 	return task != null && task.run === run ? task : null
+}
+
+/**
+ * A task is about to report back. If the user took the mouse back from it and nobody has told it to go on, what it says
+ * is what's left, not a result: the app hears that it's paused first, so it isn't announced as done.
+ */
+export function taskReporting({ run, job, isError }: { run: TaskRun; job: string | null; isError: boolean }) {
+	const task = taskOf({ run, job })
+	if (task == null || isError || run.isBusy || !hasYielded({ job: task.id })) return
+	setStatus({ task, status: 'paused' })
+}
+
+/** Where a task that ended is: failed, paused (the user took the mouse back before it was through), or done. */
+function endState({ task, isError }: { task: Task; isError: boolean }): TaskState {
+	if (isError) return 'failed'
+	return hasYielded({ job: task.id }) ? 'paused' : 'done'
 }
 
 /**
@@ -315,10 +350,16 @@ export function taskFinished({
 		yourTurn.stop({ job: task.id })
 		run.close() // reopened if it's messaged again
 		approvals.forget({ job: task.id }) // its next run asks again
-		setStatus({ task, status: isError ? 'failed' : 'done', ...(isError ? { error: text } : {}) })
+		const status = endState({ task, isError })
+		// Said already, as it reported back (`taskReporting`).
+		if (status !== task.status) setStatus({ task, status, ...(isError ? { error: text } : {}) })
 	}
+	const ended =
+		isError ? 'failed'
+		: task.status === 'paused' ? "is paused: the user took the mouse back before it was through. If they want it to go on, use message_task"
+		: 'finished'
 	host?.addNote({
-		text: `[Task "${task.name}" ${isError ? 'failed' : 'finished'}; the user was already told, so don't repeat it unless asked. Last request: "${request ?? ''}". Result: ${text}]`,
+		text: `[Task "${task.name}" ${ended}; the user was already told, so don't repeat it unless asked. Last request: "${request ?? ''}". Result: ${text}]`,
 	})
 }
 
@@ -331,8 +372,13 @@ export function taskSettled({ run, job }: { run: TaskRun; job: string | null }) 
 	yourTurn.stop({ job: task.id })
 	run.close() // reopened if it's messaged again
 	approvals.forget({ job: task.id }) // its next run asks again
-	setStatus({ task, status: task.isFailed ? 'failed' : 'done', ...(task.isFailed ? { error: task.result } : {}) })
+	const status = endState({ task, isError: task.isFailed })
+	if (status !== task.status) setStatus({ task, status, ...(task.isFailed ? { error: task.result } : {}) })
 }
+
+/** What a task that gave the screen back hears when the user tells it to go on. */
+export const SCREEN_IS_YOURS =
+	"[The user wants you to go on: the mouse and keyboard are yours again, and Zen's screen tools work. Look at the screen first (things may have moved), then finish what's left of the task.]"
 
 /**
  * Sends `text` to a task: into its running session, or by reopening its finished one. A cut-off one is carried on:
@@ -342,17 +388,25 @@ export function taskSettled({ run, job }: { run: TaskRun; job: string | null }) 
 function sendToTask({ task, text }: { task: Task; text: string }): boolean {
 	if (host == null || otherEngine({ task, engine: host.engine }) != null) return false
 	// It waits for the user (needs_user): this is their answer, not a turn of its own.
-	if (task.run != null && text !== '' && yourTurn.message({ job: task.id, text })) return true
+	if (task.run != null && text !== '' && yourTurn.waitingFor({ job: task.id }) != null) {
+		giveScreenBack({ task })
+		return yourTurn.message({ job: task.id, text })
+	}
 	if (task.status === 'interrupted') {
 		const note = resumeNote({ name: task.name, brief: task.brief, steps: task.recentSteps, stepCount: task.steps })
 		text = text === '' ? note : `${note}\n\n${text}`
 		task.isResuming = true
 	}
+	if (endYield({ job: task.id }) || task.status === 'paused') {
+		userSpoke() // Continue, or their message: they're done with the mouse
+		// It was told to stop using the screen and wait: without this it took that to hold still.
+		text = text === '' ? SCREEN_IS_YOURS : `${SCREEN_IS_YOURS}\n\n${text}`
+	}
 	if (task.run == null) {
 		const origin: TaskOrigin = task.sessionId == null ? { kind: 'fresh' } : { kind: 'reopen', sessionId: task.sessionId }
 		task.run = host.open({ task, origin })
 	}
-	setStatus({ task, status: task.questions > 0 ? 'waiting' : 'running' })
+	setStatus({ task, status: task.questions > 0 ? 'waiting' : 'running', isCarriedOn: true })
 	task.run.send({ text })
 	return true
 }
@@ -389,6 +443,10 @@ export const threadHandlers: ThreadHandlers = {
 	async message({ name, text }) {
 		const task = findTask({ name })
 		if (task == null) return `No task named "${name}". ${await threadHandlers.list()}`
+		// The model doesn't give the screen back by itself: the user has to have said something since they took it.
+		if (isWaitingForWord({ job: task.id })) {
+			return `Not sent: the user has just taken the mouse back from "${task.name}". Ask them whether it should go on, and wait for their answer.`
+		}
 		if (!sendToTask({ task, text })) return otherEngine({ task, engine: host?.engine ?? '' }) ?? ''
 		log({ msg: `task ${task.id} "${task.name}" messaged: ${text.slice(0, 160)}` })
 		return `Sent to "${task.name}"${task.sessionId == null ? '' : ', which is working on it again'}.`
@@ -444,8 +502,17 @@ export function forgetThreadTasks({ sessionId }: { sessionId: string }) {
 
 export function stopTask({ job }: { job: string }) {
 	const task = tasks.get(job)
-	if (task == null || task.run == null) return
+	if (task == null) return
+	if (task.run == null) {
+		// Paused, it has nothing under way: Stop puts it away.
+		if (task.status !== 'paused') return
+		endYield({ job })
+		setStatus({ task, status: 'stopped' })
+		log({ msg: `task ${job} "${task.name}" stopped while it was paused` })
+		return
+	}
 	const run = task.run
+	endYield({ job })
 	task.run = null // first: the cards it closes aren't answers that set it running again
 	task.isResuming = false
 	yourTurn.stop({ job })
@@ -455,7 +522,7 @@ export function stopTask({ job }: { job: string }) {
 	log({ msg: `task ${job} "${task.name}" stopped` })
 }
 
-/** Continue on a cut-off task's card: it picks up where it stopped (see `sendToTask`). */
+/** Continue on the card of a cut-off or paused task: it picks up where it stopped (see `sendToTask`). */
 export function continueTask({ job }: { job: string }) {
 	const task = tasks.get(job)
 	if (task == null) {
@@ -463,7 +530,8 @@ export function continueTask({ job }: { job: string }) {
 		emit({ type: 'result', text: "That task is gone, so I couldn't carry it on.", isError: true })
 		return
 	}
-	if (task.status !== 'interrupted') {
+	const wasPaused = task.status === 'paused'
+	if (task.status !== 'interrupted' && !wasPaused) {
 		// Its card was behind: it says where the task really is.
 		log({ msg: `task ${job} "${task.name}" not continued: it's ${task.status}` })
 		taskEvent({ task })
@@ -475,7 +543,9 @@ export function continueTask({ job }: { job: string }) {
 		return
 	}
 	log({ msg: `task ${job} "${task.name}" continued after ${task.steps} step${task.steps === 1 ? '' : 's'}` })
-	host?.addNote({ text: `[The user carried on the task "${task.name}", which had been cut off.]` })
+	host?.addNote({
+		text: `[The user carried on the task "${task.name}", which had been ${wasPaused ? 'paused' : 'cut off'}.]`,
+	})
 }
 
 /** Discard on a cut-off task's card: it stays stopped (whichever engine it ran on). */
@@ -501,6 +571,8 @@ function describeStatus({ task }: { task: Task }): string {
 		}
 		case 'interrupted':
 			return `interrupted (Zen restarted${task.steps > 0 ? ` after ${task.steps} steps` : ''}; message it to carry on)${engine}`
+		case 'paused':
+			return `paused (the user took the mouse back before it was through; message it to go on)${engine}`
 		case 'unknown':
 			return `outcome unknown${engine}`
 		default:

@@ -116,6 +116,9 @@ struct ScreenWorkStrip: Equatable {
 		/// It finished, and well: not failed, stopped or cut off.
 		var isDoneWell: Bool { isDone && (outcome == .done || outcome == nil) }
 
+		/// You took the mouse back before it was through: Continue, or a message, sets it going again.
+		var isPaused: Bool { !isDone && progress == .paused }
+
 		/// Zen's brain stopped under it.
 		var isCutOff: Bool { isDone && outcome == .interrupted }
 
@@ -154,6 +157,8 @@ struct ScreenWorkStrip: Equatable {
 	@Published private(set) var exchanges: [Exchange] = []
 	/// The walkthrough under way (SHOW-ME-PLAN §6b): the step on the resting island, the card in the expanded one.
 	@Published var walkthrough: WalkthroughCardState?
+	/// It has been paused for over a minute (the controller says when).
+	@Published var isWalkthroughQuiet = false
 	/// What the card's buttons do (the controller sets it).
 	var walkthroughActions = WalkthroughCardActions()
 	@Published private(set) var tasks: [Task] = []
@@ -244,14 +249,23 @@ struct ScreenWorkStrip: Equatable {
 	/// Something is on screen in the big island (listening, a reply…): the resting pill steps aside.
 	@Published var isBusy = false
 
-	var runningTasks: [Task] { tasks.filter { !$0.isDone } }
+	/// The tasks at work (or waiting for you). A paused one isn't: you took the mouse back, and it does nothing.
+	var runningTasks: [Task] { tasks.filter { !$0.isDone && !$0.isPaused } }
 
-	/// The two tasks above the conversation: the latest, and running ones before finished ones. Two that had finished
-	/// since used to hide one still running, which could then neither be opened nor stopped here.
+	/// The two tasks above the conversation: the latest, running ones first, then paused, then finished ones. Two that had
+	/// finished since used to hide one still running, which could then neither be opened nor stopped here.
 	var shownTasks: [Task] {
-		let running = runningTasks.suffix(2).map(\.id)
-		let finished = tasks.filter(\.isDone).suffix(2 - running.count).map(\.id)
-		return tasks.filter { running.contains($0.id) || finished.contains($0.id) }
+		var shown = runningTasks.suffix(2).map(\.id)
+		shown += tasks.filter(\.isPaused).suffix(2 - shown.count).map(\.id)
+		shown += tasks.filter(\.isDone).suffix(2 - shown.count).map(\.id)
+		return tasks.filter { shown.contains($0.id) }
+	}
+
+	/// The walkthrough on the resting notch. A paused one gives way to tasks at work, and after a while to nothing: it
+	/// stays in the open notch, with Continue.
+	var restingWalkthrough: WalkthroughCardState? {
+		guard let walkthrough, walkthrough.canContinue else { return walkthrough }
+		return isWalkthroughQuiet || !runningTasks.isEmpty ? nil : walkthrough
 	}
 
 	// MARK: Conversation

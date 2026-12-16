@@ -3,6 +3,10 @@ import Foundation
 struct Walkthrough: Codable, Equatable {
 	static let stepLimit = 20
 	static let detourLimit: TimeInterval = 10
+	/// Paused this long, it leaves the resting notch.
+	static let quietAfter: TimeInterval = 60
+	/// This long without a step, it ends.
+	static let endsAfter: TimeInterval = 3600
 	static let failurePrompt = "That didn't work. Try again, or skip it?"
 
 	struct Instruction: Codable, Equatable {
@@ -28,6 +32,8 @@ struct Walkthrough: Codable, Equatable {
 		case next, back, skip, stop
 		case detour(awayFor: TimeInterval)
 		case resume, fail, retry
+		/// To any step, after something you said ("I've done that, what about the last one?"), also when paused.
+		case jump(to: Int)
 	}
 
 	/// A change in guidance. Moves have no effects on the target app in any trust mode.
@@ -81,6 +87,8 @@ struct Walkthrough: Codable, Equatable {
 			guard phase == .paused else { return nil }
 			phase = .running
 			return current.status == .failed ? .failed : .resumed
+		case .jump(let target):
+			return jump(to: target)
 		default:
 			guard phase == .running else { return nil }
 		}
@@ -105,7 +113,7 @@ struct Walkthrough: Codable, Equatable {
 			guard current.status == .failed else { return nil }
 			steps[index - 1].status = .current
 			return .stepChanged
-		case .stop, .detour, .resume:
+		case .stop, .detour, .resume, .jump:
 			return nil
 		}
 	}
@@ -114,6 +122,22 @@ struct Walkthrough: Codable, Equatable {
 		var saved = self
 		if saved.phase != .finished { saved.phase = .paused }
 		return saved
+	}
+
+	/// Going on, the step left counts as done (you said to move on), one that had failed as skipped, and so do those
+	/// jumped over. Going back, they're still to do.
+	private mutating func jump(to target: Int) -> Change? {
+		guard (1...steps.count).contains(target) else { return nil }
+		if target > index {
+			steps[index - 1].status = current.status == .failed ? .skipped : .done
+			for step in index..<(target - 1) where steps[step].status != .done { steps[step].status = .skipped }
+		} else if target < index {
+			steps[index - 1].status = .pending
+		}
+		index = target
+		steps[index - 1].status = .current
+		phase = .running
+		return .stepChanged
 	}
 
 	private mutating func advance(status: Step.Status, change: Change) -> Change {
@@ -146,17 +170,39 @@ struct Walkthrough: Codable, Equatable {
 enum WalkthroughVoiceCommand: Equatable {
 	case next, back, skip, stop, resume, retry
 
+	/// Words around a command that don't change it: "Okay, next", "skip it please".
+	private static let before: Set<String> = [
+		"ok", "okay", "yes", "yeah", "yep", "alright", "great", "cool", "good", "perfect", "so", "now", "and", "then",
+		"please", "just", "lets", "hey", "zen",
+	]
+	private static let after: Set<String> = ["please", "now", "zen", "then"]
+	private static let phrases: [Self: Set<String>] = [
+		.next: [
+			"next", "done", "next step", "next one", "the next one", "the next step", "go to the next step",
+			"go to the next one", "go to next step", "move on", "its done", "thats done", "this is done", "im done",
+			"all done", "done it", "done that", "did it", "did that", "i did it", "i did that", "ive done it",
+			"ive done that",
+		],
+		.back: ["back", "go back", "go back a step", "go back one step", "previous", "previous step", "previous one"],
+		.skip: ["skip", "skip it", "skip this", "skip that", "skip this step", "skip this one", "skip that one"],
+		.stop: ["stop", "stop the walkthrough", "end the walkthrough", "close the walkthrough"],
+		.resume: [
+			"continue", "go on", "carry on", "keep going", "resume", "continue it", "continue others",
+			"continue the others", "continue with others", "continue with the others", "continue the rest",
+			"continue with the rest", "continue the walkthrough", "resume the walkthrough", "continue the steps",
+		],
+		.retry: ["try again", "retry", "try it again", "try that again", "one more time"],
+	]
+
 	static func classify(_ text: String) -> Self? {
-		let said = text.lowercased().trimmingCharacters(in: .whitespacesAndNewlines.union(.punctuationCharacters))
-		switch said {
-		case "next", "done": return .next
-		case "back": return .back
-		case "skip": return .skip
-		case "stop": return .stop
-		case "continue": return .resume
-		case "try again", "retry": return .retry
-		default: return nil
-		}
+		var words = text.lowercased().replacingOccurrences(of: "['’]", with: "", options: .regularExpression)
+			.components(separatedBy: CharacterSet.alphanumerics.inverted).filter { !$0.isEmpty }
+		// A question or a longer sentence is for the AI: "What's next?", "Next time I open this, what do I do?"
+		guard words.count <= 8, !text.contains("?") else { return nil }
+		while words.count > 1, let first = words.first, before.contains(first) { words.removeFirst() }
+		while words.count > 1, let last = words.last, after.contains(last) { words.removeLast() }
+		let said = words.joined(separator: " ")
+		return phrases.first { $0.value.contains(said) }?.key
 	}
 
 	var move: Walkthrough.Move {

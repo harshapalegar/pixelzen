@@ -229,7 +229,7 @@ import Testing
 	}
 
 	@Test @MainActor func monitorOwnsTheDeadlineAndDispatchesBrushEvents() async throws {
-		let monitor = DictationKeyMonitor()
+		let monitor = DictationKeyMonitor(watchesKeyboard: false)
 		var events: [DictationKeyRouter.Event] = []
 		monitor.onEvent = { events.append($0) }
 		let control = Modifier.control.flags

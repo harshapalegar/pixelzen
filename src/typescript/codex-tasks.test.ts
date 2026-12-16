@@ -8,7 +8,8 @@ import { dirname, join } from 'node:path'
 import { createInterface } from 'node:readline'
 import { Readable } from 'node:stream'
 import { isMissingThread, stepSummary } from './codex-task'
-import { codexCard, requestOwner, riskyCodexAction, shellBody } from './codex'
+import { codexCard, requestOwner, riskyCodexAction, shellBody, transcriptTool } from './codex'
+import { SCREEN_IS_YOURS } from './task-board'
 import { ANSWERS, REMINDER_MINUTES } from './your-turn'
 
 const FAKE = join(import.meta.dir, 'fixtures', 'fake-codex.ts')
@@ -35,6 +36,8 @@ class Brain {
 	/** How long the app takes to do a screen action. */
 	controlMs = 0
 	screen: (action: Event) => string = () => 'Done.'
+	/** Who has the mouse: while true the app refuses the screen, as after the user took it back. */
+	isTakenOver = false
 	isAllowed: ((card: Event) => boolean) | null = null
 
 	constructor({ home, trust, env = {} }: { home: string; trust: Trust; env?: Record<string, string> }) {
@@ -71,7 +74,9 @@ class Brain {
 			}
 			this.events.push(event)
 			if (event.type === 'control') {
-				const answer = { type: 'controlResult', id: event.id, text: this.screen(event.action), isError: false, images: [] }
+				const answer = this.isTakenOver
+					? { type: 'controlResult', id: event.id, text: 'The user took the mouse back.', isError: true, images: [], isYielded: true }
+					: { type: 'controlResult', id: event.id, text: this.screen(event.action), isError: false, images: [] }
 				setTimeout(() => this.send(answer), this.controlMs)
 			}
 			if (event.type === 'confirm' && this.isAllowed != null) {
@@ -317,6 +322,82 @@ describe('tasks on ChatGPT', () => {
 		const turns = log.filter((e) => e.kind === 'turn/start' && e.isTask)
 		expect(turns.map((e) => e.threadId)).toEqual([threadId, threadId])
 		expect(turns.some((e) => e.wasBusy)).toBe(false)
+	}, 30_000)
+
+	/** A task refused the screen because the user took the mouse back, as far as its "paused". */
+	async function pausedTask() {
+		const { brain, home } = await start()
+		brain.isTakenOver = true
+		const script = { calls: [{ tool: 'ui_elements', arguments: {} }], reply: 'The history entry is still there.' }
+		brain.send(startTasks({ seq: 1, tasks: [{ name: 'Song', brief: scripted({ text: 'Clear it.', script }) }] }))
+		const job = await jobOf({ brain, name: 'Song' })
+		await brain.until({ find: () => brain.taskEvents({ job }).some((e) => e.status === 'paused'), what: 'paused' })
+		await brain.event({ what: 'its result', match: (e) => e.type === 'result' && e.job === job })
+		return { brain, home, job }
+	}
+
+	test('a task the user took the mouse from ends paused, not done, and the app hears that before its words', async () => {
+		const { brain, home, job } = await pausedTask()
+		const paused = brain.events.findIndex((e) => e.type === 'task' && e.job === job && e.status === 'paused')
+		const result = brain.events.findIndex((e) => e.type === 'result' && e.job === job)
+		expect(paused).toBeLessThan(result)
+		await Bun.sleep(150)
+		expect(brain.taskEvents({ job }).filter((e) => e.status === 'done')).toEqual([])
+		expect((await savedTasks({ home })).filter((e) => e.state != null).at(-1)?.state).toBe('paused')
+	}, 30_000)
+
+	test('told by the conversation to go on, a paused task gets the screen back and finishes', async () => {
+		const { brain, home, job } = await pausedTask()
+		brain.isTakenOver = false
+		const script = { calls: [{ tool: 'ui_elements', arguments: {} }], reply: 'Cleared it.' }
+		const text = scripted({ text: 'Take control and do it.', script })
+		const before = brain.events.length
+		brain.send({
+			type: 'say',
+			seq: 2,
+			text: scripted({
+				text: 'Sure, take control and do it.',
+				script: { calls: [{ tool: 'message_task', arguments: { name: 'Song', text } }], reply: 'On it.' },
+			}),
+		})
+		await brain.until({ find: () => brain.taskEvents({ job }).some((e) => e.status === 'done'), what: 'done' })
+		const after = brain.events.slice(before)
+		// The app lifts the takeover on this, so it has to come before the task asks for the screen.
+		const carriedOn = after.findIndex((e) => e.type === 'task' && e.job === job && e.isCarriedOn === true)
+		expect(carriedOn).toBeGreaterThanOrEqual(0)
+		expect(carriedOn).toBeLessThan(after.findIndex((e) => e.type === 'control' && e.job === job))
+		expect(after.filter((e) => e.type === 'task' && e.job === job && e.isCarriedOn === true)).toHaveLength(1)
+		const turns = (await codexLog({ home })).filter((e) => e.kind === 'turn/start' && e.isTask)
+		expect(turns.at(-1)!.text).toStartWith(SCREEN_IS_YOURS)
+	}, 30_000)
+
+	test("the model can't give a task the screen back by itself, only after the user says something", async () => {
+		const { brain } = await start()
+		brain.isTakenOver = true
+		brain.controlMs = 600
+		const task = { calls: [{ tool: 'ui_elements', arguments: {} }], reply: 'Not cleared yet.' }
+		brain.send(startTasks({ seq: 1, tasks: [{ name: 'Song', brief: scripted({ text: 'Clear it.', script: task }) }] }))
+		const job = await jobOf({ brain, name: 'Song' })
+		// Asked before the mouse was taken back; the model gets to the task once it has been.
+		const calls = [{ tool: 'message_task', arguments: { name: 'Song', text: 'Go on.' } }]
+		brain.send({ type: 'say', seq: 2, text: scripted({ text: 'How is it going?', script: { steps: 150, calls, reply: 'Paused.' } }) })
+		await brain.event({ what: 'the reply', match: (e) => e.type === 'result' && e.seq === 2 })
+		expect(brain.taskEvents({ job }).at(-1)?.status).toBe('paused')
+		expect(brain.taskEvents({ job }).filter((e) => e.isCarriedOn === true)).toHaveLength(1) // as it started
+	}, 30_000)
+
+	test('a paused task can be carried on from its card, or stopped', async () => {
+		const { brain, job } = await pausedTask()
+		brain.isTakenOver = false
+		brain.send({ type: 'continueTask', job })
+		await brain.until({ find: () => brain.taskEvents({ job }).some((e) => e.status === 'done'), what: 'done' })
+
+		const other = await pausedTask()
+		other.brain.send({ type: 'stopTask', job: other.job })
+		await other.brain.until({
+			find: () => other.brain.taskEvents({ job: other.job }).at(-1)?.status === 'stopped',
+			what: 'stopped',
+		})
 	}, 30_000)
 
 	test('the ChatGPT thread lists and stops its tasks, and is told what was wrong with a call that misses something', async () => {
@@ -837,6 +918,11 @@ describe('routing and the words on cards', () => {
 	test("a task's steps read as a Claude task's do", () => {
 		expect(stepSummary({ name: 'Bash', input: { command: "/bin/zsh -lc 'npm test'" } })).toBe('npm test')
 		expect(stepSummary({ name: 'WebSearch', input: { query: 'haiku form' } })).toBe('haiku form')
+		// A search has its words only once it's finished; another server's tool has the title the model gave it.
+		const search = { type: 'webSearch', id: 's' }
+		expect(stepSummary(transcriptTool({ item: search }))).toBe('')
+		expect(stepSummary(transcriptTool({ item: { ...search, query: 'haiku form' } }))).toBe('haiku form')
+		expect(stepSummary({ name: 'mcp__sheets__read', input: { title: 'Reading the sheet' } })).toBe('Reading the sheet')
 		expect(stepSummary({ name: 'mcp__zen__open_application', input: { app: 'Notes' } })).toBe('Notes')
 		expect(stepSummary({ name: 'mcp__zen__left_click', input: { coordinate: [1, 2] } })).toBe('')
 	})

@@ -125,6 +125,9 @@ import Testing
 		#expect(!Closer.isOtherAlphabet(text: "Open Safari."))
 		#expect(!Closer.isOtherAlphabet(text: "Café, s'il vous plaît."))
 		#expect(!Closer.isOtherAlphabet(text: "..."))
+		// Live words may be half in one: they don't start a request early.
+		#expect(Closer.hasOtherAlphabet(text: "Open the новый file"))
+		#expect(!Closer.hasOtherAlphabet(text: "Café № 5, s'il vous plaît: 20 ºC, ½ ™"))
 	}
 
 	@Test func zenAnswersInAWordOrTwoOrNotAtAll() {

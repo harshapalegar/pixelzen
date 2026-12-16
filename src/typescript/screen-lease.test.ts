@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test'
-import { CONVERSATION, IDLE_MS, ScreenLease } from './screen-lease'
+import { CONVERSATION, HANDS_ON_MS, IDLE_MS, ScreenLease } from './screen-lease'
 
 test('a task alone has the screen, and keeps it while it works', () => {
 	const lease = new ScreenLease()
@@ -131,4 +131,26 @@ test("what the one before had under way stops counting once the screen changes h
 	expect(lease.owner).toBe(CONVERSATION)
 	// Your turn, left alone: a task in line may have it.
 	expect(lease.request({ owner: 'b', now: 20 + IDLE_MS })).toBeTrue()
+})
+
+test('when the user takes the mouse back, the next task in line leaves it to them a while', () => {
+	const lease = new ScreenLease()
+	lease.request({ owner: 'a', now: 0 })
+	expect(lease.request({ owner: 'b', now: 100 })).toBeFalse()
+	lease.userTook({ now: 1_000 })
+	// The app answers the one they took it from (with a refusal): it doesn't wait for that.
+	expect(lease.request({ owner: 'a', now: 1_100 })).toBeTrue()
+	lease.release({ owner: 'a' })
+	expect(lease.request({ owner: 'b', now: 1_200 })).toBeFalse()
+	expect(lease.request({ owner: CONVERSATION, now: 1_300 })).toBeTrue()
+	lease.release({ owner: CONVERSATION })
+	expect(lease.request({ owner: 'b', now: 1_000 + HANDS_ON_MS - 1 })).toBeFalse()
+	expect(lease.request({ owner: 'b', now: 1_000 + HANDS_ON_MS })).toBeTrue()
+
+	// Told to go on, nobody waits that out.
+	lease.userTook({ now: 50_000 })
+	lease.release({ owner: 'b' })
+	expect(lease.request({ owner: 'c', now: 50_100 })).toBeFalse()
+	lease.userGaveBack()
+	expect(lease.request({ owner: 'c', now: 50_200 })).toBeTrue()
 })

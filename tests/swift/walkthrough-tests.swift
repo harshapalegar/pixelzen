@@ -195,6 +195,160 @@ struct WalkthroughTests {
 		#expect(WalkthroughVoiceCommand.classify("Back up my files") == nil)
 	}
 
+	@Test func commandsMayHaveWordsAroundThem() {
+		for said in ["Okay, continue others.", "Continue with the rest", "okay, carry on please", "Keep going"] {
+			#expect(WalkthroughVoiceCommand.classify(said) == .resume, "\(said)")
+		}
+		for said in ["Okay, next.", "That's done", "Yes, I've done it", "Go to the next step, please"] {
+			#expect(WalkthroughVoiceCommand.classify(said) == .next, "\(said)")
+		}
+		#expect(WalkthroughVoiceCommand.classify("Skip this one please") == .skip)
+		#expect(WalkthroughVoiceCommand.classify("Okay, go back") == .back)
+		for said in [
+			"Okay", "Yes, please", "Continue the report I was writing", "Skip the intro of this video",
+			"Go back to the notch", "Done? Is it", "Next week I have a meeting", "Okay, now what", "",
+		] {
+			#expect(WalkthroughVoiceCommand.classify(said) == nil, "\(said)")
+		}
+	}
+
+	@Test func aJumpTakesThePlanAlong() throws {
+		var plan = try plan(5)
+		// The step left counts as done, those jumped over as skipped.
+		#expect(plan.move(.jump(to: 3)) == .stepChanged)
+		#expect(plan.steps.map(\.status) == [.done, .skipped, .current, .pending, .pending])
+		// One that had failed didn't get done; it works from paused too.
+		_ = plan.move(.fail)
+		_ = plan.move(.detour(awayFor: 11))
+		#expect(plan.move(.jump(to: 4)) == .stepChanged)
+		#expect(plan.phase == .running && plan.index == 4)
+		#expect(plan.steps.map(\.status) == [.done, .skipped, .skipped, .current, .pending])
+		#expect(plan.move(.jump(to: 2)) == .stepChanged)
+		#expect(plan.steps.map(\.status) == [.done, .current, .skipped, .pending, .pending])
+		#expect(plan.move(.jump(to: 6)) == nil && plan.move(.jump(to: 0)) == nil)
+		_ = plan.move(.stop)
+		#expect(plan.move(.jump(to: 1)) == nil)
+	}
+
+	@Test func aClickOnSomethingUnreadableIsEnough() {
+		typealias Reading = WalkthroughEvidence.Reading
+		let wait = WalkthroughEvidence.unreadableWait
+		func isEnough(
+			_ kind: Walkthrough.EvidenceKind, _ before: Reading?, after seconds: TimeInterval, isBrowser: Bool = false
+		) -> Bool {
+			WalkthroughEvidence.clickIsEnough(kind, before: before, sinceClick: seconds, isBrowser: isBrowser)
+		}
+		#expect(isEnough(.automatic, Reading(window: 1), after: wait) == true)
+		#expect(isEnough(.automatic, nil, after: wait) == true)
+		#expect(isEnough(.automatic, Reading(), after: wait - 0.1) == false)
+		#expect(isEnough(.automatic, Reading(), after: wait, isBrowser: true) == false)
+		// It can be read, and stayed as it was: that's still asked about.
+		#expect(isEnough(.automatic, Reading(value: 0), after: 60) == false)
+		#expect(isEnough(.field, Reading(), after: 60) == false)
+	}
+
+	@MainActor private func openSession(_ count: Int = 4) throws -> (
+		session: WalkthroughSession, id: UUID, events: () -> [WalkthroughEvent]
+	) {
+		let session = WalkthroughSession(points: PointSession(display: Display()))
+		let log = EventLog()
+		session.onEvent = { log.events.append($0) }
+		let id = UUID()
+		_ = try session.start(id: id, instructions: try plan(count).steps.map(\.instruction), job: nil)
+		return (session, id, { log.events })
+	}
+
+	@MainActor private final class EventLog { var events: [WalkthroughEvent] = [] }
+
+	/// 16 Dec: "That didn't work", then "Okay, continue others": point_at for step 2 was refused and the plan stayed at 1.
+	@Test @MainActor func afterYouSpeakTheEngineMayPointAtAnyStep() throws {
+		let (session, id, _) = try openSession()
+		session.move(.fail)
+		let second = PointTarget.Step(index: 2, total: 4)
+		#expect(throws: ControlError.self) { try session.checkPoint(second, id: id, job: nil) }
+		session.personAsked("What about the other ones?")
+		try session.checkPoint(second, id: id, job: nil)
+		// Not a task's point, nor a step the plan hasn't got.
+		#expect(throws: ControlError.self) { try session.checkPoint(second, id: id, job: "t1") }
+		#expect(throws: ControlError.self) {
+			try session.checkPoint(.init(index: 5, total: 4), id: id, job: nil)
+		}
+		// The plan moving on by itself ends that.
+		session.move(.skip)
+		#expect(throws: ControlError.self) {
+			try session.checkPoint(.init(index: 4, total: 4), id: id, job: nil)
+		}
+	}
+
+	@Test @MainActor func continueGoesPastAFailedStep() throws {
+		let (session, _, events) = try openSession()
+		session.move(.fail)
+		#expect(session.progress?.isFailed == true)  // the card shows Try again and Skip
+		#expect(session.handleUtterance("Okay, continue others"))
+		#expect(session.walkthrough?.index == 2 && session.progress?.isFailed == false)
+		#expect(events().last?.kind == .stepSkipped && events().last?.reread == true)
+		// Nothing to continue: the step is under way, so it's for the engine.
+		#expect(!session.handleUtterance("continue"))
+		// Away and back at one that had failed: pointed at again, not just asked about again.
+		session.move(.fail)
+		session.move(.detour(awayFor: 11))
+		#expect(session.continueOn())
+		#expect(session.walkthrough?.current.status == .current && events().last?.reread == true)
+		// "Next" while it's paused goes on and moves.
+		session.move(.detour(awayFor: 11))
+		#expect(session.handleUtterance("next"))
+		#expect(session.walkthrough?.index == 3 && session.walkthrough?.phase == .running)
+	}
+
+	@Test @MainActor func comingBackToAFailedStepIsntSaidAgain() throws {
+		let (session, _, events) = try openSession()
+		session.move(.fail)
+		#expect(events().last?.message == Walkthrough.failurePrompt)
+		session.move(.detour(awayFor: 11))
+		session.move(.resume)
+		#expect(events().last?.kind == .failed && events().last?.message == nil)
+	}
+
+	@Test @MainActor func aWalkthroughPausedAWhileOnlyTakesContinueAndEnds() throws {
+		let (session, _, events) = try openSession()
+		session.becomeQuiet()
+		#expect(!session.isQuiet)  // it isn't paused
+		session.move(.detour(awayFor: 11))
+		#expect(session.command(in: "next") == .next)
+		session.becomeQuiet()
+		#expect(session.isQuiet)
+		#expect(session.command(in: "next") == nil && session.command(in: "go back") == nil)
+		#expect(session.command(in: "continue") == .resume)
+		#expect(session.handleUtterance("continue") && !session.isQuiet)
+
+		session.expire()
+		#expect(session.walkthrough == nil && session.progress == nil)
+		#expect(events().last?.kind == .finished)
+		let count = events().count
+		session.expire()
+		#expect(events().count == count)
+	}
+
+	@Test @MainActor func aNewWalkthroughTakesAnOldOnesPlaceOnceYouAsk() throws {
+		let (session, id, _) = try openSession()
+		let steps = try plan(2).steps.map(\.instruction)
+		#expect(throws: ControlError.self) { _ = try session.start(id: UUID(), instructions: steps, job: nil) }
+		session.personAsked("Show me how to change the sound")
+		#expect(throws: ControlError.self) { _ = try session.start(id: UUID(), instructions: steps, job: "t1") }
+		_ = try session.start(id: UUID(), instructions: steps, job: nil)
+		#expect(session.walkthrough?.id != id && session.walkthrough?.steps.count == 2)
+		#expect(session.walkthrough?.goal == "Show me how to change the sound")
+	}
+
+	@Test @MainActor func onlyARecentWalkthroughComesBack() throws {
+		let file = FileManager.default.temporaryDirectory.appendingPathComponent("\(UUID().uuidString).jsonl")
+		defer { try? FileManager.default.removeItem(at: file) }
+		#expect(!WalkthroughJournal.isRecent(file))
+		try WalkthroughJournal.append(try plan(), to: file)
+		#expect(WalkthroughJournal.isRecent(file))
+		#expect(!WalkthroughJournal.isRecent(file, now: Date().addingTimeInterval(Walkthrough.endsAfter + 1)))
+	}
+
 	@Test func backFromFailedStepResetsItToPending() throws {
 		var plan = try plan()
 		_ = plan.move(.next)

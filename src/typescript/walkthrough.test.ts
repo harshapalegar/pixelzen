@@ -8,7 +8,16 @@ import { dynamicToolsFor, TOOLS_FINGERPRINT, zenTools } from './codex'
 import { control, makeControlTools, releaseScreen, resolveControl, resumeControl, stopControl } from './control'
 import { taskDynamicTools } from './tasks'
 import { Command } from './protocol'
-import { applyWalkthroughEvent, checkWalkthroughStep, forgetWalkthrough, walkthroughSteps } from './walkthrough'
+import { spoken } from './carry-over'
+import {
+	applyWalkthroughEvent,
+	checkWalkthroughStep,
+	forgetWalkthrough,
+	rememberWalkthrough,
+	walkthroughAt,
+	walkthroughNote,
+	walkthroughSteps,
+} from './walkthrough'
 
 const steps = [
 	{ caption: 'Open Privacy & Security', say: 'Select Privacy & Security in System Settings.' },
@@ -419,6 +428,35 @@ test('applyWalkthroughEvent tracks paused, resumed, failed, finished, and stale 
 		expect(checkWalkthroughStep(job, { index: 1, total: 2 })).toEqual({
 			error: 'Call guide_steps before using point_at with a step.',
 		})
+	} finally {
+		forgetWalkthrough(job)
+	}
+})
+
+test('a request that comes during a walkthrough says where it is, and the note follows it', () => {
+	const job = 'walkthrough-note'
+	const id = 'a1b2c3d4-0000-4000-8000-000000000001'
+	const event = { id, job, total: 3, previousIndex: 1, reread: false }
+	try {
+		expect(walkthroughNote(job)).toBeNull()
+		rememberWalkthrough(job, { id, total: 3, index: 1, state: 'running', captions: steps.map((step) => step.caption) })
+		expect(walkthroughNote(job)).toContain('at step 1 of 3. Steps: 1 "Open Privacy & Security", 2 "Find FileVault", 3 ')
+
+		applyWalkthroughEvent({ ...event, id: id.toUpperCase(), kind: 'failed', index: 1, ...steps[0]! })
+		expect(walkthroughNote(job)).toContain("at step 1 of 3 (Zen couldn't see that it worked; it may have).")
+		// It keeps the other steps' captions.
+		expect(walkthroughNote(job)).toContain('3 "Open FileVault details"')
+
+		// The engine went on to step 2 itself, after something the user said.
+		walkthroughAt(job, { id: id.toUpperCase(), index: 2 })
+		expect(walkthroughNote(job)).toContain('at step 2 of 3. Steps')
+		applyWalkthroughEvent({ ...event, kind: 'paused', index: 2, ...steps[1]! })
+		expect(walkthroughNote(job)).toContain('at step 2 of 3 (paused: they went to another app).')
+
+		// One whole bracketed paragraph: what's shown as the user's words leaves it out.
+		expect(spoken({ text: `${walkthroughNote(job)}\n\nOkay, continue others.` })).toBe('Okay, continue others.')
+		applyWalkthroughEvent({ ...event, kind: 'finished', index: 2, ...steps[1]! })
+		expect(walkthroughNote(job)).toBeNull()
 	} finally {
 		forgetWalkthrough(job)
 	}

@@ -88,6 +88,8 @@ export const Command = z.discriminatedUnion('type', [
 		isError: z.boolean(),
 		images: z.array(z.string()),
 		sent: z.array(SentItem).optional(),
+		// Refused, or cut short, because the user took the mouse or keyboard back.
+		isYielded: z.boolean().optional(),
 	}),
 	z.object({ type: z.literal('confirmResult'), id: z.string(), isAllowed: z.boolean() }),
 	z.object({ type: z.literal('yourTurnDone'), job: z.string() }),

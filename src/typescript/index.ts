@@ -17,7 +17,7 @@ import {
 	THREADS_DIR,
 	WORKSPACE_DIR,
 } from './constants'
-import { resolveControl } from './control'
+import { resolveControl, userSpoke } from './control'
 import { writeWhole } from './files'
 import { stopLeftoverBrains } from './leftover-brains'
 import { watchCustomServers } from './mcp-config'
@@ -39,7 +39,7 @@ import { flushTaskWrites } from './tasks'
 import { findLeftResumeFolders, removeLeftResumeFolders, removeResumeFoldersOnClose } from './thread-archive'
 import { resolveConfirm } from './trust'
 import { exhaustiveGuard } from './utils'
-import { applyWalkthroughEvent, forgetWalkthrough } from './walkthrough'
+import { applyWalkthroughEvent, forgetWalkthrough, walkthroughNote } from './walkthrough'
 
 /** When this brain began: resume folders made before then were left by one that's gone. */
 const STARTED_AT = Date.now()
@@ -124,12 +124,17 @@ rl.on('line', async (line) => {
 		if (codex != null) return codex.say({ text: prompt, seq: cmd.seq ?? 0 })
 		return claude?.say({ text: prompt, seq: cmd.seq ?? 0 })
 	}
+	if (cmd.type === 'say' || cmd.type === 'steer') userSpoke()
 	// What goes with the request (Show Zen pictures, the document, dropped files) is listed in its thread: filed once the
 	// request is under way, when a new conversation it starts has replaced the old one.
 	if (cmd.type === 'say' || cmd.type === 'steer') void sentLedger.record({ items: cmd.sent, job: null })
-	// Cut off mid-reply: the model hears what was said aloud and what wasn't, and answers again with the change.
-	const said =
-		cmd.type === 'say' && cmd.interrupted != null ? `${interruptionNote(cmd.interrupted)}\n\n${cmd.text}` : null
+	// Cut off mid-reply: the model hears what was said aloud and what wasn't, and answers again with the change. With a
+	// walkthrough open, it hears where that is.
+	const notes =
+		cmd.type === 'say'
+			? [cmd.interrupted == null ? null : interruptionNote(cmd.interrupted), walkthroughNote(null)].filter((n) => n != null)
+			: []
+	const said = cmd.type === 'say' && notes.length > 0 ? [...notes, cmd.text].join('\n\n') : null
 	if (codex != null) {
 		switch (cmd.type) {
 			case 'say': codex.say({ text: said ?? cmd.text, seq: cmd.seq ?? 0 }); break

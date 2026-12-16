@@ -399,15 +399,19 @@ Safari and Mail.
   work. Try again, or skip it?").
 - Step evidence, checked by the tracker without a screenshot: the ringed control was clicked (the click landed inside
   its frame and its value changed or a new window/sheet/page appeared), a field's value changed to non-empty, a new
-  window title or browser address appeared, or the person said "next" / "done".
+  window title or browser address appeared, or the person said "next" / "done". A click on a control with nothing to
+  read (a wallpaper's thumbnail) is taken as done after 1.5 s, 5 s in a browser.
 - The brain side (`src/typescript/walkthrough.ts`): a `guide_steps` tool the engine calls once with the plan
   (`[{ caption, say }]`), then `point_at` with `step: { index, total }` for each step as it gets there. The engine is
-  told to re-read the screen at each step and adapt if the app looks different.
+  told to re-read the screen at each step and adapt if the app looks different. After something the person says it may
+  point at any step (the plan follows), or start another plan in place of this one; each request says where the
+  walkthrough is.
 - Detours: if the front app changes away from the walkthrough's app for more than 10 s, the walkthrough pauses
   (`guide: walkthrough paused at step 3`); the island keeps "Paused at step 3 of 6 · Continue". "Continue" or coming
-  back to the app resumes at the same step.
+  back to the app resumes at the same step. After a minute paused, or while a task is at work, the resting notch is free
+  and the open one keeps the card; after an hour without a step the walkthrough ends (MULTITASK-PLAN.md, B4).
 - Slow pages: after a step, wait until the browser's `AXLoaded`/busy indicator clears or 5 s, then re-read.
-- Saved with the thread (as task records are) so a relaunch can show "Paused at step 3 of 6".
+- Saved with the thread (as task records are) so a relaunch within the hour can show "Paused at step 3 of 6".
 - On Read-only, a walkthrough never presses anything, ever: the person does every step.
 
 **Tests.**

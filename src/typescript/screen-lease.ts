@@ -11,6 +11,12 @@ export const CONVERSATION = ''
 /** How long the holder can leave the mouse and keyboard alone before a task that waits may have them. */
 export const IDLE_MS = 20_000
 
+/**
+ * How long no other task takes the screen after the user took it back from one. The next in line used to have it at once,
+ * moved the pointer under the user's hand, and was paused as well (16 Dec 2026).
+ */
+export const HANDS_ON_MS = 15_000
+
 export class ScreenLease {
 	private holder: string | null = null
 	private lastUsedAt = 0
@@ -18,6 +24,8 @@ export class ScreenLease {
 	private acting = 0
 	/** Tasks waiting for the screen, first come first served. */
 	private readonly waiting: string[] = []
+	/** The user has the mouse: until then, no task but the holder (whom the app refuses) is given the screen. */
+	private handsOnUntil = 0
 
 	constructor(private readonly idleMs = IDLE_MS) {}
 
@@ -42,7 +50,7 @@ export class ScreenLease {
 			owner === CONVERSATION ||
 			// The holder keeps it, unless it left it alone long enough for a task in line to have it.
 			(this.holder === owner && !(isIdle && this.waiting.length > 0)) ||
-			((this.holder == null || isIdle) && isNext)
+			((this.holder == null || isIdle) && isNext && now >= this.handsOnUntil)
 		if (!mayTake) {
 			if (!this.waiting.includes(owner)) this.waiting.push(owner)
 			return false
@@ -53,6 +61,16 @@ export class ScreenLease {
 		this.lastUsedAt = now
 		this.drop({ owner })
 		return true
+	}
+
+	/** The user took the mouse or keyboard back: they keep it a while, whoever is next in line. */
+	userTook({ now }: { now: number }) {
+		this.handsOnUntil = now + HANDS_ON_MS
+	}
+
+	/** The user told Zen to go on, or asked for something: the tasks may have the screen again. */
+	userGaveBack() {
+		this.handsOnUntil = 0
 	}
 
 	/** An action of `owner`'s that had the screen is over: the idle time counts from now. */

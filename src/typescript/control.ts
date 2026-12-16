@@ -13,7 +13,13 @@ import { noteControlResult, rememberList } from './listed-controls'
 import { emit, log, type SentItem } from './protocol'
 import { CONVERSATION, ScreenLease } from './screen-lease'
 import { sentLedger } from './sent-ledger'
-import { checkWalkthroughStep, forgetWalkthrough, rememberWalkthrough, walkthroughSteps } from './walkthrough'
+import {
+	checkWalkthroughStep,
+	forgetWalkthrough,
+	rememberWalkthrough,
+	walkthroughAt,
+	walkthroughSteps,
+} from './walkthrough'
 
 const CONTROL_TIMEOUT_MS = 120_000
 /** How often a task waiting for the screen looks again. */
@@ -51,6 +57,35 @@ const lease = new ScreenLease()
  * Tasks that were stopped, found cut off or ended: whatever they still ask of the Mac is refused until they run again.
  */
 const stoppedJobs = new Set<string>()
+/**
+ * Tasks the app refused the screen because the user took the mouse or keyboard back, until they're messaged again: one
+ * that ends like that isn't done, it's paused (task-board.ts).
+ */
+const yieldedJobs = new Set<string>()
+/** Of those, the ones refused since the user last said something: only they can give the screen back. */
+const justYieldedJobs = new Set<string>()
+
+/** Whether `job` was refused the screen because the user took it back, and nobody has told it to go on since. */
+export function hasYielded({ job }: { job: string }): boolean {
+	return yieldedJobs.has(job)
+}
+
+/** The user said something to Zen: what it does now is for that, telling a task to go on too. */
+export function userSpoke() {
+	justYieldedJobs.clear()
+	lease.userGaveBack()
+}
+
+/** Whether the user took the mouse back from `job` and has said nothing since. */
+export function isWaitingForWord({ job }: { job: string }): boolean {
+	return justYieldedJobs.has(job)
+}
+
+/** The user told `job` to go on: the screen is its to use again. True if it had been refused it. */
+export function endYield({ job }: { job: string }): boolean {
+	justYieldedJobs.delete(job)
+	return yieldedJobs.delete(job)
+}
 
 /**
  * A task was stopped, found cut off or ended: from now on what it asks of the Mac is refused (a call waiting for the
@@ -103,7 +138,7 @@ async function waitForScreen({ job, name }: { job: string | null; name: string }
 	return true
 }
 
-type ControlResult = { text: string; isError: boolean; images: string[]; sent?: SentItem[] }
+type ControlResult = { text: string; isError: boolean; images: string[]; sent?: SentItem[]; isYielded?: boolean }
 
 /** Ids are this run's own: the app may still answer a call the brain before this one made. */
 const RUN = crypto.randomUUID().slice(0, 8)
@@ -148,6 +183,11 @@ export async function control({ action, job }: { action: Record<string, unknown>
 	})
 	// Idle time counts from when the action ended: typing a long text is a use of the keyboard all through.
 	if (isScreen) lease.used({ owner: job ?? CONVERSATION, now: Date.now() })
+	if (result.isYielded === true && job != null) {
+		if (!yieldedJobs.has(job)) justYieldedJobs.add(job)
+		yieldedJobs.add(job)
+		lease.userTook({ now: Date.now() })
+	}
 	// What the app's numbers stand for, so the trust check can tell what "press 2" is.
 	noteControlResult({ action, text: result.text, isError: result.isError })
 	if (name === 'open_settings_pane' && !result.isError) rememberList({ text: result.text, isWholeList: true })
@@ -398,7 +438,15 @@ export function makeControlTools({ job }: { job: string | null }) {
 				}
 				const walkthroughID = crypto.randomUUID()
 				const result = await run({ action: { name: 'guide_steps', steps: parsed.data, walkthroughID } })
-				if (!result.isError) rememberWalkthrough(job, { id: walkthroughID, total: parsed.data.length })
+				if (!result.isError) {
+					rememberWalkthrough(job, {
+						id: walkthroughID,
+						total: parsed.data.length,
+						index: 1,
+						state: 'running',
+						captions: parsed.data.map((step) => step.caption),
+					})
+				}
 				return result
 			},
 		),
@@ -436,7 +484,8 @@ export function makeControlTools({ job }: { job: string | null }) {
 			'Show the user one control with a ring and a caption. Give exactly one of element (a number from ' +
 				'ui_elements or a marked screenshot) and coordinate (pixels of the latest screenshot, for controls ' +
 				'without Accessibility). Use a short caption. For a menu item, this opens the menu and reports its shortcut. ' +
-				'In a walkthrough, pass the current step and wait for Zen to send the next update.',
+				'In a walkthrough, pass the current step and wait for Zen to send the next update. After something the user ' +
+				"says, pass whichever step they're ready for: the walkthrough follows.",
 			{
 				element: integer().positive().optional().describe('The number of the control'),
 				coordinate: coordinate.optional(),
@@ -444,7 +493,7 @@ export function makeControlTools({ job }: { job: string | null }) {
 				say: z.string().optional().describe('An optional instruction to say to the user'),
 				step: z.object({ index: integer().positive(), total: integer().positive() }).optional(),
 			},
-			({ element, coordinate, caption, say, step }) => {
+			async ({ element, coordinate, caption, say, step }) => {
 				if ((element == null) === (coordinate == null)) {
 					const text = element == null
 						? 'point_at needs either element or coordinate.'
@@ -456,9 +505,11 @@ export function makeControlTools({ job }: { job: string | null }) {
 				if (checked.error != null) {
 					return Promise.resolve({ content: [{ type: 'text', text: checked.error }], isError: true })
 				}
-				return run({
+				const result = await run({
 					action: { name: 'point_at', element, coordinate, caption, say, step, walkthroughID: checked.id },
 				})
+				if (!result.isError) walkthroughAt(job, { id: checked.id, index: step.index })
+				return result
 			},
 		),
 		tool(

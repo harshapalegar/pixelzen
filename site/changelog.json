@@ -1,5 +1,18 @@
 [
   {
+    "version": "1.5.1",
+    "build": 161,
+    "date": "2026-12-16",
+    "title": "Several things at once, properly",
+    "changes": [
+      "Ask for several things in one go and Zen starts a task for each, so they run side by side.",
+      "Take the mouse back and a task that needs the screen says Paused instead of done. Press Continue, or just say \"take control and do it\", and it picks up where it left off. If other tasks are waiting for the screen, they leave the mouse to you for a while.",
+      "In a walkthrough you can say \"okay, continue\", \"skip this\" or \"that's done\", jump to another step, or ask for a new walkthrough. A click on something Zen can't read, such as a wallpaper, now counts as done.",
+      "A paused walkthrough no longer sits in the notch: it steps aside after a minute, or while a task is working, and ends after an hour.",
+      "On ChatGPT, tasks use only Zen's own tools on your screen, so Stop and taking the mouse back always work."
+    ]
+  },
+  {
     "version": "1.5.0",
     "build": 160,
     "date": "2026-12-16",

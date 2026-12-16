@@ -18,6 +18,13 @@ import Foundation
 		try handle.write(contentsOf: line)
 	}
 
+	/// Whether the walkthrough in `file` moved within the hour, so it's still worth coming back to.
+	static func isRecent(_ file: URL, now: Date = Date()) -> Bool {
+		guard let saved = try? FileManager.default.attributesOfItem(atPath: file.path)[.modificationDate] as? Date
+		else { return false }
+		return now.timeIntervalSince(saved) < Walkthrough.endsAfter
+	}
+
 	static func latest(in file: URL) throws -> Walkthrough? {
 		guard FileManager.default.fileExists(atPath: file.path) else { return nil }
 		let data = try Data(contentsOf: file)

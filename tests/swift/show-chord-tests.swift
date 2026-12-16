@@ -251,7 +251,7 @@ import Testing
 	}
 
 	@MainActor @Test func monitorRevealsShowAfterDelayAndCancelsCleanly() async throws {
-		let monitor = DictationKeyMonitor()
+		let monitor = DictationKeyMonitor(watchesKeyboard: false)
 		monitor.update(settings: DictationSettings(), isShowEnabled: true)
 		var revealed = 0
 		var discarded: [ShowCancellation] = []

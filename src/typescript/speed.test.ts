@@ -199,6 +199,8 @@ describe("Zen's own Codex setup", () => {
 		'features.browser_use_external=false',
 		'-c',
 		'features.in_app_browser=false',
+		'-c',
+		'features.plugins=false',
 	]
 
 	test("the user's MCP servers and plugins are off, Codex's own Computer Use and Chrome included", () => {
@@ -217,13 +219,13 @@ describe("Zen's own Codex setup", () => {
 			'-c',
 			'mcp_servers.lean-ctx.enabled=false',
 			'-c',
-			'mcp_servers."my.server".enabled=false',
+			'mcp_servers={"my.server"={enabled=false}}',
 			'-c',
-			'plugins."documents@openai-primary-runtime".enabled=false',
+			'plugins={"documents@openai-primary-runtime"={enabled=false}}',
 			'-c',
-			'plugins."chrome@openai-bundled".enabled=false',
+			'plugins={"chrome@openai-bundled"={enabled=false}}',
 			'-c',
-			'plugins."computer-use@openai-bundled".enabled=false',
+			'plugins={"computer-use@openai-bundled"={enabled=false}}',
 		])
 		expect(zenOnlyOverrides({ configText: '' })).toEqual(featuresOff)
 	})

@@ -174,7 +174,7 @@ final class Controller {
 	/// The glow around the screen while Zen operates it.
 	let screenGlow = ScreenGlow()
 	private let takeoverGuard = TakeoverGuard()
-	let dictationKeys = DictationKeyMonitor()
+	let dictationKeys: DictationKeyMonitor
 	/// Show Zen (⌥⌘, SHOW-ME-PLAN §9): the ring at the pointer and the pointer's trail. Made on the main thread in `start()`.
 	private var showZen: ShowZen?
 	/// The ⌥⌃ brush and the canvas it draws on (docs/zen/SKETCH-PLAN.md §2).
@@ -223,7 +223,8 @@ final class Controller {
 	private enum BackgroundEvent {
 		case result(prompt: String, text: String, isError: Bool, seq: Int?)
 		/// A task finished (board 07 · Task done): a card that waits until you look, read aloud too.
-		case taskDone(name: String, text: String, isError: Bool, job: String)
+		/// `isPaused`: it isn't done, you took the mouse back from it, and its words say what's left.
+		case taskDone(name: String, text: String, isError: Bool, job: String, isPaused: Bool = false)
 		/// Something that went wrong out of sight.
 		case trouble(title: String, detail: String)
 		/// A failure that explains itself, with its fix (FOUNDATION-PLAN §8); `seq`: the request it stopped, if any.
@@ -266,6 +267,8 @@ final class Controller {
 	private(set) var activity = ""
 	/// Tasks the thread started that are still running, oldest first. They never hold the mic.
 	private(set) var tasks: [(job: String, name: String)] = []
+	/// The ones you took the mouse back from, by id: nothing of theirs is under way until you say so.
+	private var pausedTasks: [String: String] = [:]
 
 	/// What the thread is doing with your latest request.
 	private var brainTask = BrainTask.idle {
@@ -297,6 +300,9 @@ final class Controller {
 	private var confirmations: [(id: String, question: String, detail: String, target: ConfirmTarget?, job: String?)] =
 		[]
 	private var spokenConfirmationID: String?
+	/// An open walkthrough nobody moves: paused, it leaves the resting notch, and after an hour it ends.
+	private var walkthroughQuiet: DispatchWorkItem?
+	private var walkthroughEnd: DispatchWorkItem?
 	/// Tasks waiting for you to do something only you can (FOUNDATION-PLAN §6), by job: each one's latest card.
 	private var yourTurns: [String: YourTurnCard] = [:]
 	private var escKey: HotKey?
@@ -406,7 +412,8 @@ final class Controller {
 	private let isWakeDebug = UserDefaults.standard.bool(forKey: Constants.wakeDebugDefaultsKey)
 	private var wakeDebugSound = (readings: [String](), peak: Float(0))
 
-	init(config: Config) {
+	init(config: Config, dictationKeys: DictationKeyMonitor = DictationKeyMonitor()) {
+		self.dictationKeys = dictationKeys
 		self.config = config
 		ZenPointer.shared.pace = config.pointerPace
 		brain = BrainBridge(config: config)
@@ -845,7 +852,18 @@ final class Controller {
 		onStateChange?()
 	}
 
-	/// Continue on a cut-off task's card (in the island, the Threads window, or the card after a restart): it picks
+	/// A paused task goes on, or was stopped: what was going to be said of it ("… is paused") isn't news any more.
+	private func dropPausedCard(job: String) {
+		deferredBackground.removeAll { event in
+			if case .taskDone(_, _, _, let paused, true) = event { return paused == job }
+			return false
+		}
+		if hud.model.phase == .moment, hud.model.moment?.key == Self.pausedKey(job: job) { hud.hide() }
+	}
+
+	private static func pausedKey(job: String) -> String { "paused-\(job)" }
+
+	/// Continue on a cut-off or paused task's card (in the island, the Threads window, or the card said once): it picks
 	/// up its session where it stopped. Its card follows what the brain says. A task carries on only on the engine it ran
 	/// on; one the app hasn't heard of yet is the brain's to judge (it says so if it can't).
 	func continueTask(job: String) {
@@ -1001,7 +1019,7 @@ final class Controller {
 		tasks.removeAll { stopped.contains($0.job) }
 		// Theirs only: a task that had finished, or a reply, still comes.
 		deferredBackground.removeAll { event in
-			if case .taskDone(_, _, _, let job) = event { return stopped.contains(job) }
+			if case .taskDone(_, _, _, let job, _) = event { return stopped.contains(job) }
 			return false
 		}
 		onStateChange?()
@@ -1473,7 +1491,7 @@ final class Controller {
 			MainActor.assumeIsolated {
 				_ = PointSession.shared.receive(.newRequest)
 				_ = SketchSession.shared.receive(.newRequest)
-				WalkthroughSession.shared.requestGoal = text
+				WalkthroughSession.shared.personAsked(text)
 			}
 		}
 		let files = walkthrough == nil ? queuedFiles ?? pendingFiles : []
@@ -3332,12 +3350,13 @@ final class Controller {
 			replySentence(text: text, seq: seq)
 		case .result(let text, let isError, let job?, _, _, _):
 			// It stays listed until the brain says it's done (a follow-up may be queued).
-			guard let name = tasks.first(where: { $0.job == job })?.name else { return }  // stopped
+			guard let name = tasks.first(where: { $0.job == job })?.name ?? pausedTasks[job] else { return }  // stopped
+			let isPaused = pausedTasks[job] != nil
 			MainActor.assumeIsolated { IslandState.shared.taskResult(id: job, text: text) }
 			if !isError, screenUsedAt[job] != nil { Haptics.tap(.generic) }
 			endScreenWork(owner: job)
-			Log.info(message: "task reply\(isError ? " (error)" : "") [\(name)]: \(text)")
-			deliver(background: .taskDone(name: name, text: text, isError: isError, job: job))
+			Log.info(message: "task reply\(isError ? " (error)" : isPaused ? " (paused)" : "") [\(name)]: \(text)")
+			deliver(background: .taskDone(name: name, text: text, isError: isError, job: job, isPaused: isPaused))
 			onStateChange?()
 		case .skills(let skills):
 			Log.info(message: "skills: \(skills.map(\.name).joined(separator: ", "))")
@@ -3358,22 +3377,31 @@ final class Controller {
 			if state == .idle, status == "connected" {
 				hud.notice(title: "\(name) is connected", icon: "checkmark", hideAfter: 2)
 			}
-		case .task(let job, let name, let status, let step, let steps, let engine):
+		case .task(let job, let name, let status, let step, let steps, let engine, let isCarriedOn):
 			Log.info(
 				message: "task \(job) [\(name)]: \(status.rawValue)\(step.map { " · step \($0)" } ?? "") on \(engine)")
 			taskEngines[job] = engine
+			if isCarriedOn { computer.resumeAfterYield(owner: job) }
+			pausedTasks[job] = status == .paused ? name : nil
+			if status != .paused { dropPausedCard(job: job) }
 			// Stop means stop (FOUNDATION-PLAN §4): a stopped or cut-off task's clicks and typing end with it (the app
 			// went on with the batch it was in), and what it asks for afterwards is refused until it's carried on. What
 			// the brain says also settles a Stop pressed here.
 			if status == .stopped || status == .interrupted { computer.cancel(owner: job) }
 			computer.brainSays(job: job, isGoing: !status.isFinished)
-			if status.isFinished {
+			if status.isFinished || status == .paused {
 				screenUsedAt[job] = nil
 				endScreenWork(owner: job)
 				endYourTurn(job: job)  // it ended while it waited for you: nothing to come back to
 				endPointerIfIdle()
 			}
-			if !status.isFinished {
+			if status == .paused {
+				// Not at work, but not put away: its card keeps Continue and Stop, and its words come next.
+				tasks.removeAll { $0.job == job }
+				MainActor.assumeIsolated {
+					IslandState.shared.taskGoing(id: job, name: name, status: status, engine: engine)
+				}
+			} else if !status.isFinished {
 				if !tasks.contains(where: { $0.job == job }) { tasks.append((job, name)) }
 				MainActor.assumeIsolated {
 					IslandState.shared.taskGoing(id: job, name: name, status: status, engine: engine)
@@ -3950,7 +3978,30 @@ final class Controller {
 		// In order, but one that can't come yet doesn't hold up the next.
 		guard let next = deferredBackground.firstIndex(where: canShow) else { return }
 		switch deferredBackground.remove(at: next) {
-		case .taskDone(let name, let text, let isError, let job):
+		case .taskDone(let name, let text, _, let job, true):
+			let quiet = QuietTime.current()
+			let words = SpeechText.cleaned(text: text)
+			hud.moment(
+				HUDMoment(
+					label: "Task paused", labelColor: ZenColor.amber, text: words, detail: name,
+					primary: HUDAction(title: "Continue") { [weak self] in
+						self?.stopTestVoice()
+						self?.hud.hide()
+						self?.continueTask(job: job)
+					},
+					secondary: HUDAction(title: "Later") { [weak self] in
+						self?.stopTestVoice()
+						self?.hud.hide()
+					}, key: Self.pausedKey(job: job)))
+			if !config.isSilentMode, Date() > hushedUntil {
+				if let quiet {
+					Log.info(message: "task paused: shown, not said (\(quiet.reason)) [\(name)]")
+				} else {
+					_ = testVoice(text: "\(name) is paused. \(words)", onEvent: { _ in }, completion: {})
+				}
+			}
+			showNextDeferred(after: readingSeconds(text: text))
+		case .taskDone(let name, let text, let isError, let job, _):
 			// On a call or with the screen mirrored: shown, with no chime and not said (`QuietTime`).
 			let quiet = QuietTime.current()
 			if !config.isSilentMode, quiet == nil { Chime.done.play() }
@@ -4217,8 +4268,12 @@ final class Controller {
 			walk.onEvent = { [weak self] event in self?.walkthroughMoved(event) }
 			IslandState.shared.walkthroughActions = WalkthroughCardActions(
 				back: { walk.move(.back) }, next: { walk.move(.next) }, skip: { walk.move(.skip) },
-				stop: { walk.move(.stop) }, resume: { walk.move(.resume) }, retry: { walk.move(.retry) })
-			// One left from before a relaunch comes back paused: "Paused at step 3 of 6 · Continue".
+				stop: { walk.move(.stop) }, resume: { walk.continueOn() }, retry: { walk.move(.retry) })
+			// One left from before a relaunch comes back paused: "Paused at step 3 of 6 · Continue". Not yesterday's.
+			guard WalkthroughJournal.isRecent(Constants.walkthroughFile) else {
+				try? FileManager.default.removeItem(at: Constants.walkthroughFile)
+				return
+			}
 			if let saved = try? WalkthroughJournal.latest(in: Constants.walkthroughFile) {
 				walk.restore(saved)
 				walk.syncPausedPlan()
@@ -4228,8 +4283,10 @@ final class Controller {
 
 	/// The island's card follows the walkthrough; a finished one stays 3 s ("All 6 steps done").
 	private func showWalkthroughCard() {
+		watchWalkthroughIdle()
 		MainActor.assumeIsolated {
 			let island = IslandState.shared
+			island.isWalkthroughQuiet = false
 			guard let plan = WalkthroughSession.shared.walkthrough else {
 				island.walkthrough = nil
 				return
@@ -4246,6 +4303,31 @@ final class Controller {
 				}
 			}
 		}
+	}
+
+	/// A paused walkthrough leaves the resting notch after a minute, and any ends after an hour without a step: one sat
+	/// there as "Paused · 1/10" all evening (16 Dec). Each change starts the time again.
+	private func watchWalkthroughIdle() {
+		walkthroughQuiet?.cancel()
+		walkthroughEnd?.cancel()
+		walkthroughQuiet = nil
+		walkthroughEnd = nil
+		guard let phase = MainActor.assumeIsolated({ WalkthroughSession.shared.walkthrough?.phase }), phase != .finished
+		else { return }
+		if phase == .paused {
+			let quiet = DispatchWorkItem {
+				MainActor.assumeIsolated {
+					WalkthroughSession.shared.becomeQuiet()
+					IslandState.shared.isWalkthroughQuiet = WalkthroughSession.shared.isQuiet
+				}
+			}
+			walkthroughQuiet = quiet
+			DispatchQueue.main.asyncAfter(deadline: .now() + Walkthrough.quietAfter, execute: quiet)
+		}
+		let end = DispatchWorkItem { MainActor.assumeIsolated { WalkthroughSession.shared.expire() } }
+		walkthroughEnd = end
+		// By the clock, asleep or not.
+		DispatchQueue.main.asyncAfter(wallDeadline: .now() + Walkthrough.endsAfter, execute: end)
 	}
 
 	/// A step was done, skipped, gone back to or resumed: the engine re-reads the screen and points at the next one.
@@ -4266,8 +4348,7 @@ final class Controller {
 	/// A walkthrough is open and this is one of its commands said alone ("next").
 	private func isWalkthroughCommand(_ text: String) -> Bool {
 		MainActor.assumeIsolated {
-			guard let plan = WalkthroughSession.shared.walkthrough, plan.phase != .finished else { return false }
-			return WalkthroughVoiceCommand.classify(text) != nil
+			WalkthroughSession.shared.command(in: text) != nil
 		}
 	}
 
@@ -5627,6 +5708,9 @@ final class Controller {
 		// What you said before it goes first.
 		guard !current.isTest, isHandsOffOrHeld(current), earlyStart == nil, unread.isEmpty, brainTask == .idle,
 			pendingFiles.isEmpty, spokenConfirmationID == nil, isOnline, !voice.isSpeech,
+			// The read so far has words in another alphabet from someone who speaks only English: misheard, and the final
+			// read says something else (16 Dec).
+			!(config.otherLanguages.isEmpty && Closer.hasOtherAlphabet(text: text)),
 			// What's shown with ⌥⌘ is matched when you let go; "next" in a walkthrough is the walkthrough's;
 			// "leave it up" pins an active sketch without sending a request.
 			!current.isShowIntent, !isWalkthroughCommand(text),
@@ -5640,6 +5724,7 @@ final class Controller {
 		MainActor.assumeIsolated {
 			_ = PointSession.shared.receive(.newRequest)
 			_ = SketchSession.shared.receive(.newRequest)
+			WalkthroughSession.shared.personAsked(route.request)
 		}
 		// It may be answered before you're done.
 		remember(SentRequest(shown: route.request, text: route.request, files: []), seq: seq)
@@ -5924,9 +6009,9 @@ enum Intent {
 	static func petEnabled(text: String) -> Bool? {
 		let words = normalized(text: text)
 		let out =
-			#"^(hey |ok |okay )?(zen )?(please )?(come out|come on out|pop out|get out here)( and play)?( please| zen)*$"#
+			#"^(hey |ok |okay )?(zen )?((and|so|now|then|just) )*(please )?(come out|come on out|pop out|get out here)( and play)?( please| zen)*$"#
 		let back =
-			#"^(hey |ok |okay )?(zen )?(please )?((go )?back (to|in|into) (the |your )?notch|go home|go back home)( please| zen)*$"#
+			#"^(hey |ok |okay )?(zen )?((and|so|now|then|just) )*(please )?((go )?back (to|in|into) (the |your )?notch|go home|go back home)( please| zen)*$"#
 		if words.range(of: out, options: .regularExpression) != nil { return true }
 		if words.range(of: back, options: .regularExpression) != nil { return false }
 		return nil

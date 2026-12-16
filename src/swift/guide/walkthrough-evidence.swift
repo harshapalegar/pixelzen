@@ -14,6 +14,21 @@ struct WalkthroughEvidence {
 	}
 
 	static let pageWait: TimeInterval = 5
+	/// What a click did gets this long to show before a control that can't be read is taken at its word.
+	static let unreadableWait: TimeInterval = 1.5
+
+	/// You clicked what the ring is around, and it has nothing to read that would say whether that worked (a wallpaper's
+	/// thumbnail): the click is all there is to go by, so the step counts as done.
+	static func clickIsEnough(
+		_ kind: Walkthrough.EvidenceKind, before: Reading?, sinceClick: TimeInterval, isBrowser: Bool = false
+	) -> Bool {
+		// A link's page may take a while to begin.
+		let wait = isBrowser ? pageWait : unreadableWait
+		switch kind {
+		case .automatic, .click: return before?.value == nil && sinceClick >= wait
+		case .field, .navigation, .spoken: return false
+		}
+	}
 
 	static func completes(
 		_ kind: Walkthrough.EvidenceKind, before: Reading, after: Reading,
@@ -52,6 +67,8 @@ struct WalkthroughEvidence {
 
 /// Only used on the evidence queue. The target and app are fixed for the lifetime of this reader.
 final class WalkthroughEvidenceReader: @unchecked Sendable {
+	private static let fixedRoles: Set<String> = [kAXStaticTextRole, kAXImageRole, "AXLink"]
+
 	let pid: pid_t
 	private let target: AXUIElement?
 	let isBrowser: Bool
@@ -82,7 +99,8 @@ final class WalkthroughEvidenceReader: @unchecked Sendable {
 			let subrole: String? = UIElements.attribute(target, kAXSubroleAttribute)
 			if let role, !DictationText.isSecure(role: role, subrole: subrole) {
 				let raw: AnyObject? = UIElements.attribute(target, kAXValueAttribute)
-				if let raw { result.value = fingerprint(raw) }
+				// A label's or a picture's own words never change with a click: they aren't a value.
+				if let raw, !Self.fixedRoles.contains(role) { result.value = fingerprint(raw) }
 				if ContextPack.textRoles.contains(role), let value = raw as? String {
 					result.fieldHasText = !value.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
 				}

@@ -186,6 +186,48 @@ import Testing
 		#expect(!resumed.isError)
 	}
 
+	/// 16 Dec: told "take control and do it" through the conversation, a task was still refused, four times.
+	@Test func aTaskToldToGoOnHasTheScreenAgainUnlessYouStoppedIt() async throws {
+		let control = ComputerControl(
+			post: { _ in }, isTrusted: { true }, mappings: ["t1": mapping, "t2": mapping], front: { nil },
+			isLocked: { false }, pointer: FakePointer(), pointerPace: { .instant }, reduceMotion: { false },
+			sleep: { _ in })
+		let move = #"{"name":"mouse_move","coordinate":[120,120]}"#
+		control.yield(owner: "t1")
+		let refused = try await perform(move, on: control, owner: "t1")
+		#expect(refused.isYielded)
+		control.resumeAfterYield(owner: "t1")
+		let moved = try await perform(move, on: control, owner: "t1")
+		#expect(!moved.isError && !moved.isYielded)
+
+		// Stop is a Stop: being told something doesn't undo it, and it isn't a takeover to the brain.
+		control.cancel(owner: "t2")
+		control.resumeAfterYield(owner: "t2")
+		let stopped = try await perform(move, on: control, owner: "t2")
+		#expect(stopped.isError && !stopped.isYielded)
+	}
+
+	@Test func theBrainHearsOfATakeoverAndTheAppOfATaskCarriedOn() throws {
+		func sent(_ command: BrainBridge.Command) throws -> [String: Any] {
+			try #require(JSONSerialization.jsonObject(with: JSONEncoder().encode(command)) as? [String: Any])
+		}
+		let refused = ControlResult(text: ComputerControl.yieldRefusal, isError: true)
+		let yielded = try sent(
+			.controlResult(id: "c", text: refused.text, isError: true, images: [], isYielded: refused.isYielded))
+		#expect(yielded["isYielded"] as? Bool == true)
+		#expect(try sent(.controlResult(id: "c", text: "No.", isError: true, images: []))["isYielded"] == nil)
+
+		for (extra, expected) in [(#","isCarriedOn":true"#, true), ("", false)] {
+			let json = #"{"type":"task","job":"t1","name":"Song","status":"running","step":3\#(extra)}"#
+			let message = try JSONDecoder().decode(BrainBridge.Message.self, from: Data(json.utf8))
+			guard case .task(_, _, .running, 3, _, _, let isCarriedOn) = message else {
+				Issue.record("\(message)")
+				continue
+			}
+			#expect(isCarriedOn == expected)
+		}
+	}
+
 	@Test func glideStopsMidWayWhenYieldedOrCancelled() async throws {
 		final class Counter: @unchecked Sendable {
 			private let lock = NSLock()

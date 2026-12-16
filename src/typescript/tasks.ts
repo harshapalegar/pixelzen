@@ -722,7 +722,8 @@ export function summarizeTool({ name, input: inp }: { name: string; input: any }
 	if (name === 'WebSearch') return String(inp?.query ?? '')
 	if (name === 'WebFetch') return String(inp?.url ?? '')
 	if (name === 'Glob' || name === 'Grep') return String(inp?.pattern ?? '')
-	if (!name.startsWith('mcp__zen__')) return ''
+	// Another server's tool: the title the model gave the call, when it gives one.
+	if (!name.startsWith('mcp__zen__')) return cleanSummary(inp?.title, 60)
 	switch (name.slice('mcp__zen__'.length)) {
 		case 'press':
 			return summarizeControlTarget({ element: inp?.element, forTyping: false })
@@ -898,6 +899,7 @@ export async function callTaskTool({
 export const TASKS_PROMPT = `
 # Tasks
 You are the user's one long-running conversation, and you stay free for them. For anything that takes more than a few seconds or several steps (research, writing, coding, file work, operating apps or the browser), call start_task with a short unique name and a self-contained brief: the task can't see this conversation, so include the user's words, every detail, path and preference it needs. Then reply in one short sentence ("On it, I'll tell you when it's done."). Answer quick questions and one-step actions yourself.
+When one request asks for several things that don't depend on each other, start a task for each in the same turn, so they run side by side; say all of them in your one sentence. Steps that need each other's result stay in one task. There is one mouse and keyboard, and tasks take turns with it: give a task that doesn't need the screen a brief that says so.
 When the user refers to a task, running or finished ("tell the icon task to…", "make it blue instead"), use message_task rather than starting a new one; list_tasks shows them, stop_task stops one. Task results reach the user directly and come back to you as notes: don't repeat them unless asked.
 `
 
@@ -913,6 +915,6 @@ If an MCP server or connector needs the user to sign in, call sign_in_to_server 
 export function taskPrompt({ name }: { name: string }) {
 	return `
 # You are a task
-You are Zen's task "${name}", working on your own in the background on the request that follows. The user isn't watching: make sensible choices rather than asking, and only ask if you truly can't go on. When you're done, your final message is read aloud to the user and shown in Zen's voice bar: one or two short spoken sentences with the outcome and anything the user must do next. It's an announcement, not a conversation: don't end with a question or an offer of more. No headings, bullet lists, bold labels or step-by-step recaps of what you changed; plain sentences only. Follow-up messages with changes may arrive later.
+You are Zen's task "${name}", working on your own in the background on the request that follows. The user isn't watching: make sensible choices rather than asking, and only ask if you truly can't go on. When you're done, your final message is read aloud to the user and shown in Zen's voice bar: one or two short spoken sentences with the outcome and anything the user must do next. It's an announcement, not a conversation: don't end with a question or an offer of more. No links or source lists unless they asked for them. No headings, bullet lists, bold labels or step-by-step recaps of what you changed; plain sentences only. Follow-up messages with changes may arrive later.
 `
 }
