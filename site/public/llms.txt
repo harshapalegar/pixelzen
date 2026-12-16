@@ -1,0 +1,19 @@
+# PixelZen
+
+> PixelZen is a free, open-source macOS app: a voice assistant that lives in the Mac's notch or camera island. Its mascot and assistant is Zen. Hold Option (or say "Hey Zen") and say what you need; Zen does it on the Mac (files, apps, tabs, reminders, calendar, email drafts) and runs recoverable background tasks using the Claude or ChatGPT plan the user already pays for. Speech is heard and spoken on the Mac with on-device models (Parakeet, Apple speech, Silero, Kokoro).
+
+- Requirements: a Mac with Apple silicon on macOS 14 Sonoma or later, plus a Claude Pro or Max plan or a ChatGPT Plus or Pro plan.
+- Price: free. Download it, sign in with Google or your email, and every feature works on every Mac you sign in on. No trial, no subscription, no card.
+- Source: open source under the GNU AGPL v3 (AGPL-3.0-only) at https://github.com/harshapalegar/pixelzen
+- Privacy: settings, memories and history stay in ~/.pixelzen on the Mac. Voice never leaves the Mac. "Hey Zen" is off until the user turns it on.
+
+## Pages
+
+- [Home](https://pixelzen.app/): what Zen does and how it works
+- [Free and open source](https://pixelzen.app/pricing/): what free means, the source code, common questions
+- [Download](https://pixelzen.app/install/): install steps and requirements
+- [Support](https://pixelzen.app/support/): common questions and fixes
+- [Changelog](https://pixelzen.app/changelog/): every release, newest first
+- [Roadmap](https://pixelzen.app/roadmap/): what's coming next, as a trail map of themed stops (no versions or dates)
+- [Privacy](https://pixelzen.app/privacy/)
+- [Terms](https://pixelzen.app/terms/)

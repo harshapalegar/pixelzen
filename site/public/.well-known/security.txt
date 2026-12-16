@@ -1,0 +1,4 @@
+Contact: mailto:hello@pixelzen.app
+Expires: 2027-11-30T00:00:00.000Z
+Preferred-Languages: en
+Canonical: https://pixelzen.app/.well-known/security.txt

@@ -1,0 +1,76 @@
+PixelZen's change to FluidAudio 0.18.4 (Apache-2.0), applied by Scripts/fetch-deps.sh after each fetch.
+
+Kokoro at a speed other than 1×: PostAlbert divides each token's length by the speed and FluidAudio rounded each one
+to whole 25 ms frames on its own. Most tokens last 1 to 4 frames, so a speed of 1.25 changed little (2 / 1.25 = 1.6,
+back to 2) and 1.4 a lot (2 / 1.4 = 1.43, down to 1): measured, 1.25 sounded 1.15×, 1.3 1.17× and 1.4 1.44×. Now what
+one token's rounding gains or loses is carried to the next (KokoroAneDurations), so 1.25 sounds 1.22–1.27×. At 1× the
+rounding is Kokoro's own: the audio is byte for byte what it was. Scripts/voice-speed-test.sh measures it.
+
+diff -ruN a/Sources/FluidAudio/TTS/KokoroAne/KokoroAneDurations.swift b/Sources/FluidAudio/TTS/KokoroAne/KokoroAneDurations.swift
+--- a/Sources/FluidAudio/TTS/KokoroAne/KokoroAneDurations.swift
++++ b/Sources/FluidAudio/TTS/KokoroAne/KokoroAneDurations.swift
+@@ -0,0 +1,20 @@
++// Added by PixelZen to FluidAudio 0.18.4 (Apache-2.0): how long each token lasts at a speed other than 1.
++
++/// Frames per token from PostAlbert's `duration`, which the speed has already divided. At speed 1 each is rounded on
++/// its own, as Kokoro does. At any other speed what one token's rounding gains or loses is carried to the next: most
++/// tokens last 1 to 4 frames, so rounded on their own a speed of 1.25 changed little (2 / 1.25 = 1.6, back to 2) and
++/// 1.4 a lot (2 / 1.4 = 1.43, down to 1), and the pace moved in jumps. Carried, the whole lasts close to 1 / speed as
++/// long. The carry stays within half a frame, so no token moves more than a frame from its own length.
++public enum KokoroAneDurations {
++    public static func frames(_ values: [Float], speed: Float) -> [Int32] {
++        let cap = Float(KokoroAneConstants.maxAcousticFrames)
++        guard speed != 1 else { return values.map { Int32(min(max($0.rounded(), 1), cap)) } }
++        var carried: Float = 0
++        return values.map { value in
++            let wanted = value + carried
++            let frames = min(max(wanted.rounded(), 1), cap)
++            carried = min(0.5, max(-0.5, wanted - frames))
++            return Int32(frames)
++        }
++    }
++}
+diff -ruN a/Sources/FluidAudio/TTS/KokoroAne/Pipeline/KokoroAneSynthesizer.swift b/Sources/FluidAudio/TTS/KokoroAne/Pipeline/KokoroAneSynthesizer.swift
+--- a/Sources/FluidAudio/TTS/KokoroAne/Pipeline/KokoroAneSynthesizer.swift
++++ b/Sources/FluidAudio/TTS/KokoroAne/Pipeline/KokoroAneSynthesizer.swift
+@@ -85,7 +85,7 @@
+         // duration → pred_dur (int32, rounded, clamped ≥ 1)
+         let duration = try outputArray(postOut, key: "duration", stage: .postAlbert)
+         let durFloats = KokoroAneArrays.readFloats(duration)
+-        var predDur = try predictedDurations(from: durFloats)
++        var predDur = try predictedDurations(from: durFloats, speed: speed)
+         let silentFrames = KokoroAnePauses.apply(pauses, to: &predDur)
+         let tA = predDur.reduce(0) { $0 + Int($1) }
+         if tA > KokoroAneConstants.maxAcousticFrames {
+@@ -191,15 +191,13 @@
+     /// emits NaN/±inf — broken CoreML runtimes can return non-finite outputs
+     /// (iOS 27 betas mis-execute the dynamic-shape stages, issue #738), and
+     /// `Int32(Float)` on those values is a fatal error in the host app.
+-    static func predictedDurations(from durFloats: [Float]) throws -> [Int32] {
++    /// PixelZen: rounded with the remainder carried at speeds other than 1 (KokoroAneDurations).
++    static func predictedDurations(from durFloats: [Float], speed: Float = 1) throws -> [Int32] {
+         guard durFloats.allSatisfy({ $0.isFinite }) else {
+             throw KokoroAneError.nonFiniteModelOutput(
+                 stage: KokoroAneStage.postAlbert.rawValue, output: "duration")
+         }
+-        let cap = Float(KokoroAneConstants.maxAcousticFrames)
+-        return durFloats.map { d in
+-            Int32(min(max(d.rounded(), 1), cap))
+-        }
++        return KokoroAneDurations.frames(durFloats, speed: speed)
+     }
+ 
+     private static func predict(
+diff -ruN a/Sources/FluidAudio/TTS/KokoroAne/V3/KokoroAneV3Pipeline.swift b/Sources/FluidAudio/TTS/KokoroAne/V3/KokoroAneV3Pipeline.swift
+--- a/Sources/FluidAudio/TTS/KokoroAne/V3/KokoroAneV3Pipeline.swift
++++ b/Sources/FluidAudio/TTS/KokoroAne/V3/KokoroAneV3Pipeline.swift
+@@ -178,7 +178,8 @@
+         guard values.allSatisfy({ $0.isFinite && $0 >= 0 && $0 <= 2000 }) else {
+             throw KokoroAneV3Error.invalidInput("Invalid predicted durations")
+         }
+-        var durations = values.map { max(1, Int32($0.rounded())) }
++        // PixelZen: rounded with the remainder carried at speeds other than 1 (KokoroAneDurations).
++        var durations = KokoroAneDurations.frames(values, speed: speed)
+         let silentFrames = KokoroAnePauses.apply(pauses, to: &durations)
+         let frames = durations.reduce(0) { $0 + Int($1) }
+         guard frames <= KokoroAneConstants.maxAcousticFrames else {

@@ -1,0 +1,160 @@
+<!doctype html>
+<!-- The DMG window's background, 900×550 (Paper board 12 · Install & first run: "Drag Zen home").
+     Render: assets/dmg/render-background.sh (1x + 2x → background.tiff).
+     Finder draws the two icons on top at (250, 258) and (659, 258), 144 pt (see settings.py), with their labels
+     below. Finder labels are black in Light Mode and white in Dark Mode, so a soft mid-tone pill sits behind each
+     label where both read. -->
+<html>
+	<head>
+		<meta charset="utf-8" />
+		<style>
+			@font-face {
+				font-family: 'VT323';
+				src: url('../../Font/VT323-Regular.ttf') format('truetype');
+			}
+			html,
+			body {
+				margin: 0;
+				width: 900px;
+				height: 550px;
+				overflow: hidden;
+			}
+			body {
+				position: relative;
+				font-family: -apple-system, 'SF Pro Text', sans-serif;
+				background: linear-gradient(180deg, #e8f3ff 0%, #f3eeff 55%, #ffeaf4 100%);
+			}
+			.abs {
+				position: absolute;
+			}
+			svg {
+				shape-rendering: crispEdges;
+			}
+			.headline {
+				left: 0;
+				top: 44px;
+				width: 900px;
+				display: flex;
+				flex-direction: column;
+				align-items: center;
+				gap: 6px;
+			}
+			.title {
+				font-family: 'VT323';
+				font-size: 46px;
+				line-height: 46px;
+				letter-spacing: 0.04em;
+				color: #1d2240;
+			}
+			.sub {
+				font-size: 15px;
+				line-height: 18px;
+				color: #5a5f7a;
+			}
+			.trail {
+				left: 380px;
+				top: 236px;
+				display: flex;
+				align-items: flex-start;
+				gap: 10px;
+			}
+			.trail i {
+				display: block;
+				width: 10px;
+				height: 10px;
+			}
+			.bubble {
+				left: 700px;
+				top: 112px;
+				background: #1d2240;
+				border-radius: 10px 10px 10px 2px;
+				padding: 6px 10px;
+				font-family: 'VT323';
+				font-size: 18px;
+				line-height: 22px;
+				color: #f4f4f1;
+			}
+			.label-well {
+				top: 346px;
+				height: 24px;
+				border-radius: 12px;
+				background: rgb(120 116 160 / 0.42);
+			}
+			.ledge {
+				left: 0;
+				top: 478px;
+				width: 900px;
+				height: 72px;
+				box-sizing: border-box;
+				padding: 0 28px;
+				display: flex;
+				align-items: center;
+				justify-content: space-between;
+				border-top: 1px solid #fff;
+				background: linear-gradient(180deg, rgb(255 255 255 / 0.55), rgb(255 255 255 / 0.85));
+				font-family: 'VT323';
+				font-size: 17px;
+				line-height: 22px;
+				letter-spacing: 0.08em;
+				color: #5a5f7a;
+			}
+		</style>
+	</head>
+	<body>
+		<!-- Pixel clouds -->
+		<svg class="abs" style="left: 46px; top: 46px" width="132" height="48" viewBox="0 0 11 4">
+			<path d="M3 0h4v1h3v1h1v2H0V2h1V1h2z" fill="#FFFFFF" />
+		</svg>
+		<svg class="abs" style="left: 700px; top: 60px; opacity: 0.85" width="110" height="40" viewBox="0 0 11 4">
+			<path d="M3 0h4v1h3v1h1v2H0V2h1V1h2z" fill="#FFFFFF" />
+		</svg>
+		<svg class="abs" style="left: 96px; top: 400px; opacity: 0.7" width="88" height="32" viewBox="0 0 11 4">
+			<path d="M3 0h4v1h3v1h1v2H0V2h1V1h2z" fill="#FFFFFF" />
+		</svg>
+		<!-- Sparkles -->
+		<svg class="abs" style="left: 250px; top: 62px" width="15" height="15" viewBox="0 0 3 3">
+			<path d="M1 0h1v3H1zM0 1h3v1H0z" fill="#5CCCF9" />
+		</svg>
+		<svg class="abs" style="left: 660px; top: 46px" width="12" height="12" viewBox="0 0 3 3">
+			<path d="M1 0h1v3H1zM0 1h3v1H0z" fill="#FF7FC4" />
+		</svg>
+		<svg class="abs" style="left: 810px; top: 300px" width="15" height="15" viewBox="0 0 3 3">
+			<path d="M1 0h1v3H1zM0 1h3v1H0z" fill="#C9A3F0" />
+		</svg>
+		<svg class="abs" style="left: 64px; top: 250px" width="12" height="12" viewBox="0 0 3 3">
+			<path d="M1 0h1v3H1zM0 1h3v1H0z" fill="#FF7FC4" />
+		</svg>
+
+		<div class="abs headline">
+			<div class="title">DRAG ZEN HOME</div>
+			<div class="sub">Drop PixelZen into Applications, then open it from there.</div>
+		</div>
+
+		<!-- The pixel trail from Zen to the folder, in Zen's gradient -->
+		<div class="abs trail">
+			<i style="background: #5cccf9; margin-top: 24px"></i>
+			<i style="background: #6fbef9; margin-top: 6px"></i>
+			<i style="background: #88aef7"></i>
+			<i style="background: #a8a6f3"></i>
+			<i style="background: #c9a3f0"></i>
+			<i style="background: #e694d9; margin-top: 6px"></i>
+			<i style="background: #ff76ba; margin-top: 24px"></i>
+			<svg style="margin-top: 28px" width="18" height="24" viewBox="0 0 3 4">
+				<path d="M0 0h1v1H0zM1 1h1v1H1zM1 2h2v1H1zM0 3h1v1H0z" fill="#FF76BA" />
+			</svg>
+		</div>
+
+		<!-- Zen waiting on the Applications folder -->
+		<img class="abs" style="left: 706px; top: 140px; width: 64px; height: 64px" src="../../docs/zen/assets/mascot/zen-happy.svg" />
+		<div class="abs bubble">IN HERE!</div>
+
+		<!-- Soft wells behind Finder's labels -->
+		<div class="abs label-well" style="left: 205px; width: 90px"></div>
+		<div class="abs label-well" style="left: 604px; width: 110px"></div>
+
+		<div class="abs ledge">
+			<div>V1.1 · MADE FOR MAC</div>
+			<div>SIGNED · NOTARISED · MACOS 14+</div>
+		</div>
+	</body>
+</html>

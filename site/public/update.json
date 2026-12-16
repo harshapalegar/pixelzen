@@ -1,0 +1,11 @@
+{
+	"version": "1.5.0",
+	"build": 160,
+	"url": "https://dl.pixelzen.app/PixelZen-1.5.0-160.dmg",
+	"sha256": "97714842029c2676822bc82274429aa1f3531f4963315e062428fc0694aabdbe",
+	"minimumSystemVersion": "14.0",
+	"critical": false,
+	"notarized": true,
+	"releasedAt": "2026-12-16T09:17:33.054Z",
+	"notes": "PixelZen is free and open source. Zen gets its own pointer, live steps in the notch, and hands you control the moment you move the mouse."
+}

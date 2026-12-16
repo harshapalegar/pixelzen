@@ -1,0 +1,368 @@
+[
+  {
+    "version": "1.5.0",
+    "build": 160,
+    "date": "2026-12-16",
+    "title": "Free, open source, and a pointer of its own",
+    "changes": [
+      "PixelZen is free for everyone now, every feature on up to 10 Macs, and its source is open on GitHub under the GNU AGPL v3. Anyone who paid before keeps everything, free.",
+      "When Zen works on your screen it gets its own pointer, with a mini Zen following it, and glides to each button instead of jumping. Your own pointer comes back when it's done.",
+      "Move your mouse while Zen is working and it hands you control at once. The notch says \"You've got it\", and its ■ still stops the whole request.",
+      "The notch shows each step live (\"Pressing Bold\") with a ■ to stop, and quiet replies appear word by word.",
+      "Before Zen does something that needs your OK, it outlines the button it means on screen.",
+      "Settings → Account has a Source button that opens the code of the version you're running."
+    ]
+  },
+  {
+    "version": "1.4.2",
+    "build": 154,
+    "date": "2026-12-09",
+    "title": "Sign in with your email",
+    "changes": [
+      "No Google account? Sign in with your email instead: PixelZen sends a link, or a 6-digit code to type into the app. Your plan, free day and Macs work the same either way.",
+      "Buy straight from pixelzen.app: pick a plan, sign in, and after checkout PixelZen downloads by itself while a welcome page walks you through opening it and signing in.",
+      "pixelzen.app has a Sign in button up top and an account page with your plan, your Macs, and a link to manage or cancel."
+    ]
+  },
+  {
+    "version": "1.4.1",
+    "build": 153,
+    "date": "2026-12-09",
+    "title": "One account, no keys",
+    "changes": [
+      "PixelZen now runs only on your Google account: no license keys to copy, paste or keep. A plan from before sign-in keeps working, and PixelZen asks you once to sign in with the email it's under.",
+      "A few hours before your free day turns into a paid year, PixelZen reminds you in the notch and by email, with a button to cancel if you'd rather not keep it.",
+      "Settings → License is simpler: your plan, what you pay, and a button to turn PixelZen off on this Mac so another Mac can use it."
+    ]
+  },
+  {
+    "version": "1.4.0",
+    "build": 152,
+    "date": "2026-12-09",
+    "title": "Sign in and try Zen free for a day",
+    "changes": [
+      "Sign in with Google, then start your free day: Zen unlocks at once and nothing is charged until the day is up. Keep it and it's yearly, or cancel before then and pay nothing.",
+      "The same Google account unlocks PixelZen on all your Macs. Keys bought before keep working: sign in with the email you bought with and PixelZen finds yours.",
+      "Signing in and checkout now show a clear waiting screen with a countdown until the link expires, and PixelZen steps out of the way while your browser is open.",
+      "Manage or cancel your plan any time from Settings → License → Manage."
+    ]
+  },
+  {
+    "version": "1.3.2",
+    "build": 151,
+    "date": "2026-12-09",
+    "title": "Activation first",
+    "changes": [
+      "On a Mac that isn't activated yet, PixelZen now opens activation before anything else: Run setup and the Dock icon go to activation, and the menu shows Activate PixelZen… until it's done.",
+      "Tasks in the Zen window now wait for activation too, like talking to Zen does."
+    ]
+  },
+  {
+    "version": "1.3.1",
+    "build": 150,
+    "date": "2026-12-08",
+    "title": "Steadier replies",
+    "changes": [
+      "Stopping Zen just as it starts to answer now stops the answer at once. Before, ChatGPT could carry on for a few seconds and Zen had to restart it, so your next request waited.",
+      "Your first request after a long break no longer waits up to 8 seconds before ChatGPT starts on it.",
+      "If ChatGPT is slow to answer while Zen starts up, Zen tries again by itself. If it still can't get through, you see “Can't reach ChatGPT” with Try again instead of an error message.",
+      "Ask Zen to show you About, Storage or Software Update and it opens the right part of System Settings straight away. Names like “General > About” or “Wallpaper settings” work too.",
+      "Zen's own voice no longer gives way to the macOS voice on a long reply after your Mac has cleared its caches, and if it ever does, it comes back as soon as it's ready instead of a minute later.",
+      "Problem reports now name the voice models Zen actually uses on your Mac."
+    ]
+  },
+  {
+    "version": "1.3.0",
+    "build": 149,
+    "date": "2026-12-07",
+    "title": "Zen draws",
+    "changes": [
+      "Zen can draw on your screen while it explains: a circle around a button, an arrow from one place to another, an underline, a highlight, numbered steps, a short label or a small card. Each mark appears as Zen says the sentence it belongs to, with Zen flying along as the pen, and it stays on its control if the window moves. The drawings fade a few seconds after Zen finishes. Say “leave it up” to keep them, or press Esc or say “thanks” to clear them. They never show in screen sharing or recordings.",
+      "Every drawing is kept with its thread, and the Threads window plays it back over the screen it was drawn on. The screenshot behind it has its password fields blacked out and stays on your Mac.",
+      "Hold ⌥⌃ and move the pointer to draw for the people watching you, on a call or in a recording: a soft line that fades behind you. Circle a button and it becomes a clean ring, draw under a line of text and it becomes an underline, flick towards something and an arrow points at it. Double-tap ⌥⌃ to keep the brush on while you type and present, and press Esc to end it. Quick ⌥⌃ shortcuts work as before. Pick ink, pixel or neon and a colour, or turn the brush off, in Settings → Shortcuts.",
+      "Each thread now lists what Zen sent from it: every screenshot, zoom, Show Zen picture, document and dropped file, with the time, the app, and any password fields that were blacked out.",
+      "Zen keeps its ring on things that have no controls of their own, like a spot in a photo, a map or a design, as you pan or scroll, and tells you if it moved out of sight.",
+      "Zen now finds the controls in System Settings panes like Desktop & Dock by their names, so it answers faster there, and its ring always shows on them. A word Zen hears a little differently the second time no longer sends your request twice. Zen uses less power while it waits beside a ring and while you hold ⌥⌘."
+    ]
+  },
+  {
+    "version": "1.2.0",
+    "build": 143,
+    "date": "2026-12-07",
+    "title": "Show me",
+    "changes": [
+      "Ask where something is and Zen shows you instead of doing it for you. “Where do I turn on FileVault?” puts a ring around the right control with a short caption, and Zen flies over to point at it. Say “just do it” and it does. The ring stays on the control if the window moves, and goes away when you click it or press Esc. It finds menu items and System Settings panes too.",
+      "Things that take a few steps become a walkthrough, one step at a time. The notch shows where you are with Back, Next and Stop, or say “next”, “back”, “skip” or “stop”. A step that didn't work asks before trying again, and a paused walkthrough waits for you.",
+      "Hold ⌥⌘ while you talk to show Zen what you mean: a ring follows what's under your pointer, and when you let go Zen knows what you pointed at as you said “this” and “that”. Quick ⌥⌘ shortcuts never show the ring, Esc cancels, and you can turn it off in Settings → Shortcuts.",
+      "Ask about the document in front, like “sum up this PDF” or “what does section 2 say”, and Zen reads the whole thing, not just what's on screen: PDFs, Word and rich-text files, Markdown, CSV files and the web page you're on, all read on your Mac.",
+      "Zen's screenshots now black out password fields and password managers, like 1Password and Apple Passwords, before they leave the app. Add any other app, like your bank, under Settings → Privacy → Never Look At and Zen won't look at it at all. If Zen can't check a screen for passwords in time, it doesn't look.",
+      "A new first run gets you doing real things in a few minutes: say hi, have Zen point at something, show it something with ⌥⌘, dictate a line and hand it a small job. You can run it again from Settings."
+    ]
+  },
+  {
+    "version": "1.1.1",
+    "build": 142,
+    "date": "2026-12-06",
+    "title": "Dictation gets its own key",
+    "changes": [
+      "Talking to Zen and dictating now have separate keys. Hold ⌥ to talk to Zen and ⇧⌥ to dictate into the app in front, or pick a key just for dictation, like right ⌥ or fn, in Settings → Dictation. If you press ⌥ first and add ⇧ a moment later, what you're saying becomes a dictation without losing a word.",
+      "Dictated words come out tidier, all on your Mac: stray “um”s and “uh”s are dropped, “new line” and “new paragraph” start one, spaces before commas and full stops go, and words you add under Vocabulary are always spelled your way. Code, paths, URLs and terminals are left as you said them, and Zen adds a space when you carry on after text that's already there.",
+      "Dictation has soft start and paste sounds you can turn off. They stay quiet in silent mode and on calls. The hands-free bar (double-tap the key) has a ✓ button to paste now.",
+      "Zen has more faces: listening, thinking, happy, curious, confused and more, and it follows your voice as it speaks. On the desktop it glides and hops between windows, and dropping it on the notch tucks it back in.",
+      "Settings are redesigned, with a new Dictation page where you can choose the keys, try dictation live and see what you dictated recently. A new switch under General → Notch lets Zen peek out of the notch now and then while it waits; it's off unless you turn it on."
+    ]
+  },
+  {
+    "version": "1.1.0",
+    "build": 141,
+    "date": "2026-12-06",
+    "title": "The basics, made airtight",
+    "changes": [
+      "Your dictated words now land in the field you started in. Move to another app, window or field before Zen finishes and they wait on a card, with Paste into Notes (or wherever you were) and Copy; before, they went to whatever was in front, Return and all. They never go into a password field, and in a terminal, line breaks become spaces, so a dictation can never run a command.",
+      "A task cut off by a quit, a crash or a restart now says so, with how far it got, Continue and Discard; before, it vanished or looked finished. Continue picks it up where it stopped: it checks what's already done, and asks before anything that can't be undone, like sending an email, in case it happened already.",
+      "Background tasks now run on ChatGPT too, several at once, with Continue and Stop as on Claude. Each task's card shows which of the two runs it.",
+      "Stop means stop: once you stop a task, nothing it still asks of your Mac is done, not even a click already on its way, and Esc stops whatever used the screen in the last few seconds. Only one task at a time uses the mouse and keyboard; the next waits its turn (“Waiting for the screen”), and what you ask Zen yourself always goes first.",
+      "When a task needs you for a sign-in, a verification code or a payment, a “Your turn” card says what for, with Open for the right page or app. Press Done or say “done” and it carries on. It never types a password or code you didn't give it.",
+      "Your Allow or Skip on a task's card now holds for the rest of that task, so a task that moves 30 files to the Trash asks once, not 30 times. Paying still asks every time, and a button you allowed is pressed only if it still says what it said when you allowed it.",
+      "Zen's own typing waits for an app that's slow to open (up to 30 seconds, until its window shows), and stops if your Mac moves to another Space or the window closes, instead of typing into whatever is left. When Zen copies something to read it, your clipboard is put back as it was.",
+      "When something goes wrong, Zen says what in one line, with one button to fix it: a mic that's off or silent, a speech model still downloading, a nearly full disk, an engine not installed or signed out, a plan limit and when it resets, an outage, no internet, or a permission it needs. Report a Problem, in the menu, shows you the whole report before anything goes (what you said only if you tick it) and opens an email in your own Mail; nothing is uploaded.",
+      "A mic that sends only silence (muted at the mic, or a virtual input with nothing in it) gives way to the next one while you talk, and Zen says which it's listening with. USB mics and interfaces at high sample rates, up to 384 kHz, are heard at full level.",
+      "Zen now knows what's in front as you talk, read as text: the app, the window, the page's address, the field you're in and what you've selected. So “this”, “here” and “what I selected” just work, usually faster and without a screenshot. It goes with your request to Claude or ChatGPT, never includes a password field or what a password manager shows, and isn't read at all with Mac control off or your Mac locked.",
+      "Voice speed is a slider now, from 0.75× to 1.5×, for both voices, and each speed sounds like what it says. Settings also change the moment you say so, without the AI: “talk slower”, “turn on Hey Zen”, “be quiet for an hour”, “pause for 15 minutes”.",
+      "Say “shorter answers”, “the yes or no first” or “answer me in French” once, and it holds for every answer after, on Claude and ChatGPT alike. It's listed in Settings → Memory, and “answer the usual way again” goes back.",
+      "On a call, or with your screen mirrored, Zen no longer speaks up on its own: a finished task or a reply that waited shows on screen instead, and what you ask is still answered out loud. On a muted Mac, the reply stays on screen with Copy and Turn sound up, instead of being said to nobody.",
+      "After an update, a card tells you once what's new. A “Task done” card left waiting no longer keeps your Mac busy, and Zen no longer shows “Getting my better ears · 99%” each time it starts.",
+      "Made for the new MacBook Pro: Zen grows out of its camera island the way Apple's own island does, never draws over the camera, leaves room for Apple's indicator when an app uses the mic, and opens with a tap on the touch screen. On Macs with a notch, Zen at rest now fits the notch exactly, with nothing showing past its sides."
+    ]
+  },
+  {
+    "version": "1.0.19",
+    "build": 140,
+    "date": "2026-12-06",
+    "title": "Zen leaves when you quit",
+    "changes": [
+      "Quitting PixelZen now always ends its background process (zen-brain in Activity Monitor). Before, it could keep running after a quit or an update and use a whole processor core, and your battery, until you restarted your Mac.",
+      "If an earlier quit left one running, PixelZen stops it the next time it starts.",
+      "Nothing else changes: everything else works as it did in 1.0.18."
+    ]
+  },
+  {
+    "version": "1.0.18",
+    "build": 139,
+    "date": "2026-12-04",
+    "title": "A soft “Hey Zen” is enough",
+    "changes": [
+      "Hold Option while a video plays and Zen now hears you, not the video: it takes what your Mac is playing out of what the mic hears, on your Mac, so it writes down what you said.",
+      "A quiet “Hey Zen”, the way you'd say it at your desk, now wakes Zen. You no longer have to raise your voice or call it three or four times.",
+      "“Hey Zen” said straight after other talk, with no pause, now wakes Zen most times, and a question in the same breath (“…hey Zen, what time is it?”) is answered right away. Only what you say from “Hey Zen” on is sent.",
+      "Zen now shows up in front of full-screen apps. Over a full-screen app you could hear Zen, but it opened out of sight.",
+      "A question that ends on a short word (“…tell me what my next meeting is?”) is answered right away, instead of after a wait of nearly three seconds."
+    ]
+  },
+  {
+    "version": "1.0.17",
+    "build": 138,
+    "date": "2026-12-04",
+    "title": "Zen hears you, not your Mac",
+    "changes": [
+      "Zen no longer takes the sound your Mac is playing for you talking. A song or a film's dialogue coming out of the speakers was answered as if you'd said it; Zen now compares what the mic hears with what the Mac is playing.",
+      "Your words appear live as you talk, also across pauses: what you said before a pause no longer drops out of the island.",
+      "With the disk nearly full, Zen still hears you. What you said was lost when macOS's own speech recognizer failed.",
+      "Zen no longer types or clicks into an app you switched to while it was working. When something else came to the front between its steps, it looks again first, and it never types or clicks while your Mac is locked.",
+      "Opening an app that's slow to start no longer sends what was meant for it into the app you were in: Zen waits until it's there.",
+      "Talking again right away (a second dictation, ⌘J, the talk key) no longer throws away what you'd just said, and your last word isn't cut off when you let go of the key, also with Bluetooth headphones.",
+      "The first reply after launch with Bluetooth headphones no longer comes seconds late, and Zen no longer stays stuck mid-reply after your Mac sleeps.",
+      "“Pause” with nothing playing no longer starts your music, and Zen no longer reads a password your password manager copied.",
+      "Your Mac checks in with pixelzen.app once a day, so Manage my Macs shows the Macs really using your key."
+    ]
+  },
+  {
+    "version": "1.0.16",
+    "build": 137,
+    "date": "2026-12-01",
+    "title": "Your music steps back while Zen talks",
+    "changes": [
+      "Music and other apps go down again while you talk to Zen and while it answers. Since 1.0.10 they never did: macOS had dropped Zen's System Audio Recording permission, and Zen now asks for it again.",
+      "With headphones as the mic, other audio is now turned down too, about a second after you start talking, once the headphones have switched modes.",
+      "Your music stays down while Zen works on the answer, instead of coming back up and dropping again, and comes back within a couple of seconds once you're done.",
+      "After “thanks”, your headphones go straight back to full-quality sound, instead of sounding like a phone call for another 20 seconds."
+    ]
+  },
+  {
+    "version": "1.0.15",
+    "build": 136,
+    "date": "2026-12-01",
+    "title": "Zen finishes what it's saying",
+    "changes": [
+      "Zen no longer stops partway through a reply and starts listening when nobody spoke. With headphones as the mic, their mode could switch mid-reply and the rest of the reply was lost. Zen now keeps the headphones in one mode until it's done, and if the sound output changes anyway, it says the sentence again and carries on.",
+      "Saying “okay” or “mm-hmm” while Zen talks, or a word from someone nearby, no longer stops it. “Stop”, “wait” or a real request still does.",
+      "After you talk over Zen, it gives you a moment longer to finish your sentence before sending it.",
+      "Long replies written with pauses between sentences are no longer cut short before the last one."
+    ]
+  },
+  {
+    "version": "1.0.14",
+    "build": 135,
+    "date": "2026-12-01",
+    "title": "Zen lets you finish",
+    "changes": [
+      "Zen no longer cuts you off when you pause to think. Hands-free, it waits until your sentence sounds finished: a finished one still goes after a short pause, and one you stopped in the middle of (“…and play me, uh…”) gets up to two and a half seconds.",
+      "Zen no longer cuts its own replies short. With the lid closed and headphones as the mic, Zen could hear its own voice and stop as if you'd talked over it. It now checks the words first: only yours stop it.",
+      "If Zen stops and you don't say anything, it carries on within three seconds, from the sentence you missed, instead of dropping the rest of the reply.",
+      "After you cut in, “go on”, “continue, continue” or “I didn't hear you, can you continue?” pick up right where you stopped hearing, without a trip to the AI."
+    ]
+  },
+  {
+    "version": "1.0.13",
+    "build": 134,
+    "date": "2026-12-01",
+    "title": "Lighter, clearer, and remembers on both engines",
+    "changes": [
+      "Zen now uses almost no CPU while it waits: about 0.3% instead of 5 to 7%. Hidden windows kept animating out of sight; they now rest until they're shown.",
+      "Settings is reorganised into seven screens: General, AI, Voice, Keyboard, Privacy, Memory and Account. A feature's own options appear under it once it's on, and changes apply instantly, even while you drag a slider.",
+      "Privacy walks you through permissions: what Zen needs apart from what's optional, one Set up button for the next missing one, and it updates the moment you come back from System Settings.",
+      "Memory works with ChatGPT too. Both engines now share one memory, so what you tell Claude, ChatGPT remembers, and the Memory screen updates as Zen saves things.",
+      "The menu bar menu has quick tiles for Talk, Hey Zen, Silent and Pause, a one-click Claude or ChatGPT switch, and a button to let Zen out onto the desktop or send it back to the notch.",
+      "Threads are named for what they're about (“Clear my Netflix stats”) instead of the date, and each one shows its latest message.",
+      "Fixes: Island size works (Compact shows a slim pill while you talk), the dictation instructions now say ⇧ with the talk key, and menus no longer cut off their labels."
+    ]
+  },
+  {
+    "version": "1.0.12",
+    "build": 133,
+    "date": "2026-11-30",
+    "title": "Say “Hey Zen”",
+    "changes": [
+      "Say “Hey Zen” to talk to Zen, no key needed. “Hey Zen, what time is it?” works in one breath, or say “Hey Zen”, pause, and then ask. It's tuned for accents too, including Indian English. It's off until you turn it on: Zen offers it once, or go to Settings → Voice → Hey Zen.",
+      "Everything is heard on your Mac, and nothing is recorded or saved. The orange mic dot stays on while Zen listens for its name.",
+      "“Hey Zen” pauses by itself while the screen is locked, while another app is on a call, and when the only mic is your Bluetooth headphones, so they keep their full sound quality. Settings and the menu bar say why it's paused.",
+      "If Accessibility or the microphone is turned off, Zen says so at launch and offers to turn it on, so holding ⌥ doesn't silently do nothing.",
+      "The first words after you start talking are no longer lost while live captions get ready."
+    ]
+  },
+  {
+    "version": "1.0.11",
+    "build": 132,
+    "date": "2026-11-29",
+    "title": "Zen keeps listening after it replies",
+    "changes": [
+      "Zen listens for a few seconds after every reply again, so you can keep talking without pressing the key. \"Thanks\", \"that's all\" or \"bye\" still end the conversation.",
+      "To have Zen listen only after it asks you something, choose When Zen asks in Settings → General → Follow-up listening.",
+      "Zen no longer freezes at launch while macOS is waiting to ask about your Desktop, Documents and Downloads folders."
+    ]
+  },
+  {
+    "version": "1.0.10",
+    "build": 131,
+    "date": "2026-11-29",
+    "title": "Signed and notarized by Apple",
+    "note": "After this update, macOS asks for Zen's permissions once more (Microphone, Accessibility and the rest). Zen's setup walks you through them.",
+    "changes": [
+      "PixelZen is now signed with its own Developer ID and notarized by Apple, so a new download opens straight away, with no trip to Privacy & Security.",
+      "Each update is checked by Apple's notarization before it installs."
+    ]
+  },
+  {
+    "version": "1.0.9",
+    "build": 130,
+    "date": "2026-11-29",
+    "title": "Zen knows when you're done",
+    "changes": [
+      "Say \"thanks\", \"that's all\", \"you can go\" or \"good night\" and Zen answers in a word or two, then rests. Tasks still running carry on and are announced when they finish.",
+      "Zen listens for your answer only when it has asked you something, and no longer ends replies with \"Anything else?\". Settings → General → Follow-up listening changes this.",
+      "Replies start in about 2 seconds, and volume, music, dark mode, opening apps, the time and your battery are handled on your Mac at once.",
+      "Zen stops listening about a second after you finish, and you can talk over it to stop it or change what you asked.",
+      "Zen hears you again on Macs where 1.0.8 said the mic was sending silence. With the lid closed, it listens through your headphones.",
+      "With ChatGPT, Zen's clicks on screen now work, and it reads the page in your browser rather than just the toolbar.",
+      "If Zen ever freezes, it restarts itself within seconds instead of staying stuck in the notch."
+    ]
+  },
+  {
+    "version": "1.0.8",
+    "build": 129,
+    "date": "2026-11-26",
+    "title": "One window, and a download that activates itself",
+    "changes": [
+      "Your threads, Settings and license now live in one Zen window.",
+      "Installing from your personal download link activates PixelZen by itself, with nothing to type.",
+      "Buying inside the app unlocks it as soon as the payment goes through.",
+      "A pasted license key activates straight away, and Zen never reads your clipboard on its own."
+    ]
+  },
+  {
+    "version": "1.0.7",
+    "build": 128,
+    "date": "2026-11-26",
+    "title": "Bluetooth headphones hear you",
+    "changes": [
+      "Sony, AirPods, Bose and other Bluetooth headphones now hear you: Zen opens their mic the way a voice call does.",
+      "Zen leaves your headphones alone while they switch into call mode, and gives them a moment to connect before calling it silence."
+    ]
+  },
+  {
+    "version": "1.0.6",
+    "build": 127,
+    "date": "2026-11-26",
+    "title": "Steadier on every Mac",
+    "changes": [
+      "When Zen can't hear you, it offers to connect your headphones, or tells you your mic is muted or turned down.",
+      "Zen no longer gets stuck speaking when your sound output changes mid-reply.",
+      "Only one copy of Zen runs at a time, and listening and speech stop cleanly when your Mac goes to sleep.",
+      "Claude Code and Codex are found even when installed through nvm, Volta, asdf, mise, pnpm or fnm.",
+      "Zen checks there's room before downloading its voices, and says so when there isn't."
+    ]
+  },
+  {
+    "version": "1.0.5",
+    "build": 126,
+    "date": "2026-11-26",
+    "title": "Bluetooth headphones as Zen's mic",
+    "changes": [
+      "When macOS connects your headphones for sound only, Zen says so and reconnects them with one click.",
+      "With the lid closed, Zen listens through your headphones or another mic instead of the switched-off built-in one."
+    ]
+  },
+  {
+    "version": "1.0.4",
+    "build": 125,
+    "date": "2026-11-26",
+    "title": "A new first screen and a steadier mic",
+    "changes": [
+      "A new welcome: Zen hops from the Dock into the notch, and setup grows out of it.",
+      "A soft shadow around the notch, and a breathing sky-to-pink glow while Zen listens.",
+      "The mic no longer restarts mid-sentence, and quick \"yes\" or \"no\" answers are heard.",
+      "The voice download card no longer sticks at 99%.",
+      "Your license now lives in Zen's own folder: macOS may ask for your password once to move it, then never again."
+    ]
+  },
+  {
+    "version": "1.0.3",
+    "build": 124,
+    "date": "2026-11-26",
+    "title": "PixelZen goes on sale",
+    "changes": [
+      "Licenses: buy at pixelzen.app, activate with your key, and keep working for 60 days offline.",
+      "A license that ran out while you were offline renews by itself once you're back online.",
+      "Activating a key picks setup up where it left off.",
+      "Click Zen to open your conversation, and click again to fold it away.",
+      "Check for Updates in Settings → About always gives you an answer.",
+      "A new notch outline for the island and the working pill."
+    ]
+  },
+  {
+    "version": "1.0.0",
+    "build": 101,
+    "date": "2026-11-26",
+    "title": "The first Zen",
+    "note": "Release candidates for early testers (builds 100 and 101).",
+    "changes": [
+      "Zen lives in your Mac's notch: hold Option, say what you want, let go.",
+      "It does the work on your Mac with your own Claude or ChatGPT subscription.",
+      "Listening and speaking run on your Mac, with open-source voice models: your voice never leaves it.",
+      "Long jobs run as tasks in the background, and Zen tells you when they're done.",
+      "Zen asks before anything risky, like deleting, sending or buying.",
+      "Zen can leave the notch and live on your desktop, and it keeps itself up to date.",
+      "Build 101 fixed clicks on the notch's cards."
+    ]
+  }
+]

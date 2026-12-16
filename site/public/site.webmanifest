@@ -1,0 +1,13 @@
+{
+  "name": "PixelZen",
+  "short_name": "PixelZen",
+  "description": "A voice assistant that lives in your Mac's notch.",
+  "start_url": "/",
+  "display": "browser",
+  "background_color": "#ECECEA",
+  "theme_color": "#ECECEA",
+  "icons": [
+    { "src": "/assets/icon/zen-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/assets/icon/zen-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

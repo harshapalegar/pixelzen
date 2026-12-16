@@ -1,0 +1,14 @@
+Google Chrome — "Inbox (3) · Gmail" · mail.google.com/mail/u/0/#inbox
+Dialog (answer it first):
+[41] button "Discard "Trip" draft"
+Page:
+— Compose
+[42] button "Send"
+[43] text field "Search" = "from "Ada" = "late""
+[44] checkbox "Autoplay" = "off"
+[45] text area
+[46] link "Episode 150" (out of view)
+Browser:
+[47] tab "Inbox" (selected)
+[48] text field "Address and search bar" = "mail.google.com/mail/u/0/#inbox"
+Press or type into them by number.

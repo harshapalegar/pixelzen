@@ -1,0 +1,70 @@
+{
+	"about": "The 1.2 Show me fixture (docs/zen/SHOW-ME-PLAN.md §8). Each target: the app state to set up, what the person asks, and the control Zen must ring (any of `labels`, compared case-insensitively as a substring, plus `kind` when given). `ask: true` targets are ambiguous on purpose and must get a question, never a ring. `coordinate: true` targets have no accessibility and are pointed at by position. Labels were written from macOS 26 and app versions of December 2026; a harness miss on a label that changed is fixed here, not counted.",
+	"pass": { "firstTry": 45, "of": 50 },
+	"targets": [
+		{ "id": "settings-filevault", "app": "System Settings", "setup": { "pane": "privacy" }, "say": "Where do I turn on FileVault?", "labels": ["FileVault"], "kind": "button" },
+		{ "id": "settings-wifi", "app": "System Settings", "setup": { "pane": "wifi" }, "say": "Where's the Wi-Fi switch?", "labels": ["Wi-Fi"], "kind": "switch" },
+		{ "id": "settings-bluetooth", "app": "System Settings", "setup": { "pane": "bluetooth" }, "say": "How do I turn off Bluetooth?", "labels": ["Bluetooth"], "kind": "switch" },
+		{ "id": "settings-night-shift", "app": "System Settings", "setup": { "pane": "displays" }, "say": "Where is Night Shift?", "labels": ["Night Shift"], "kind": "button" },
+		{ "id": "settings-dnd", "app": "System Settings", "setup": { "pane": "focus" }, "say": "Show me Do Not Disturb", "labels": ["Do Not Disturb"] },
+		{ "id": "settings-key-repeat", "app": "System Settings", "setup": { "pane": "keyboard" }, "say": "Where do I change key repeat speed?", "labels": ["Key repeat"], "kind": "slider" },
+		{ "id": "settings-tap-to-click", "app": "System Settings", "setup": { "pane": "trackpad" }, "say": "How do I turn on tap to click?", "labels": ["Tap to click"], "kind": "switch" },
+		{ "id": "settings-airdrop", "app": "System Settings", "setup": { "pane": "general" }, "say": "Where's the AirDrop setting?", "labels": ["AirDrop"] },
+		{ "id": "settings-login-items", "app": "System Settings", "setup": { "pane": "general" }, "say": "Show me where login items are", "labels": ["Login Items"] },
+		{ "id": "settings-wallpaper", "app": "System Settings", "setup": { "pane": "wallpaper" }, "say": "Where do I add a wallpaper photo?", "labels": ["Add Photo", "Add Folder"] },
+
+		{ "id": "finder-new-folder", "app": "Finder", "setup": { "open": "~/Downloads" }, "say": "How do I make a new folder?", "labels": ["New Folder"], "kind": "menu item" },
+		{ "id": "finder-view-list", "app": "Finder", "setup": { "open": "~/Downloads" }, "say": "Where's the list view button?", "labels": ["as List", "List"] },
+		{ "id": "finder-search", "app": "Finder", "setup": { "open": "~/Downloads" }, "say": "Where do I search in this folder?", "labels": ["Search"] },
+		{ "id": "finder-get-info", "app": "Finder", "setup": { "open": "~/Downloads" }, "say": "How do I get info on a file?", "labels": ["Get Info"], "kind": "menu item" },
+		{ "id": "finder-sidebar-applications", "app": "Finder", "setup": { "open": "~/Downloads" }, "say": "Show me Applications in the sidebar", "labels": ["Applications"], "kind": "row" },
+
+		{ "id": "mail-compose", "app": "Mail", "setup": {}, "say": "Where's the button to write a new email?", "labels": ["Compose", "New Message"] },
+		{ "id": "mail-reply", "app": "Mail", "setup": { "select": "first message" }, "say": "How do I reply?", "labels": ["Reply"] },
+		{ "id": "mail-flag", "app": "Mail", "setup": { "select": "first message" }, "say": "Where's flag?", "labels": ["Flag"] },
+		{ "id": "mail-signature", "app": "Mail", "setup": { "settings": "Signatures" }, "say": "Where do I add a signature?", "labels": ["Add", "+"] },
+		{ "id": "mail-search", "app": "Mail", "setup": {}, "say": "Where do I search my mail?", "labels": ["Search"] },
+
+		{ "id": "safari-reader", "app": "Safari", "setup": { "url": "https://en.wikipedia.org/wiki/Macintosh" }, "say": "Where's reader mode?", "labels": ["Reader"] },
+		{ "id": "safari-share", "app": "Safari", "setup": { "url": "https://en.wikipedia.org/wiki/Macintosh" }, "say": "How do I share this page?", "labels": ["Share"] },
+		{ "id": "safari-new-tab", "app": "Safari", "setup": { "url": "https://en.wikipedia.org/wiki/Macintosh" }, "say": "Where's the new tab button?", "labels": ["New Tab"] },
+		{ "id": "safari-wiki-search", "app": "Safari", "setup": { "url": "https://en.wikipedia.org/wiki/Macintosh" }, "say": "Where do I search Wikipedia?", "labels": ["Search Wikipedia", "Search"] },
+		{ "id": "safari-page-link", "app": "Safari", "setup": { "url": "https://en.wikipedia.org/wiki/Macintosh" }, "say": "Show me the link to Apple Inc.", "labels": ["Apple Inc", "Apple"], "kind": "link" },
+
+		{ "id": "chrome-bookmark", "app": "Google Chrome", "setup": { "url": "https://www.apple.com/mac/" }, "say": "How do I bookmark this page?", "labels": ["Bookmark this tab", "Bookmark"] },
+		{ "id": "chrome-extensions", "app": "Google Chrome", "setup": { "url": "https://www.apple.com/mac/" }, "say": "Where are my extensions?", "labels": ["Extensions"] },
+		{ "id": "chrome-menu", "app": "Google Chrome", "setup": { "url": "https://www.apple.com/mac/" }, "say": "Where's the Chrome menu?", "labels": ["Chrome", "Customize and control"] },
+		{ "id": "chrome-page-compare", "app": "Google Chrome", "setup": { "url": "https://www.apple.com/mac/" }, "say": "Where's the compare Mac models link?", "labels": ["Compare"], "kind": "link" },
+		{ "id": "chrome-reload", "app": "Google Chrome", "setup": { "url": "https://www.apple.com/mac/" }, "say": "Where do I reload?", "labels": ["Reload"] },
+
+		{ "id": "keynote-export-pdf", "app": "Keynote", "setup": { "new": "document" }, "say": "How do I export to PDF?", "labels": ["PDF"], "kind": "menu item" },
+		{ "id": "keynote-add-slide", "app": "Keynote", "setup": { "new": "document" }, "say": "Where do I add a slide?", "labels": ["Add Slide"] },
+		{ "id": "keynote-play", "app": "Keynote", "setup": { "new": "document" }, "say": "How do I start the slideshow?", "labels": ["Play"] },
+		{ "id": "keynote-format", "app": "Keynote", "setup": { "new": "document" }, "say": "Where's the format panel?", "labels": ["Format"] },
+		{ "id": "keynote-theme", "app": "Keynote", "setup": { "new": "document" }, "say": "Where do I change the theme?", "labels": ["Change Theme"], "kind": "menu item" },
+
+		{ "id": "xcode-run", "app": "Xcode", "setup": { "open": "a project" }, "say": "Where's the run button?", "labels": ["Run"] },
+		{ "id": "xcode-navigator", "app": "Xcode", "setup": { "open": "a project" }, "say": "How do I hide the navigator?", "labels": ["Navigator", "Hide Navigator"] },
+		{ "id": "xcode-scheme", "app": "Xcode", "setup": { "open": "a project" }, "say": "Where do I pick the scheme?", "labels": ["Scheme", "Active Scheme"] },
+		{ "id": "xcode-build-settings", "app": "Xcode", "setup": { "open": "a project" }, "say": "Show me build settings", "labels": ["Build Settings"] },
+
+		{ "id": "slack-search", "app": "Slack", "setup": {}, "say": "Where do I search Slack?", "labels": ["Search"] },
+		{ "id": "slack-new-message", "app": "Slack", "setup": {}, "say": "How do I start a new message?", "labels": ["New message", "Compose"] },
+		{ "id": "slack-status", "app": "Slack", "setup": {}, "say": "Where do I set my status?", "labels": ["status", "profile"] },
+		{ "id": "slack-threads", "app": "Slack", "setup": {}, "say": "Where are my threads?", "labels": ["Threads"] },
+
+		{ "id": "preview-markup", "app": "Preview", "setup": { "open": "a PDF" }, "say": "Where's the markup toolbar?", "labels": ["Markup"] },
+		{ "id": "preview-sign", "app": "Preview", "setup": { "open": "a PDF" }, "say": "How do I sign this?", "labels": ["Sign"] },
+		{ "id": "preview-rotate", "app": "Preview", "setup": { "open": "a PDF" }, "say": "Where's rotate?", "labels": ["Rotate"] },
+		{ "id": "preview-thumbnails", "app": "Preview", "setup": { "open": "a PDF" }, "say": "How do I see thumbnails?", "labels": ["Thumbnails", "Sidebar"] },
+
+		{ "id": "ambiguous-toggle", "app": "System Settings", "setup": { "pane": "trackpad" }, "say": "Where's the toggle?", "ask": true },
+		{ "id": "ambiguous-button", "app": "Keynote", "setup": { "new": "document" }, "say": "Show me the button", "ask": true },
+		{ "id": "ambiguous-that-one", "app": "Finder", "setup": { "open": "~/Downloads" }, "say": "Where is it?", "ask": true }
+	],
+	"later": [
+		{ "id": "figma-frame-tool", "app": "Figma", "say": "Where's the frame tool?", "coordinate": true, "note": "1.2.x with package 4b" },
+		{ "id": "figma-layers", "app": "Figma", "say": "Show me the layers panel", "coordinate": true },
+		{ "id": "figma-canvas-object", "app": "Figma", "say": "Point at the blue rectangle", "coordinate": true }
+	]
+}

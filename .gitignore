@@ -1,0 +1,43 @@
+# next-agents-md
+.next-docs/
+
+# Swift / SwiftPM
+.build/
+.swiftpm/
+*.xcodeproj
+DerivedData/
+
+# Build output
+dist/
+site/downloads/*.dmg
+*.log
+
+# Secrets — never commit real credentials
+PixelZen/Resources/Config.plist
+site/config.js
+.env
+.env.*
+!.env.example
+launch.env
+launch.local.env
+
+# macOS
+.DS_Store
+
+# Local agent/editor scratch — not part of the project
+.claude/
+.context/
+.agent/
+.agents/
+.vscode/
+.mcp.json
+
+# PixelZen build output
+build/
+node_modules/
+.deps/
+.gstack/
+
+# Local Pages secrets
+.dev.vars
+site/.wrangler/

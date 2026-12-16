@@ -1,0 +1,11 @@
+{
+	"version": "1.0.9",
+	"build": 130,
+	"url": "https://dl.pixelzen.app/PixelZen-1.0.9-130.dmg",
+	"sha256": "b992ae09a8ac3fbf69d72a3751adaf8576ecd84b750b97836448d9928fb54ba1",
+	"minimumSystemVersion": "14.0",
+	"critical": false,
+	"notarized": false,
+	"releasedAt": "2026-11-29T05:59:00.299Z",
+	"notes": "Zen knows when you're done: say \"thanks\" or \"that's all\" and it rests. Replies start faster, and Zen hears your mic again."
+}

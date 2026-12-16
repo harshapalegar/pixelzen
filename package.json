@@ -1,0 +1,19 @@
+{
+	"name": "zen-brain",
+	"module": "src/typescript/index.ts",
+	"type": "module",
+	"private": true,
+	"scripts": {
+		"typecheck": "./node_modules/.bin/tsc --noEmit -p ."
+	},
+	"devDependencies": {
+		"@types/bun": "1.4.4"
+	},
+	"peerDependencies": {
+		"typescript": "7.0.2"
+	},
+	"dependencies": {
+		"@anthropic-ai/claude-agent-sdk": "0.3.319",
+		"zod": "4.6.7"
+	}
+}

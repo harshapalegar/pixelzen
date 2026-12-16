@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Privacy · PixelZen</title>
+  <meta name="description" content="What PixelZen keeps on your Mac, and the little it sends anywhere else.">
+  <link rel="canonical" href="https://pixelzen.app/privacy/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="PixelZen">
+  <meta property="og:url" content="https://pixelzen.app/privacy/">
+  <meta property="og:title" content="Privacy · PixelZen">
+  <meta property="og:description" content="What PixelZen keeps on your Mac, and the little it sends anywhere else.">
+  <meta property="og:image" content="https://pixelzen.app/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Zen, a small blue cloud, next to the words: Hold Option. Zen does the rest.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Privacy · PixelZen">
+  <meta name="twitter:description" content="What PixelZen keeps on your Mac, and the little it sends anywhere else.">
+  <meta name="twitter:image" content="https://pixelzen.app/og.png">
+  <meta name="theme-color" content="#000000">
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/icon/zen-32.png">
+  <link rel="icon" type="image/png" sizes="64x64" href="/favicon.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <link rel="preload" href="/fonts/VT323-Regular.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="/styles.css?v=5bf1a13562">
+  <script src="/app.js?v=1c0eec0c3d" defer></script>
+  <script src="/footer.js?v=0f4448abb1" defer></script>
+  <script defer data-website-id="pixelzen-web" data-api="/zen/p" src="/zen/z.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#content">Skip to content</a>
+<header class="site-header">
+  <nav class="notch" aria-label="Main">
+    <a class="brand" href="/" aria-label="PixelZen home"><img src="/assets/zen.svg" alt="" width="44" height="44"><span>PIXELZEN</span></a>
+    <div class="nav-links" id="nav-links"><div><a href="/pricing/">Open source</a><a href="/download" data-download>Download</a><a href="/support/">Support</a><a href="/changelog/">Changelog</a><a href="/roadmap/">Roadmap</a><a class="nav-signin" href="/signin/" data-signin>Sign in</a></div></div>
+    <button class="nav-menu" type="button" aria-label="Menu" aria-expanded="false" aria-controls="nav-links"><span></span></button>
+  </nav>
+  <div class="notch-lights" id="notch-lights" aria-hidden="true"></div>
+</header>
+<main id="content" class="page">
+<article class="page-narrow legal">
+  <div class="page-head"><p class="eyebrow">PRIVACY</p><h1>Privacy</h1><p class="updated">Last updated: December 16, 2026</p></div>
+  <p>PixelZen is free and open source, so you don't have to take this page's word for it: every line of the app and of pixelzen.app's sign-in API is on <a href="https://github.com/harshapalegar/pixelzen">GitHub</a>.</p>
+  <h2>What stays on your Mac</h2>
+  <p>Your settings, memories, conversation history and dictation history are plain files in <code>~/.pixelzen</code> on your Mac. We have no copy.</p>
+  <p>Speech never leaves your Mac: listening (Parakeet and Apple's on-device speech), silence detection (Silero) and Zen's voice (Kokoro) run on your Mac, even offline.</p>
+  <p>“Hey Zen” is off until you turn it on. While it's on, the microphone stays on so Zen can hear its name (macOS shows the orange dot). That sound is checked on your Mac, kept in memory for a few seconds, and never recorded, saved or sent anywhere. Only what you ask after “Hey Zen” becomes a request.</p>
+  <p>Report a Problem (in Zen's menu) prepares a local diagnostic note and shows you all of it before anything leaves your Mac—what you said is included only if you tick it. Sending opens a draft in your own Mail app; nothing is uploaded automatically.</p>
+  <h2>What goes to the engine you choose</h2>
+  <p>To do what you ask, Zen sends your request (the text of what you said or typed, and any files you attach or screenshots it takes for the request) to the assistant you picked: Claude, through the Claude Code app on your Mac, or ChatGPT, through OpenAI's Codex app on your Mac. Both use your own account and plan, and their own privacy policies apply. PixelZen never sees your Claude or ChatGPT password.</p>
+  <p>With each spoken request, Zen also sends a short note of what was in front of you as you spoke, read from the screen as text, so “this” and “here” need no screenshot: the app and its window title, the file or web page it shows, the text field you were in and some of what it held, and any text you had selected. It never includes what's in a password field, nothing from a password manager but its name, and nothing at all while the Mac is locked or Mac control is off (Settings → Privacy).</p>
+  <p>So it can answer the way you like, the assistant also gets the list of what Zen remembers (and reads a memory when it bears on the request), and your answer style in full when you've set one.</p>
+  <h2 id="account">Signing in</h2>
+  <p>PixelZen asks you to sign in, with Google or with your email, so it follows you to every Mac you use. Your account is your email address: Google and an email link for the same address are the same account.</p>
+  <p>With Google, we receive only your email address, your name and Google's account id; we never see your password, mail or files. With your email, we send you a sign-in link (from the app, with a 6-digit code too) that works once, for 15 minutes; we keep a one-way hash of it until it's used or runs out. We keep your email and your name if Google gave it.</p>
+  <p>Signed in on pixelzen.app, your browser keeps two cookies of ours for 30 days: <code>pz_session</code>, a signed note of which account you are (your browser's scripts can't read it), and <code>pz_in</code>, which only tells the site's menu to say “Account”. Signing out removes both.</p>
+  <h2>Paying</h2>
+  <p>There's nothing to pay: PixelZen is free. If you bought a plan before it went free (until December 16, 2026), Dodo Payments, our payment partner then, handled your card; we never saw your card number. We keep the records of those orders (email, plan, amount, payment ids) for as long as the law requires for tax.</p>
+  <h2>Your account on your Macs</h2>
+  <p>When you sign in, and about once a day after that (and after each update), the app contacts pixelzen.app with your account's plan id, a one-way hash of your Mac's hardware id (we never receive the id itself), your Mac's name as shown in System Settings, and the app version. We use this only to count how many Macs use your account, to let you move between them, and in emails about your Macs.</p>
+  <h2>Updates</h2>
+  <p>PixelZen checks pixelzen.app for new versions. That request contains the app version and nothing about you.</p>
+  <h2 id="email">Email</h2>
+  <p>We email you about your account: the sign-in links you ask for, and notices when a Mac starts or can't start using your account. These always arrive.</p>
+  <p>Zen's notes (news, tips and release notes) go only to people who ask: sign up with your email, then confirm from the email we send. For the list we keep your email address, your name if you give it, when and from which network address you signed up and confirmed, and which notes we sent you. To learn what's useful, the notes record when they're opened (through a tiny image) and which links you click (links pass through mail.pixelzen.app first). They're sent from hello@pixelzen.app through Amazon Web Services' email service. Every note has a one-click unsubscribe, and we never share or sell the list.</p>
+  <p>When you write to hello@pixelzen.app we keep your message so we can answer it and see past conversations.</p>
+  <h2 id="website">This website</h2>
+  <p>pixelzen.app counts visits with its own analytics, which we run ourselves on Cloudflare and serve from pixelzen.app. No ad or analytics company receives it. On the public pages it records the page you open, the site or campaign link that sent you, your browser, system and screen size, your country and city as worked out from your network address, how long the page stays open, and whether you click Hire or Download. Your network address itself isn't stored. Two first-party cookies hold random IDs so repeat visits count once: <code>ml_vid</code>, for up to a year, and <code>ml_sid</code>, for 30 minutes of activity. They say nothing about who you are. Order pages don't load it.</p>
+  <p>Links we share in posts and messages (pixelzen.app/go/…) count each click as a daily total, with nothing about who clicked, then open the page tagged with where the link was shared. Links in our emails, and links from the PixelZen app, are tagged the same way. When a link from an ad or a social site carries a click ID, we note only which site added it, never the ID itself.</p>
+  <p>It switches itself off when your browser sends Global Privacy Control or Do Not Track. To switch it off in this browser, open any page with <a href="/?ml_ignore=true">?ml_ignore=true</a> after the address. We use it only to see what's useful, never for ads, and we never share or sell it.</p>
+  <p>We sell nothing about you to anyone. The footer game keeps your high score in your own browser. So nobody can flood sign-in, starting one (or asking for a sign-in email) leaves a one-way hash of your network's address with us for about an hour.</p>
+  <h2>Deleting your data</h2>
+  <p>Email <a href="mailto:hello@pixelzen.app">hello@pixelzen.app</a> and we'll delete your account and its Macs, your place on Zen's notes and your messages to us, except what the law requires us to keep for tax from before PixelZen went free.</p>
+</article>
+</main>
+<dialog class="hire try" id="hire" aria-labelledby="hire-title">
+  <img class="hire-zen" src="/assets/zen-happy.svg" alt="" width="130" height="130">
+  <form method="dialog"><button class="hire-close" aria-label="Close">×</button></form>
+  <div class="hire-in">
+    <div class="hire-head">
+      <p class="eyebrow" style="color:var(--ink-4)" data-try-eyebrow>GET ZEN · FREE AND OPEN SOURCE</p>
+      <div class="free-day"><strong>PIXELZEN<br>IS FREE</strong><span>NO TRIAL · NO CARD · NO CATCH</span></div>
+      <h2 id="hire-title" data-try-title>Get Zen <mark>free, for good.</mark></h2>
+      <p class="hire-note" data-hire-note hidden></p>
+      <p data-try-sub>Download PixelZen and sign in with Google or your email. Every feature works on every Mac you sign in on, and the code is on GitHub.</p>
+    </div>
+    <ol class="try-steps">
+      <li><span class="n">1</span><b>Download</b><span>Drag PixelZen into Applications and open it.</span></li>
+      <li><span class="n">2</span><b>Sign in</b><span>With Google or your email. The same account works on all your Macs.</span></li>
+      <li><span class="n">3</span><b>Hold ⌥, say hi</b><span>Zen uses the Claude or ChatGPT plan you already have.</span></li>
+    </ol>
+    <div class="try-cta">
+      <a class="btn btn-amber btn-dl" href="/download" data-download><svg class="pixel-icon" viewBox="0 0 8 8" fill="#000" aria-hidden="true"><path d="M3 0h2v4H3zM1 3h1v1H1zM6 3h1v1H6zM2 4h1v1H2zM5 4h1v1H5zM3 5h2v1H3zM0 6h1v2H0zM7 6h1v2H7zM0 7h8v1H0z"/></svg><span data-try-btn>DOWNLOAD NOW</span></a>
+      <span class="try-req">FREE TO DOWNLOAD · MACOS 14+ · APPLE SILICON</span>
+    </div>
+    <p class="try-web">Rather build it yourself? <a href="https://github.com/harshapalegar/pixelzen" target="_blank" rel="noopener">The source is on GitHub</a> under the AGPL-3.0.</p>
+    <div class="assure"><span><b>FREE</b></span><span>OPEN SOURCE</span><span>AGPL-3.0</span><a href="/pricing/">WHY FREE →</a></div>
+  </div>
+</dialog>
+<footer class="site-footer">
+  <canvas class="dissolve" data-dissolve aria-hidden="true"></canvas>
+  <div class="foot-cta">
+    <div class="foot-hi"><img class="foot-zen" src="/assets/zen-happy.svg" alt="" width="104" height="104"><h2>Zen is waiting<br>in your notch.</h2></div>
+    <a class="btn btn-amber" href="/download" data-hire>GET ZEN FREE →</a>
+  </div>
+  <div class="foot-main">
+    <div class="foot-brand">
+      <canvas data-wordmark width="300" height="66" role="img" aria-label="PixelZen"></canvas><span class="fallback">PIXELZEN</span>
+      <p>Zen lives in your Mac's notch. Hold Option or say “Hey Zen”. Ask, done.</p>
+      <form class="notes" data-notes novalidate>
+        <label for="notes-email">ZEN'S NOTES · NEWS, TIPS, RELEASES</label>
+        <div class="notes-row"><input id="notes-email" type="email" name="email" required autocomplete="email" placeholder="you@example.com"><input class="notes-hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true"><button class="btn btn-amber" type="submit">SIGN UP</button></div>
+        <small data-notes-msg>Now and then, never spam. One-click unsubscribe. <a href="/privacy/#email">Privacy</a></small>
+      </form>
+      <div class="founders">
+        <a class="by-chip" href="https://x.com/hpx1107" target="_blank" rel="noopener"><img src="/assets/hpx1107.jpg" alt="" width="40" height="40"><span><small>CO-FOUNDER</small><b>HARSHA PALEGAR</b></span></a>
+        <a class="by-chip" href="https://x.com/khtx1505" target="_blank" rel="noopener"><img src="/assets/khtx1505.jpg" alt="" width="40" height="40"><span><small>CO-FOUNDER</small><b>KARTHIK</b></span></a>
+      </div>
+    </div>
+    <div class="foot-col"><h4>PRODUCT</h4><a href="/#how">How it works</a><a href="/#features">Features</a><a href="/pricing/">Free &amp; open source</a><a href="https://github.com/harshapalegar/pixelzen" target="_blank" rel="noopener">GitHub</a><a href="/download" data-download>Download</a><a href="/changelog/">Changelog</a><a href="/roadmap/">Roadmap</a></div>
+    <div class="foot-col"><h4>HELP</h4><a href="/support/">Support</a><a href="/install/">Install help</a><a href="mailto:hello@pixelzen.app">Email us</a></div>
+    <div class="foot-col"><h4>LEGAL</h4><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a><a href="https://github.com/harshapalegar/pixelzen/blob/main/LICENSE" target="_blank" rel="noopener">License (AGPL-3.0)</a></div>
+  </div>
+  <div class="game" data-game tabindex="0" role="application" aria-label="Zen runner. Press Space or tap to jump.">
+    <canvas></canvas>
+    <span class="score" data-score></span>
+    <p class="hint" data-hint>PLAY WHILE YOU WAIT · PRESS SPACE TO START</p>
+  </div>
+  <div class="credit">
+    <span>© 2026 PixelZen · Free and open source under the GNU AGPL v3</span>
+    <span>Claude and ChatGPT are trademarks of their owners. PixelZen is not affiliated with Anthropic or OpenAI.</span>
+  </div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,52 @@
+PixelZen
+Copyright (C) 2026 Harsha Palegar
+
+This program is free software: you can redistribute it and/or modify it under the terms of the GNU Affero General
+Public License as published by the Free Software Foundation, version 3 only (AGPL-3.0-only). It is distributed WITHOUT
+ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the LICENSE
+file for the full license text.
+
+Additional permission under GNU AGPL version 3 section 7
+--------------------------------------------------------
+If you modify this Program, or any covered work, by linking or combining it with the Claude Agent SDK published by
+Anthropic PBC (the npm package @anthropic-ai/claude-agent-sdk and its platform-specific companion packages), or a
+modified version of that library, containing parts covered by the terms of Anthropic's license for that library, the
+licensors of this Program grant you additional permission to convey the resulting work. Corresponding Source for a
+non-source form of such a combination need not include the source code for the parts of the Claude Agent SDK used, but
+shall include that of the covered work. You may extend this additional permission to your own modified versions, or
+remove it from them, as section 7 allows.
+
+Additional terms under GNU AGPL version 3 section 7
+---------------------------------------------------
+The following terms apply to this Program under sections 7(b), 7(c) and 7(e) of the GNU AGPL version 3:
+
+(b) Attribution. You must keep intact the copyright notices above, this NOTICE file, and, in the Appropriate Legal
+    Notices of any version you convey or make available over a network, the text attribution "Based on PixelZen by
+    Harsha Palegar (https://pixelzen.app)".
+
+(c) Origin. You must not misrepresent the origin of this Program. A modified version must be marked in reasonable ways
+    as different from the original version: it must not be presented as PixelZen or as an official PixelZen release,
+    and it must not identify itself to the operating system or to PixelZen's services as the official application
+    (for example by using the bundle identifier com.pixelzen.app, PixelZen's update feed or its sign-in service by
+    default).
+
+(e) Trademarks. This License does not grant any rights under trademark law to use the names "PixelZen" or "Zen" as
+    the name of a product or service, the Zen mascot as a brand, or the PixelZen logos and icons. Their use is governed
+    by TRADEMARKS.md.
+
+Brand assets
+------------
+The application icons in assets/icon/, the DMG artwork in assets/dmg/ and the icon and mascot artwork in
+docs/zen/assets/ are not part of this Program and are not licensed under the GNU AGPL. They are Copyright (C) 2026
+Harsha Palegar, all rights reserved. You may use them to build PixelZen for your own use; a version you share with
+others must replace them with its own, as TRADEMARKS.md explains.
+
+Third-party components
+----------------------
+PixelZen includes third-party software under its own licenses, listed in third_party/ACKNOWLEDGEMENTS.md and shipped in
+PixelZen.app/Contents/Resources/Licenses/. PixelZen's agent core began as a fork of Bol by Mehul Mohan (MIT License,
+third_party/BOL-LICENSE).
+
+Commercial licensing
+--------------------
+For use under terms other than the GNU AGPL, contact hello@pixelzen.app.
