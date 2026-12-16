@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/zen/assets/zen-mascot.png" alt="Zen, a small blue cloud with pixel eyes" width="140" height="140">
+  <img src="docs/zen/assets/pixelzen-icon.png" alt="PixelZen app icon: Zen, a blue cloud with eyes" width="160" height="160">
 </p>
 
 <h1 align="center">PixelZen</h1>
