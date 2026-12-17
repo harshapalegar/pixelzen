@@ -62,6 +62,22 @@ import Testing
 		}
 	}
 
+	// A tab after sudo or a second space before push slipped through.
+	@Test func asksBeforeSudoAndGitPushHoweverSpaced() {
+		for command in ["sudo\treboot", "sudo  reboot", "/usr/bin/sudo shutdown -h now", "echo pw | sudo\n-S reboot"] {
+			#expect(TrustPolicy.classify(tool: "Bash", input: command) == .sudo, "\(command)")
+		}
+		for command in [
+			"git  push origin main", "git\tpush", "git -C ~/repo push", "git --no-pager push --force",
+			"git -c user.name=x push",
+		] {
+			#expect(TrustPolicy.classify(tool: "Bash", input: command) == .gitPush, "\(command)")
+		}
+		for command in ["git status", "git -C ~/repo status && echo push", "which sudo", "git pull"] {
+			#expect(TrustPolicy.classify(tool: "Bash", input: command) == nil, "\(command)")
+		}
+	}
+
 	@Test func readOnlyOnlyLooks() {
 		var settings = TrustSettings()
 		settings.level = .readOnly

@@ -51,6 +51,34 @@ describe('what counts as deleting', () => {
 	})
 })
 
+// "sudo reboot" asked, but a tab after sudo or a second space before push slipped through.
+describe('sudo and git push, however they are spaced', () => {
+	test('ask', () => {
+		for (const [command, action] of [
+			['sudo reboot', 'sudo'],
+			['sudo\treboot', 'sudo'],
+			['sudo  reboot', 'sudo'],
+			['echo pw | sudo\n-S reboot', 'sudo'],
+			['/usr/bin/sudo shutdown -h now', 'sudo'],
+			['git push', 'gitPush'],
+			['git  push origin main', 'gitPush'],
+			['git\tpush', 'gitPush'],
+			['git -C ~/repo push', 'gitPush'],
+			['git --no-pager push --force', 'gitPush'],
+			['git -c user.name=x push', 'gitPush'],
+			['cd ~/repo && git -C . push -u origin HEAD', 'gitPush'],
+		] as const) {
+			expect({ command, action: classify({ tool: 'Bash', input: command }) }).toEqual({ command, action })
+		}
+	})
+
+	test("don't ask", () => {
+		for (const command of ['git status', 'git log --oneline', 'git -C ~/repo status && echo push', 'which sudo', 'git pull']) {
+			expect({ command, action: classify({ tool: 'Bash', input: command }) }).toEqual({ command, action: null })
+		}
+	})
+})
+
 // Screen control did whatever "Ask for risky" was meant to ask about without asking: a command typed into Terminal, a
 // Send, Delete or Buy now pressed by its number, Return in a message field. The number's control comes from the latest
 // list the app wrote.

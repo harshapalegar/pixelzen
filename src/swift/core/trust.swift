@@ -118,8 +118,12 @@ enum TrustPolicy {
 	static func classify(tool: String, input: String) -> RiskyAction? {
 		let s = input.lowercased()
 		if tool == "Bash" || tool.hasSuffix("run_shell") || tool.hasSuffix("applescript") {
-			if s.contains("sudo ") { return .sudo }
-			if s.contains("git push") { return .gitPush }
+			// Whatever the spacing (a tab after sudo, two spaces before push), and git's own options before push
+			// (`git -C ~/repo push`). Mirrors trust.ts.
+			if s.range(of: #"sudo\s"#, options: .regularExpression) != nil { return .sudo }
+			if s.range(of: #"git\s+(-\S+\s+([^\s-]\S*\s+)?)*push"#, options: .regularExpression) != nil {
+				return .gitPush
+			}
 			// rm, rmdir, unlink or trash, also by path (/bin/rm), in a subshell, or last (`… | xargs rm`); "delete", but not
 			// Python's temporary-file flags (`delete=False`). Mirrors trust.ts.
 			let withoutTempFileFlags = s.replacingOccurrences(

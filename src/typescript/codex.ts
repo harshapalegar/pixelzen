@@ -8,6 +8,8 @@ import { Readable } from 'node:stream'
 import { z } from 'zod'
 import { CARRIED_EXCHANGES, carryOverNote, recentExchanges, spoken, type Exchange } from './carry-over'
 import {
+	COMPUTER,
+	OPEN,
 	CODEX_BINARY,
 	CODEX_EFFORT,
 	CODEX_HOME,
@@ -23,13 +25,15 @@ import {
 	ZEN_PROMPT,
 	zenInstructions,
 } from './constants'
-import { makeControlTools, releaseScreen } from './control'
+import { PLATFORM, type Platform } from './platform'
+import { hasGuide, makeControlTools, releaseScreen, type ControlOptions } from './control'
 import { appendLines, writeWhole } from './files'
 import { openPageToContinue } from './mcp-sign-in'
 import type { makeNeedsUserTool } from './needs-user'
 import { answerStylePrompt, memoryPrompt, memoryTools } from './memory'
 import { emit, log } from './protocol'
 import { isQuickRequest } from './quick-lane'
+import { windowsScript } from './shell-risk'
 import { SentenceStream } from './speech-stream'
 import { StepClock } from './step-clock'
 import { threadHandlers } from './task-board'
@@ -59,7 +63,7 @@ import {
 	trustFromEnv,
 } from './trust'
 import { guidePrompt, requestGuide } from './guide-intent'
-import { cut, oneParagraph } from './utils'
+import { cut, engineCommand, oneParagraph } from './utils'
 
 const settings = trustFromEnv({ env: process.env })
 
@@ -67,8 +71,8 @@ const settings = trustFromEnv({ env: process.env })
  * Zen's own tools for a ChatGPT conversation: the screen (each call carries `job`, the thread's null or a task's id)
  * and memory, which works whatever the screen setting: Codex has no memory of its own (memory.ts).
  */
-export function zenTools({ job }: { job: string | null }) {
-	return [...(SCREEN_MODE === 'off' ? [] : makeControlTools({ job })), ...memoryTools]
+export function zenTools(options: ControlOptions) {
+	return [...(SCREEN_MODE === 'off' ? [] : makeControlTools(options)), ...memoryTools]
 }
 
 /** One of Zen's own tools, as `zenTools` makes them. */
@@ -153,15 +157,20 @@ export function isSignedIn({ info }: { info: ServerInfo }): boolean {
  * ChatGPT gets Zen's own tools for operating the Mac (screenshot, left_click, type, key, scroll, open_application…),
  * which need no extra approval. It's steered to them, and to plain commands, ahead of OpenAI's Computer Use plugin.
  */
-export const CODEX_TOOLS_PROMPT = `
+export function codexToolsPrompt(platform: Platform = PLATFORM) {
+	const control = platform === 'mac' ? 'mac_control' : 'computer_control'
+	return `
 # Your tools in Zen
-- Zen's tools (ui_elements, press, type_into, read_text, mac_control, screenshot and the click and key tools) are how
-  you see and work this Mac, Chrome included. They need no approval. Codex's own Computer Use and browser tools aren't
+- Zen's tools (ui_elements, press, type_into, read_text, ${control}, screenshot and the click and key tools) are how
+  you see and work this ${COMPUTER[platform]}, Chrome included. They need no approval. Codex's own Computer Use and browser tools aren't
   available here.
 - The user's AGENTS.md describes their own coding setup. Tools it names (lean-ctx and others) don't exist in Zen: use
   only the tools you have.
-- To open an app, a site or a file, use mac_control (open_app, open_url) or run \`open\`.
+- To open an app, a site or a file, use ${control} (open_app, open_url) or run \`${OPEN[platform]}\`.
 `
+}
+
+export const CODEX_TOOLS_PROMPT = codexToolsPrompt()
 
 /** "Allow Computer Use to use Google Chrome?" from the plugin's own message. */
 export function approvalQuestion({ message }: { message: string }): string {
@@ -399,8 +408,8 @@ export function codexToolEvent({ item }: { item: any }): {
 } {
 	const { name, input } = transcriptTool({ item })
 	const summary =
-		name === 'Bash'
-			? summarizeTool({ name: 'Bash', input: { command: shellBody({ command: String(input.command ?? '') }) } })
+		name === 'Bash' || name === 'PowerShell'
+			? summarizeTool({ name, input: { command: shellBody({ command: String(input.command ?? '') }) } })
 			: summarizeTool({ name, input })
 	return { name, input, summary }
 }
@@ -464,7 +473,11 @@ function toolFailure(text: string) {
 }
 
 /** A command as it runs, without the shell Codex wraps it in: `/bin/zsh -lc 'rm a.txt'` is `rm a.txt`. */
-export function shellBody({ command }: { command: string }): string {
+export function shellBody({ command, platform = PLATFORM }: { command: string; platform?: Platform }): string {
+	if (platform !== 'mac') {
+		const script = windowsScript(command)
+		if (script) return script.body
+	}
 	const wrapped = command.match(/^\s*(?:\S*\/)?(?:ba|z|da|k)?sh\s+-(?:l?c|cl)\s+([\s\S]+?)\s*$/)
 	if (wrapped == null) return command.trim()
 	const body = wrapped[1]!
@@ -478,12 +491,14 @@ export function shellBody({ command }: { command: string }): string {
  * The risky thing (trust.ts `classify`) a command or file change Codex asks to run would do, if any: the command
  * itself and each part Codex read in it are checked, and deleting a file counts as moving it to the Trash.
  */
-export function riskyCodexAction({ params, files }: { params: any; files: FileChange[] }) {
+export function riskyCodexAction({ params, files, platform = PLATFORM }: { params: any; files: FileChange[]; platform?: Platform }) {
 	const parts: unknown[] = [params?.command, ...(Array.isArray(params?.commandActions) ? params.commandActions : []).map((a: any) => a?.command)]
 	for (const part of parts) {
 		if (typeof part !== 'string' || part.trim() === '') continue
-		const command = shellBody({ command: part })
-		const action = classify({ tool: 'Bash', input: command, args: { command } })
+		// Keep the wrapper for the new parser. It determines how to read escapes, inner quotes and encoded scripts.
+		const command = platform === 'mac' ? shellBody({ command: part, platform }) : part
+		const tool = platform === 'windows' ? 'PowerShell' : 'Bash'
+		const action = classify({ tool, input: command, args: { command }, platform })
 		if (action != null) return action
 	}
 	return files.some((file) => file.kind === 'delete') ? ('moveToTrash' as const) : null
@@ -761,7 +776,7 @@ class CodexServer {
 		const startedAt = performance.now()
 		const child = Bun.spawn(
 			[
-				CODEX_BINARY,
+				...engineCommand({ path: CODEX_BINARY }),
 				'app-server',
 				'-c',
 				'model_provider="openai"',
@@ -1110,7 +1125,7 @@ export class CodexConversation implements Subscriber {
 		if (turn == null || turn.id == null || turn.isCancelled || this.threadId == null) return this.say(request)
 		this.givenSeq = Math.max(this.givenSeq, request.seq)
 		server
-			.rpc('turn/steer', { threadId: this.threadId, input: [{ type: 'text', text: [...requestGuide(request.text), request.text].join('\n\n') }], expectedTurnId: turn.id })
+			.rpc('turn/steer', { threadId: this.threadId, input: [{ type: 'text', text: [...(hasGuide ? requestGuide(request.text) : []), request.text].join('\n\n') }], expectedTurnId: turn.id })
 			.then(
 				() => this.steered({ turn, request }),
 				(error) => {
@@ -1209,7 +1224,7 @@ export class CodexConversation implements Subscriber {
 		const ahead = [...(isNew && this.carryOver != null ? [this.carryOver] : []), ...this.notes]
 		this.carryOver = null
 		this.notes = []
-		const text = [...ahead, ...requestGuide(request.text), request.text].join('\n\n')
+		const text = [...ahead, ...(hasGuide ? requestGuide(request.text) : []), request.text].join('\n\n')
 		if (this.transcript?.threadId !== this.threadId) this.transcript = new CodexTranscript(this.threadId!)
 		await this.transcript!.register({ title: spoken({ text: request.text }) || request.text, isNew })
 		await this.transcript!.user({ text: request.text })
@@ -1289,7 +1304,7 @@ export class CodexConversation implements Subscriber {
 			sandbox: TRUST === 'full' ? 'danger-full-access' : 'read-only',
 			developerInstructions:
 				zenInstructions({ prompt: ZEN_PROMPT }) +
-				guidePrompt() +
+				(hasGuide ? guidePrompt() : '') +
 				(await answerStylePrompt()) +
 				CODEX_TOOLS_PROMPT +
 				TASKS_PROMPT +

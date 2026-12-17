@@ -1,0 +1,212 @@
+# Phase-1 voice spike: Parakeet v3 int8, Kokoro-82M v1.0 int8, Silero VAD,
+# plus a Windows MSVC build probe for LocalVQE (docs/zen/CROSS-PLATFORM-PLAN.md §6–§8).
+name: Voice Spike
+
+on:
+  push:
+    branches: ['zen/desktop**']
+    paths:
+      - 'desktop/spikes/voice/**'
+      - '.github/workflows/spike-voice.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: spike-voice-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  bench:
+    name: Voice bench (${{ matrix.name }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: linux-x64
+            os: ubuntu-24.04
+            target: x86_64-unknown-linux-gnu
+          - name: windows-x64
+            os: windows-2025
+            target: x86_64-pc-windows-msvc
+          - name: windows-arm64
+            os: windows-11-arm
+            target: aarch64-pc-windows-msvc
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Install Linux audio headers
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libasound2-dev libssl-dev pkg-config
+
+      - name: Set up Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+
+      - name: Set up MSVC
+        if: runner.os == 'Windows'
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: ${{ matrix.os == 'windows-11-arm' && 'amd64_arm64' || 'x64' }}
+
+      - name: Select MSVC linker
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          if ("${{ matrix.os }}" -eq "windows-11-arm") {
+            $linker = Join-Path $env:VCToolsInstallDir 'bin\HostX64\ARM64\link.exe'
+            $envVar = 'CARGO_TARGET_AARCH64_PC_WINDOWS_MSVC_LINKER'
+          } else {
+            $linker = Join-Path $env:VCToolsInstallDir 'bin\HostX64\x64\link.exe'
+            $envVar = 'CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_LINKER'
+          }
+          if (-not (Test-Path $linker)) {
+            throw "MSVC linker not found: $linker"
+          }
+          "$envVar=$linker" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          Write-Host "Using linker: $linker"
+
+      - name: Cache Cargo and sherpa-onnx prebuilt libs
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            ~/.cargo/git/db
+            desktop/spikes/voice/target/sherpa-onnx-prebuilt
+          key: voice-cargo-${{ matrix.name }}-${{ hashFiles('desktop/spikes/voice/Cargo.toml', 'desktop/spikes/voice/Cargo.lock') }}
+          restore-keys: |
+            voice-cargo-${{ matrix.name }}-
+
+      - name: Cache voice models and public clips
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/pixelzen-voice-models
+          key: voice-models-v1-${{ hashFiles('desktop/spikes/voice/src/models.rs') }}
+
+      - name: Unit tests
+        run: |
+          cargo test --manifest-path desktop/spikes/voice/Cargo.toml --target ${{ matrix.target }}
+
+      - name: Run voice benchmark
+        run: |
+          cargo run --release \
+            --manifest-path desktop/spikes/voice/Cargo.toml \
+            --target ${{ matrix.target }} \
+            --bin bench -- \
+            --models-dir "${{ runner.temp }}/pixelzen-voice-models" \
+            --runs 20 \
+            --out "results-${{ matrix.name }}.json"
+
+      - name: Kokoro through sherpa-onnx vs ONNX Runtime directly
+        continue-on-error: true
+        run: |
+          K="${{ runner.temp }}/pixelzen-voice-models/kokoro-int8-multi-lang-v1_0"
+          T=$(( $(nproc 2>/dev/null || echo "$NUMBER_OF_PROCESSORS") < 4 ? $(nproc 2>/dev/null || echo "$NUMBER_OF_PROCESSORS") : 4 ))
+          {
+            echo "== sherpa-onnx (threads=$T)"
+            cargo run -q --release --manifest-path desktop/spikes/voice/Cargo.toml \
+              --target ${{ matrix.target }} --bin ttsbench -- "$K" "$T" 7 2>&1 | grep -v "OOV word"
+            python -m pip install -q onnxruntime numpy
+            echo "== ONNX Runtime directly (threads=$T)"
+            python -I desktop/spikes/voice/scripts/kokoro_ort_direct.py "$K" "$T"
+          } | tee "kokoro-compare-${{ matrix.name }}.txt"
+
+      - name: Upload results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: voice-bench-${{ matrix.name }}
+          path: |
+            results-${{ matrix.name }}.json
+            kokoro-compare-${{ matrix.name }}.txt
+          if-no-files-found: warn
+
+  localvqe-msvc-probe:
+    name: LocalVQE Windows MSVC build probe
+    runs-on: windows-2025
+    timeout-minutes: 20
+    steps:
+      - uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+
+      - name: Clone and probe LocalVQE MSVC build
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Continue'
+          git clone --depth 1 --recursive https://github.com/localai-org/LocalVQE.git localvqe
+          $commit = (git -C localvqe rev-parse HEAD)
+
+          # 1. Try unpatched upstream CMake configure + build of localvqe_shared.
+          cmake -S localvqe/ggml -B build-upstream `
+            -DLOCALVQE_BUILD_SHARED=ON `
+            -DCMAKE_BUILD_TYPE=Release 2>&1 | Tee-Object -FilePath localvqe-upstream-configure.log
+          $upstreamCfgCode = $LASTEXITCODE
+          $upstreamBuildCode = -1
+          if ($upstreamCfgCode -eq 0) {
+            cmake --build build-upstream --config Release --target localvqe_shared 2>&1 | Tee-Object -FilePath localvqe-upstream-build.log
+            $upstreamBuildCode = $LASTEXITCODE
+          }
+
+          # 2. If upstream failed due to GCC/Clang-only `-ffp-contract=off` on daf_frontend.cpp,
+          #    test the minimal MSVC guard (`$<$<NOT:$<CXX_COMPILER_ID:MSVC>>:-ffp-contract=off>`).
+          $patchedBuildCode = -1
+          $dllFound = $false
+          $exportedSymbols = @()
+          if ($upstreamBuildCode -ne 0) {
+            $cm = 'localvqe/ggml/CMakeLists.txt'
+            $txt = Get-Content -Raw $cm
+            $patched = $txt -replace 'COMPILE_OPTIONS "-ffp-contract=off"', 'COMPILE_OPTIONS "$<$<NOT:$<CXX_COMPILER_ID:MSVC>>:-ffp-contract=off>"'
+            Set-Content -Path $cm -Value $patched -NoNewline
+            cmake -S localvqe/ggml -B build-patched `
+              -DLOCALVQE_BUILD_SHARED=ON `
+              -DCMAKE_CXX_FLAGS="/D_USE_MATH_DEFINES" `
+              -DCMAKE_BUILD_TYPE=Release 2>&1 | Tee-Object -FilePath localvqe-patched-configure.log
+            if ($LASTEXITCODE -eq 0) {
+              cmake --build build-patched --config Release --target localvqe_shared 2>&1 | Tee-Object -FilePath localvqe-patched-build.log
+              $patchedBuildCode = $LASTEXITCODE
+            }
+          }
+
+          $dll = Get-ChildItem -Path build-upstream, build-patched -Filter '*localvqe*.dll' -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
+          if ($dll) {
+            $dllFound = $true
+            $dump = & dumpbin /EXPORTS $dll.FullName 2>&1
+            $exportedSymbols = $dump | Select-String 'localvqe_' | ForEach-Object { $_.Line.Trim() }
+          }
+
+          $result = [ordered]@{
+            runner_os = 'windows-2025'
+            localvqe_commit = $commit
+            upstream_configure_exit = $upstreamCfgCode
+            upstream_build_exit = $upstreamBuildCode
+            patched_build_exit = $patchedBuildCode
+            dll_built = $dllFound
+            dll_path = if ($dll) { $dll.FullName } else { $null }
+            exported_api_count = $exportedSymbols.Count
+            exported_api_sample = ($exportedSymbols | Select-Object -First 10)
+          }
+          $result | ConvertTo-Json -Depth 4 | Set-Content -Path localvqe-msvc-result.json
+          Get-Content localvqe-msvc-result.json
+
+      - name: Upload LocalVQE probe results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: localvqe-msvc-probe
+          path: |
+            localvqe-msvc-result.json
+            localvqe-*.log
+          if-no-files-found: warn

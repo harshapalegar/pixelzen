@@ -1,0 +1,9 @@
+{
+  "identifier": "default",
+  "description": "Default capability for the pill spike window",
+  "windows": ["pill"],
+  "permissions": [
+    "core:default",
+    "core:event:default"
+  ]
+}

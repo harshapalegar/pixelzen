@@ -2,9 +2,10 @@
 import { expect, test } from 'bun:test'
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
-import { dirname, join } from 'node:path'
+import { join } from 'node:path'
 import { createInterface } from 'node:readline'
 import { Readable } from 'node:stream'
+import { testHome } from './fixtures/desktop'
 import { TOOLS_FINGERPRINT } from './codex'
 
 const CURRENT = '01a236c7-0000-7a72-bd44-b71245d117e0'
@@ -42,7 +43,7 @@ for (const [name, tools, thread] of [
 ] as const) {
 	test(`a request is answered with the file ${name}`, async () => {
 		const directory = await mkdtemp(join(tmpdir(), 'zen-tools-'))
-		const codex = join(directory, 'codex')
+		const codex = join(directory, 'codex.ts')
 		const zen = join(directory, '.pixelzen')
 		await mkdir(join(zen, 'threads'), { recursive: true })
 		await writeFile(join(zen, 'session_id'), CURRENT)
@@ -52,8 +53,7 @@ for (const [name, tools, thread] of [
 		const brain = Bun.spawn([process.execPath, join(import.meta.dir, 'index.ts')], {
 			env: {
 				...process.env,
-				PATH: `${dirname(process.execPath)}:/usr/bin:/bin`, // bun runs the fake codex
-				HOME: directory,
+				...testHome(directory),
 				ZEN_ENGINE: 'chatgpt',
 				ZEN_CLAUDE_PATH: '/usr/bin/false',
 				ZEN_CODEX_PATH: codex,

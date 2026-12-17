@@ -2,11 +2,12 @@
 // Scripts/scripted-claude.ts standing in for Claude Code: no Claude, no network, no quota. Each turn makes the calls its
 // `#script` lists. The test plays the app: it answers the confirm cards and Zen's screen actions.
 import { afterEach, describe, expect, test } from 'bun:test'
-import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, readFile, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { createInterface } from 'node:readline'
 import { Readable } from 'node:stream'
+import { testHome } from './fixtures/desktop'
 import { SKIPPED_BEFORE } from './approvals'
 import { SKIPPED } from './trust'
 import { ANSWERS, REMINDER_MINUTES } from './your-turn'
@@ -22,7 +23,6 @@ async function makeHome(): Promise<string> {
 	for (const folder of ['.pixelzen/threads', '.claude', 'bin', 'tmp', 'files', 'scripted']) {
 		await mkdir(join(home, folder), { recursive: true })
 	}
-	await writeFile(join(home, 'bin', 'claude'), `#!/bin/sh\nexec "${process.execPath}" "${SCRIPTED}" "$@"\n`, { mode: 0o755 })
 	return home
 }
 
@@ -40,14 +40,15 @@ class Brain {
 		this.child = Bun.spawn([process.execPath, join(import.meta.dir, 'index.ts')], {
 			env: {
 				...env,
-				PATH: process.env.PATH ?? '/usr/bin:/bin',
-				HOME: home,
+				...testHome(home),
 				TMPDIR: join(home, 'tmp'),
 				ZEN_ENGINE: 'claude',
 				ZEN_TRUST: trust,
 				ZEN_SCREEN: 'auto',
+				ZEN_PLATFORM: process.env.ZEN_PLATFORM,
+				ZEN_CAPABILITIES: 'screenshot,ui_elements,press,type_into,left_click,key,type,read_text',
 				ZEN_CHROME: '0',
-				ZEN_CLAUDE_PATH: join(home, 'bin', 'claude'),
+				ZEN_CLAUDE_PATH: SCRIPTED,
 				ZEN_CODEX_PATH: '/nonexistent/codex',
 				// Claude Code's settings and login, in this home: never the user's.
 				CLAUDE_CONFIG_DIR: join(home, '.claude'),

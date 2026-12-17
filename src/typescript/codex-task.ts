@@ -453,6 +453,6 @@ export class CodexTask implements TaskRun, Subscriber {
 
 /** A step's few words: a command without the shell Codex runs it in, the file, the search. */
 export function stepSummary({ name, input }: { name: string; input: Record<string, unknown> }): string {
-	if (name !== 'Bash') return summarizeTool({ name, input })
+	if (name !== 'Bash' && name !== 'PowerShell') return summarizeTool({ name, input })
 	return summarizeTool({ name, input: { command: shellBody({ command: String(input.command ?? '') }) } })
 }

@@ -1,5 +1,5 @@
 import { afterEach, expect, test } from 'bun:test'
-import { chmod, mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises'
+import { chmod, mkdir, mkdtemp, readdir, readFile, rename, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { makeThreadArchive, removeLeftResumeFolders, removeResumeFoldersOnClose } from './thread-archive'
@@ -44,9 +44,16 @@ test('a batch that failed halfway is finished when tried again', async () => {
 	const file = join(dir, `${key.sessionId}.jsonl`)
 	const archive = makeThreadArchive({ dir })
 	await archive.append(key, [entry('a')])
-	await chmod(file, 0o400) // as a full disk does: nothing more goes in
+	// Block the append even where chmod is ignored.
+	if (process.platform === 'win32') {
+		await rename(file, file + '.saved')
+		await mkdir(file)
+	} else await chmod(file, 0o400)
 	await expect(archive.append(key, [entry('b'), entry('c')])).rejects.toThrow()
-	await chmod(file, 0o600)
+	if (process.platform === 'win32') {
+		await rm(file, { recursive: true })
+		await rename(file + '.saved', file)
+	} else await chmod(file, 0o600)
 	// Some of it had made it.
 	await writeFile(file, (await readFile(file, 'utf8')) + JSON.stringify(entry('b')) + '\n' + JSON.stringify(entry('c')).slice(0, 12))
 	await archive.append(key, [entry('b'), entry('c'), entry('d')])

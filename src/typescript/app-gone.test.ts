@@ -3,11 +3,14 @@
 // logged, and the log line was another failed write, round and round. Two brains were left holding a core each for
 // half an hour (2026-12-05).
 import { expect, test } from 'bun:test'
+import { spawn } from 'node:child_process'
+import { once } from 'node:events'
 import { appendFile, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
-import { dirname, join } from 'node:path'
+import { join } from 'node:path'
 import { createInterface } from 'node:readline'
 import { Readable } from 'node:stream'
+import { testHome } from './fixtures/desktop'
 
 /** Enough of Codex's server to get ready; it notes its pid, so the test can see it go. */
 const FAKE_CODEX = `#!/usr/bin/env bun
@@ -43,15 +46,13 @@ async function gone({ pid, seconds }: { pid: number; seconds: number }): Promise
 
 async function makeHome(): Promise<{ directory: string; codex: string; calls: string; env: Record<string, string> }> {
 	const directory = await mkdtemp(join(tmpdir(), 'zen-app-gone-'))
-	const codex = join(directory, 'codex')
+	const codex = join(directory, 'codex.ts')
 	const calls = join(directory, 'calls')
 	await mkdir(join(directory, '.pixelzen'), { recursive: true })
 	await writeFile(codex, FAKE_CODEX, { mode: 0o755 })
 	const env = {
 		...(process.env as Record<string, string>),
-		PATH: `${dirname(process.execPath)}:/usr/bin:/bin`, // bun runs the fake codex
-		HOME: directory,
-		TMPDIR: directory,
+		...testHome(directory),
 		ZEN_ENGINE: 'chatgpt',
 		ZEN_CLAUDE_PATH: '/usr/bin/false',
 		ZEN_CODEX_PATH: codex,
@@ -79,7 +80,7 @@ async function startBrain({ env, input, output, isStaying }: {
 	return { app, pid: Number(new TextDecoder().decode(first.value).trim()) }
 }
 
-test('the app stops reading: the brain leaves, with Codex, instead of spinning', async () => {
+test.skipIf(process.platform === 'win32')('POSIX FIFO only: the app stops reading: the brain leaves, with Codex, instead of spinning', async () => {
 	const { directory, calls, env } = await makeHome()
 	const input = join(directory, 'input')
 	const output = join(directory, 'output')
@@ -107,7 +108,7 @@ test('the app stops reading: the brain leaves, with Codex, instead of spinning',
 	}
 }, 20_000)
 
-test('the app dies and its input is never closed: the brain sees it was left and goes', async () => {
+test.skipIf(process.platform === 'win32')('POSIX FIFO and reparenting only: the app dies and its input is never closed: the brain sees it was left and goes', async () => {
 	const { directory, env } = await makeHome()
 	const input = join(directory, 'input')
 	await Bun.$`mkfifo ${input}`
@@ -123,3 +124,26 @@ test('the app dies and its input is never closed: the brain sees it was left and
 		await rm(directory, { recursive: true, force: true })
 	}
 }, 20_000)
+
+test('a broken stdout pipe ends the brain even while stdin stays open', async () => {
+	const { directory, env } = await makeHome()
+	const child = spawn(process.execPath, [join(import.meta.dir, 'index.ts')], { env })
+	const exited = once(child, 'exit')
+	const timeout = setTimeout(() => child.kill('SIGKILL'), 10_000)
+	try {
+		const output = createInterface({ input: child.stdout })
+		for await (const line of output) {
+			if (JSON.parse(line).type !== 'ready') continue
+			child.stdout.destroy()
+			child.stdin.write('{"type":"mcpStatus"}\n')
+			break
+		}
+		expect((await exited)[0]).toBe(0)
+	} finally {
+		clearTimeout(timeout)
+		child.stdin.end()
+		if (child.exitCode == null && child.signalCode == null) child.kill()
+		await exited
+		await rm(directory, { recursive: true, force: true, maxRetries: 5 })
+	}
+}, 15_000)

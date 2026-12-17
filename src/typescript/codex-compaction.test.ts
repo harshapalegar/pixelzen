@@ -6,12 +6,14 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { createInterface } from 'node:readline'
 import { Readable } from 'node:stream'
+import { testHome } from './fixtures/desktop'
+import { PLATFORM } from './platform'
 import { TOOLS_FINGERPRINT } from './codex'
 
 test('a request stops a compaction in progress instead of waiting for it', async () => {
 	const directory = await mkdtemp(join(tmpdir(), 'zen-compact-'))
 	const calls = join(directory, 'calls')
-	const codex = join(directory, 'codex')
+	const codex = join(directory, 'codex.ts')
 	const rollout = join(directory, 'rollout.jsonl')
 	await writeFile(
 		rollout,
@@ -63,7 +65,7 @@ for await (const line of createInterface({input:process.stdin})) {
 	const brain = Bun.spawn([process.execPath, join(import.meta.dir, 'index.ts')], {
 		env: {
 			...process.env,
-			HOME: directory,
+			...testHome(directory),
 			ZEN_ENGINE: 'chatgpt',
 			ZEN_CLAUDE_PATH: '/usr/bin/false',
 			ZEN_CODEX_PATH: codex,
@@ -106,7 +108,7 @@ for await (const line of createInterface({input:process.stdin})) {
 test('talking after a quiet spell warms the cache with a turn that is undone before the request', async () => {
 	const directory = await mkdtemp(join(tmpdir(), 'zen-warm-'))
 	const calls = join(directory, 'calls')
-	const codex = join(directory, 'codex')
+	const codex = join(directory, 'codex.ts')
 	await mkdir(join(directory, '.pixelzen', 'threads'), { recursive: true })
 	await writeFile(join(directory, '.pixelzen', 'session_id'), 'quiet-thread')
 	await writeFile(join(directory, '.pixelzen', 'codex-tools.json'), JSON.stringify({ 'quiet-thread': TOOLS_FINGERPRINT }))
@@ -145,7 +147,7 @@ for await (const line of createInterface({input:process.stdin})) {
 		{ mode: 0o755 },
 	)
 	const brain = Bun.spawn([process.execPath, join(import.meta.dir, 'index.ts')], {
-		env: { ...process.env, HOME: directory, ZEN_ENGINE: 'chatgpt', ZEN_CLAUDE_PATH: '/usr/bin/false', ZEN_CODEX_PATH: codex, TEST_CALLS: calls },
+		env: { ...process.env, ...testHome(directory), ZEN_ENGINE: 'chatgpt', ZEN_CLAUDE_PATH: '/usr/bin/false', ZEN_CODEX_PATH: codex, TEST_CALLS: calls },
 		stdin: 'pipe',
 		stdout: 'pipe',
 		stderr: 'ignore',
@@ -189,7 +191,7 @@ for await (const line of createInterface({input:process.stdin})) {
 test('a warm-up still going when you ask is stopped first, and its late "ok" is never taken for the reply', async () => {
 	const directory = await mkdtemp(join(tmpdir(), 'zen-cold-'))
 	const calls = join(directory, 'calls')
-	const codex = join(directory, 'codex')
+	const codex = join(directory, 'codex.ts')
 	await mkdir(join(directory, '.pixelzen', 'threads'), { recursive: true })
 	await writeFile(join(directory, '.pixelzen', 'session_id'), 'cold-thread')
 	await writeFile(join(directory, '.pixelzen', 'codex-tools.json'), JSON.stringify({ 'cold-thread': TOOLS_FINGERPRINT }))
@@ -242,7 +244,7 @@ for await (const line of createInterface({input:process.stdin})) {
 		{ mode: 0o755 },
 	)
 	const brain = Bun.spawn([process.execPath, join(import.meta.dir, 'index.ts')], {
-		env: { ...process.env, HOME: directory, ZEN_ENGINE: 'chatgpt', ZEN_CLAUDE_PATH: '/usr/bin/false', ZEN_CODEX_PATH: codex, TEST_CALLS: calls },
+		env: { ...process.env, ...testHome(directory), ZEN_ENGINE: 'chatgpt', ZEN_CLAUDE_PATH: '/usr/bin/false', ZEN_CODEX_PATH: codex, TEST_CALLS: calls },
 		stdin: 'pipe',
 		stdout: 'pipe',
 		stderr: 'ignore',
@@ -281,7 +283,7 @@ for await (const line of createInterface({input:process.stdin})) {
 test('a ChatGPT thread started with older tools is replaced by one that has the current tools', async () => {
 	const directory = await mkdtemp(join(tmpdir(), 'zen-tools-'))
 	const calls = join(directory, 'calls')
-	const codex = join(directory, 'codex')
+	const codex = join(directory, 'codex.ts')
 	await mkdir(join(directory, '.pixelzen', 'threads'), { recursive: true })
 	await writeFile(join(directory, '.pixelzen', 'session_id'), 'old-thread')
 	await writeFile(join(directory, '.pixelzen', 'codex-tools.json'), JSON.stringify({ 'old-thread': 'older' }))
@@ -321,7 +323,15 @@ for await (const line of createInterface({input:process.stdin})) {
 		{ mode: 0o755 },
 	)
 	const brain = Bun.spawn([process.execPath, join(import.meta.dir, 'index.ts')], {
-		env: { ...process.env, HOME: directory, ZEN_ENGINE: 'chatgpt', ZEN_CLAUDE_PATH: '/usr/bin/false', ZEN_CODEX_PATH: codex, TEST_CALLS: calls },
+		env: {
+			...process.env,
+			...testHome(directory),
+			ZEN_ENGINE: 'chatgpt',
+			ZEN_CLAUDE_PATH: '/usr/bin/false',
+			ZEN_CODEX_PATH: codex,
+			ZEN_CAPABILITIES: PLATFORM === 'mac' ? undefined : 'ui_elements',
+			TEST_CALLS: calls,
+		},
 		stdin: 'pipe',
 		stdout: 'pipe',
 		stderr: 'ignore',
@@ -336,13 +346,15 @@ for await (const line of createInterface({input:process.stdin})) {
 			.split('\n')
 			.map((l) => JSON.parse(l))
 		expect(trace.filter((c) => c.method === 'thread/resume')).toHaveLength(0)
-		expect(trace.find((c) => c.method === 'thread/start')?.params.dynamicTools.map((t: any) => t.name)).toContain('ui_elements')
+		const offered = trace.find((c) => c.method === 'thread/start')?.params.dynamicTools
+		expect(offered.map((t: any) => t.name)).toContain('ui_elements')
 		// The new thread hears how the old one ended, and is the one listed and recorded now.
 		const sent = trace.find((c) => c.method === 'turn/start')?.params.input[0].text
 		expect(sent).toContain('User: Play the F1 song')
 		expect(sent).toEndWith('Hello')
 		const tools = JSON.parse(await readFile(join(directory, '.pixelzen', 'codex-tools.json'), 'utf8'))
-		expect(tools['new-thread']).toBe(TOOLS_FINGERPRINT)
+		expect(tools['new-thread']).toBe(String(Bun.hash(JSON.stringify(offered))))
+		if (PLATFORM === 'mac') expect(tools['new-thread']).toBe(TOOLS_FINGERPRINT)
 		const index = await readFile(join(directory, '.pixelzen', 'threads.jsonl'), 'utf8')
 		expect(index).toContain('"title":"Hello"')
 	} finally {

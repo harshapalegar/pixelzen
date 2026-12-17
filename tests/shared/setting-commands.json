@@ -1,0 +1,1306 @@
+{
+  "about": "Offline setting commands (pace, wake word, quiet mode, talk again, pause), duration parsing, descriptions, and config application.",
+  "source": "src/swift/app/setting-commands.swift",
+  "cases": [
+    {
+      "name": "parse-talk-slower",
+      "input": {
+        "isAnswering": false,
+        "op": "parse",
+        "text": "Talk slower"
+      },
+      "expected": {
+        "kind": "pace",
+        "pace": "slower"
+      }
+    },
+    {
+      "name": "parse-talk-bit-slower-polite",
+      "input": {
+        "isAnswering": false,
+        "op": "parse",
+        "text": "can you talk a bit slower please"
+      },
+      "expected": {
+        "kind": "pace",
+        "pace": "slower"
+      }
+    },
+    {
+      "name": "parse-speak-more-slowly",
+      "input": {
+        "isAnswering": false,
+        "op": "parse",
+        "text": "Speak more slowly."
+      },
+      "expected": {
+        "kind": "pace",
+        "pace": "slower"
+      }
+    },
+    {
+      "name": "parse-slow-down",
+      "input": {
+        "isAnswering": false,
+        "op": "parse",
+        "text": "slow down"
+      },
+      "expected": {
+        "kind": "pace",
+        "pace": "slower"
+      }
+    },
+    {
+      "name": "parse-zen-slow-down-little",
+      "input": {
+        "isAnswering": false,
+        "op": "parse",
+        "text": "Zen, slow down a little"
+      },
+      "expected": {
+        "kind": "pace",
+        "pace": "slower"
+      }
+    },
+    {
+      "name": "parse-talking-too-fast-curly",
+      "input": {
+        "isAnswering": false,
+        "op": "parse",
+        "text": "You’re talking too fast"
+      },
+      "expected": {
+        "kind": "pace",
+        "pace": "slower"
+      }
+    },
+    {
+      "name": "parse-read-slower",
+      "input": {
+        "isAnswering": false,
+        "op": "parse",
+        "text": "read slower"
+      },
+      "expected": {
+        "kind": "pace",
+        "pace": "slower"
+      }
+    },
+    {
+      "name": "parse-lone-slower",
+      "input": {
+        "isAnswering": false,
+        "op": "parse",
+        "text": "slower"
+      },
+      "expected": {
+        "kind": "pace",
+        "pace": "slower"
+      }
+    },
+    {
+      "name": "parse-even-slower",
+      "input": {
+        "isAnswering": false,
+        "op": "parse",
+        "text": "even slower"
+      },
+      "expected": {
+        "kind": "pace",
+        "pace": "slower"
+      }
+    },
+    {
+      "name": "parse-still-too-fast",
+      "input": {
+        "isAnswering": false,
+        "op": "parse",
+        "text": "still too fast"
+      },
+      "expected": {
+        "kind": "pace",
+        "pace": "slower"
+      }
+    },
+    {
+      "name": "parse-talk-faster",
+      "input": {
+        "isAnswering": false,
+        "op": "parse",
+        "text": "talk faster"
+      },
+      "expected": {
+        "kind": "pace",
+        "pace": "faster"
+      }
+    },
+    {
+      "name": "parse-speak-little-faster",
+      "input": {
+        "isAnswering": false,
+        "op": "parse",
+        "text": "Speak a little faster, please"
+      },
+      "expected": {
+        "kind": "pace",
+        "pace": "faster"
+      }
+    },
+    {
+      "name": "parse-speed-it-up",
+      "input": {
+        "isAnswering": false,
+        "op": "parse",
+        "text": "speed it up a bit"
+      },
+      "expected": {
+        "kind": "pace",
+        "pace": "faster"
+      }
+    },
+    {
+      "name": "parse-talking-too-slow",
+      "input": {
+        "isAnswering": false,
+        "op": "parse",
+        "text": "you're talking too slow"
+      },
+      "expected": {
+        "kind": "pace",
+        "pace": "faster"
+      }
+    },
+    {
+      "name": "parse-lone-faster",
+      "input": {
+        "isAnswering": false,
+        "op": "parse",
+        "text": "faster"
+      },
+      "expected": {
+        "kind": "pace",
+        "pace": "faster"
+      }
+    },
+    {
+      "name": "parse-go-quicker",
+      "input": {
+        "isAnswering": false,
+        "op": "parse",
+        "text": "go quicker"
+      },
+      "expected": {
+        "kind": "pace",
+        "pace": "faster"
+      }
+    },
+    {
+      "name": "parse-much-faster",
+      "input": {
+        "isAnswering": false,
+        "op": "parse",
+        "text": "much faster"
+      },
+      "expected": {
+        "kind": "pace",
+        "pace": "faster"
+      }
+    },
+    {
+      "name": "parse-talk-normally",
+      "input": {
+        "isAnswering": false,
+        "op": "parse",
+        "text": "talk normally"
+      },
+      "expected": {
+        "kind": "pace",
+        "pace": "usual"
+      }
+    },
+    {
+      "name": "parse-normal-speed",
+      "input": {
+        "isAnswering": false,
+        "op": "parse",
+        "text": "normal speed"
+      },
+      "expected": {
+        "kind": "pace",
+        "pace": "usual"
+      }
+    },
+    {
+      "name": "parse-back-normal-pace",
+      "input": {
+        "isAnswering": false,
+        "op": "parse",
+        "text": "back to your normal pace"
+      },
+      "expected": {
+        "kind": "pace",
+        "pace": "usual"
+      }
+    },
+    {
+      "name": "parse-reset-speed",
+      "input": {
+        "isAnswering": false,
+        "op": "parse",
+        "text": "reset your speed"
+      },
+      "expected": {
+        "kind": "pace",
+        "pace": "usual"
+      }
+    },
+    {
+      "name": "parse-answering-lone-faster-nil",
+      "input": {
+        "isAnswering": true,
+        "op": "parse",
+        "text": "faster"
+      },
+      "expected": null
+    },
+    {
+      "name": "parse-answering-even-slower-nil",
+      "input": {
+        "isAnswering": true,
+        "op": "parse",
+        "text": "even slower"
+      },
+      "expected": null
+    },
+    {
+      "name": "parse-answering-too-fast-nil",
+      "input": {
+        "isAnswering": true,
+        "op": "parse",
+        "text": "too fast"
+      },
+      "expected": null
+    },
+    {
+      "name": "parse-answering-talk-faster-ok",
+      "input": {
+        "isAnswering": true,
+        "op": "parse",
+        "text": "talk faster"
+      },
+      "expected": {
+        "kind": "pace",
+        "pace": "faster"
+      }
+    },
+    {
+      "name": "parse-answering-talking-too-fast-ok",
+      "input": {
+        "isAnswering": true,
+        "op": "parse",
+        "text": "you're talking too fast"
+      },
+      "expected": {
+        "kind": "pace",
+        "pace": "slower"
+      }
+    },
+    {
+      "name": "parse-wake-turn-on",
+      "input": {
+        "isAnswering": false,
+        "op": "parse",
+        "text": "Turn on Hey Zen"
+      },
+      "expected": {
+        "enabled": true,
+        "kind": "wake"
+      }
+    },
+    {
+      "name": "parse-wake-turn-on-split",
+      "input": {
+        "isAnswering": false,
+        "op": "parse",
+        "text": "turn hey zen on"
+      },
+      "expected": {
+        "enabled": true,
+        "kind": "wake"
+      }
+    },
+    {
+      "name": "parse-wake-enable",
+      "input": {
+        "isAnswering": false,
+        "op": "parse",
+        "text": "enable the wake word"
+      },
+      "expected": {
+        "enabled": true,
+        "kind": "wake"
+      }
+    },
+    {
+      "name": "parse-wake-start-listening",
+      "input": {
+        "isAnswering": false,
+        "op": "parse",
+        "text": "Start listening for Hey Zen"
+      },
+      "expected": {
+        "enabled": true,
+        "kind": "wake"
+      }
+    },
+    {
+      "name": "parse-wake-misheard-hey-zan",
+      "input": {
+        "isAnswering": false,
+        "op": "parse",
+        "text": "turn on hey zan"
+      },
+      "expected": {
+        "enabled": true,
+        "kind": "wake"
+      }
+    },
+    {
+      "name": "parse-wake-misheard-hey-san",
+      "input": {
+        "isAnswering": false,
+        "op": "parse",
+        "text": "enable hey san"
+      },
+      "expected": {
+        "enabled": true,
+        "kind": "wake"
+      }
+    },
+    {
+      "name": "parse-wake-bare-hey",
+      "note": "looks wrong: wakeName allows bare 'hey' because core(of:) strips trailing 'zen', so 'Turn on hey' enables Hey Zen without the name",
+      "input": {
+        "isAnswering": false,
+        "op": "parse",
+        "text": "Turn on hey"
+      },
+      "expected": {
+        "enabled": true,
+        "kind": "wake"
+      }
+    },
+    {
+      "name": "parse-wake-misheard-hey-zim-nil",
+      "input": {
+        "isAnswering": false,
+        "op": "parse",
+        "text": "turn on hey zim"
+      },
+      "expected": null
+    },
+    {
+      "name": "parse-wake-turn-off",
+      "input": {
+        "isAnswering": false,
+        "op": "parse",
+        "text": "Turn off Hey Zen."
+      },
+      "expected": {
+        "enabled": false,
+        "kind": "wake"
+      }
+    },
+    {
+      "name": "parse-wake-disable",
+      "input": {
+        "isAnswering": false,
+        "op": "parse",
+        "text": "disable the wake word"
+      },
+      "expected": {
+        "enabled": false,
+        "kind": "wake"
+      }
+    },
+    {
+      "name": "parse-wake-dont-listen",
+      "input": {
+        "isAnswering": false,
+        "op": "parse",
+        "text": "don't listen for hey zen"
+      },
+      "expected": {
+        "enabled": false,
+        "kind": "wake"
+      }
+    },
+    {
+      "name": "parse-quiet-hour",
+      "input": {
+        "isAnswering": false,
+        "op": "parse",
+        "text": "Be quiet for an hour"
+      },
+      "expected": {
+        "kind": "quiet",
+        "minutes": 60
+      }
+    },
+    {
+      "name": "parse-quiet-30-min",
+      "input": {
+        "isAnswering": false,
+        "op": "parse",
+        "text": "stay quiet for 30 minutes"
+      },
+      "expected": {
+        "kind": "quiet",
+        "minutes": 30
+      }
+    },
+    {
+      "name": "parse-quiet-half-hour",
+      "input": {
+        "isAnswering": false,
+        "op": "parse",
+        "text": "silent mode for half an hour"
+      },
+      "expected": {
+        "kind": "quiet",
+        "minutes": 30
+      }
+    },
+    {
+      "name": "parse-quiet-two-hours",
+      "input": {
+        "isAnswering": false,
+        "op": "parse",
+        "text": "stop talking for two hours"
+      },
+      "expected": {
+        "kind": "quiet",
+        "minutes": 120
+      }
+    },
+    {
+      "name": "parse-quiet-next-hour",
+      "input": {
+        "isAnswering": false,
+        "op": "parse",
+        "text": "don't talk for the next hour"
+      },
+      "expected": {
+        "kind": "quiet",
+        "minutes": 60
+      }
+    },
+    {
+      "name": "parse-quiet-hour-and-half",
+      "input": {
+        "isAnswering": false,
+        "op": "parse",
+        "text": "be quiet for an hour and a half"
+      },
+      "expected": {
+        "kind": "quiet",
+        "minutes": 90
+      }
+    },
+    {
+      "name": "parse-quiet-one-and-half-hours",
+      "input": {
+        "isAnswering": false,
+        "op": "parse",
+        "text": "be quiet for one and a half hours"
+      },
+      "expected": {
+        "kind": "quiet",
+        "minutes": 90
+      }
+    },
+    {
+      "name": "parse-quiet-a-while",
+      "input": {
+        "isAnswering": false,
+        "op": "parse",
+        "text": "be quiet for a while"
+      },
+      "expected": {
+        "kind": "quiet",
+        "minutes": 60
+      }
+    },
+    {
+      "name": "parse-quiet-couple-hours",
+      "input": {
+        "isAnswering": false,
+        "op": "parse",
+        "text": "be quiet for a couple of hours"
+      },
+      "expected": {
+        "kind": "quiet",
+        "minutes": 120
+      }
+    },
+    {
+      "name": "parse-quiet-twenty-five",
+      "input": {
+        "isAnswering": false,
+        "op": "parse",
+        "text": "Be quiet for twenty-five minutes."
+      },
+      "expected": {
+        "kind": "quiet",
+        "minutes": 25
+      }
+    },
+    {
+      "name": "parse-quiet-cap-12-hours",
+      "input": {
+        "isAnswering": false,
+        "op": "parse",
+        "text": "be quiet for 99 hours"
+      },
+      "expected": {
+        "kind": "quiet",
+        "minutes": 720
+      }
+    },
+    {
+      "name": "parse-quiet-until-off-go-silent",
+      "input": {
+        "isAnswering": false,
+        "op": "parse",
+        "text": "go silent"
+      },
+      "expected": {
+        "kind": "quiet",
+        "minutes": null
+      }
+    },
+    {
+      "name": "parse-quiet-until-off-stay-quiet",
+      "input": {
+        "isAnswering": false,
+        "op": "parse",
+        "text": "stay quiet"
+      },
+      "expected": {
+        "kind": "quiet",
+        "minutes": null
+      }
+    },
+    {
+      "name": "parse-quiet-until-off-mute-yourself",
+      "input": {
+        "isAnswering": false,
+        "op": "parse",
+        "text": "mute yourself"
+      },
+      "expected": {
+        "kind": "quiet",
+        "minutes": null
+      }
+    },
+    {
+      "name": "parse-quiet-until-i-say-so",
+      "input": {
+        "isAnswering": false,
+        "op": "parse",
+        "text": "be quiet until I say so"
+      },
+      "expected": {
+        "kind": "quiet",
+        "minutes": null
+      }
+    },
+    {
+      "name": "parse-talk-again",
+      "input": {
+        "isAnswering": false,
+        "op": "parse",
+        "text": "You can talk again"
+      },
+      "expected": {
+        "kind": "talkAgain"
+      }
+    },
+    {
+      "name": "parse-speak-out-loud",
+      "input": {
+        "isAnswering": false,
+        "op": "parse",
+        "text": "speak out loud"
+      },
+      "expected": {
+        "kind": "talkAgain"
+      }
+    },
+    {
+      "name": "parse-silent-mode-off",
+      "input": {
+        "isAnswering": false,
+        "op": "parse",
+        "text": "silent mode off"
+      },
+      "expected": {
+        "kind": "talkAgain"
+      }
+    },
+    {
+      "name": "parse-unmute-yourself",
+      "input": {
+        "isAnswering": false,
+        "op": "parse",
+        "text": "unmute yourself"
+      },
+      "expected": {
+        "kind": "talkAgain"
+      }
+    },
+    {
+      "name": "parse-pause-hour",
+      "input": {
+        "isAnswering": false,
+        "op": "parse",
+        "text": "pause for an hour"
+      },
+      "expected": {
+        "kind": "pause",
+        "minutes": 60
+      }
+    },
+    {
+      "name": "parse-pause-zen-15",
+      "input": {
+        "isAnswering": false,
+        "op": "parse",
+        "text": "Pause Zen for 15 minutes"
+      },
+      "expected": {
+        "kind": "pause",
+        "minutes": 15
+      }
+    },
+    {
+      "name": "parse-pause-break-half-hour",
+      "input": {
+        "isAnswering": false,
+        "op": "parse",
+        "text": "take a break for half an hour"
+      },
+      "expected": {
+        "kind": "pause",
+        "minutes": 30
+      }
+    },
+    {
+      "name": "parse-pause-stop-listening-10",
+      "input": {
+        "isAnswering": false,
+        "op": "parse",
+        "text": "stop listening for 10 minutes"
+      },
+      "expected": {
+        "kind": "pause",
+        "minutes": 10
+      }
+    },
+    {
+      "name": "parse-nil-be-quiet-stop",
+      "input": {
+        "isAnswering": false,
+        "op": "parse",
+        "text": "be quiet"
+      },
+      "expected": null
+    },
+    {
+      "name": "parse-nil-stop-talking",
+      "input": {
+        "isAnswering": false,
+        "op": "parse",
+        "text": "stop talking"
+      },
+      "expected": null
+    },
+    {
+      "name": "parse-nil-pause-music",
+      "input": {
+        "isAnswering": false,
+        "op": "parse",
+        "text": "pause the music"
+      },
+      "expected": null
+    },
+    {
+      "name": "parse-nil-mute",
+      "input": {
+        "isAnswering": false,
+        "op": "parse",
+        "text": "mute"
+      },
+      "expected": null
+    },
+    {
+      "name": "parse-nil-dark-mode",
+      "input": {
+        "isAnswering": false,
+        "op": "parse",
+        "text": "turn off dark mode"
+      },
+      "expected": null
+    },
+    {
+      "name": "parse-nil-use-chatgpt",
+      "input": {
+        "isAnswering": false,
+        "op": "parse",
+        "text": "use ChatGPT"
+      },
+      "expected": null
+    },
+    {
+      "name": "parse-nil-for-hours",
+      "input": {
+        "isAnswering": false,
+        "op": "parse",
+        "text": "stop talking for hours"
+      },
+      "expected": null
+    },
+    {
+      "name": "parse-nil-slow-down-video",
+      "input": {
+        "isAnswering": false,
+        "op": "parse",
+        "text": "slow down the video"
+      },
+      "expected": null
+    },
+    {
+      "name": "parse-nil-empty",
+      "input": {
+        "isAnswering": false,
+        "op": "parse",
+        "text": ""
+      },
+      "expected": null
+    },
+    {
+      "name": "parse-nil-punct-only",
+      "input": {
+        "isAnswering": false,
+        "op": "parse",
+        "text": "...!?"
+      },
+      "expected": null
+    },
+    {
+      "name": "parse-nil-other-alphabet",
+      "input": {
+        "isAnswering": false,
+        "op": "parse",
+        "text": "говори медленнее"
+      },
+      "expected": null
+    },
+    {
+      "name": "parse-nil-very-long",
+      "input": {
+        "isAnswering": false,
+        "op": "parse",
+        "text": "talk slower about this topic about this topic about this topic about this topic about this topic about this topic about this topic about this topic about this topic about this topic about this topic about this topic about this topic about this topic about this topic about this topic about this topic about this topic about this topic about this topic about this topic about this topic about this topic about this topic about this topic "
+      },
+      "expected": null
+    },
+    {
+      "name": "minutes-an-hour",
+      "input": {
+        "op": "minutes",
+        "said": "an hour"
+      },
+      "expected": 60
+    },
+    {
+      "name": "minutes-bare-hour",
+      "input": {
+        "op": "minutes",
+        "said": "hour"
+      },
+      "expected": 60
+    },
+    {
+      "name": "minutes-another-10",
+      "input": {
+        "op": "minutes",
+        "said": "another 10 minutes"
+      },
+      "expected": 10
+    },
+    {
+      "name": "minutes-a-bit",
+      "input": {
+        "op": "minutes",
+        "said": "a bit"
+      },
+      "expected": 15
+    },
+    {
+      "name": "minutes-a-minute-and-half",
+      "input": {
+        "op": "minutes",
+        "said": "a minute and a half"
+      },
+      "expected": 1.5
+    },
+    {
+      "name": "minutes-plural-hours-nil",
+      "input": {
+        "op": "minutes",
+        "said": "hours"
+      },
+      "expected": null
+    },
+    {
+      "name": "minutes-zero-nil",
+      "input": {
+        "op": "minutes",
+        "said": "0 minutes"
+      },
+      "expected": null
+    },
+    {
+      "name": "minutes-empty-nil",
+      "input": {
+        "op": "minutes",
+        "said": ""
+      },
+      "expected": null
+    },
+    {
+      "name": "desc-pace-slower",
+      "input": {
+        "command": {
+          "kind": "pace",
+          "pace": "slower"
+        },
+        "op": "description"
+      },
+      "expected": "pace slower"
+    },
+    {
+      "name": "desc-wake-on",
+      "input": {
+        "command": {
+          "enabled": true,
+          "kind": "wake"
+        },
+        "op": "description"
+      },
+      "expected": "wake on"
+    },
+    {
+      "name": "desc-quiet-90",
+      "input": {
+        "command": {
+          "kind": "quiet",
+          "minutes": 90
+        },
+        "op": "description"
+      },
+      "expected": "quiet 90 min"
+    },
+    {
+      "name": "desc-quiet-open",
+      "input": {
+        "command": {
+          "kind": "quiet",
+          "minutes": null
+        },
+        "op": "description"
+      },
+      "expected": "quiet until turned off"
+    },
+    {
+      "name": "desc-talk-again",
+      "input": {
+        "command": {
+          "kind": "talkAgain"
+        },
+        "op": "description"
+      },
+      "expected": "talk again"
+    },
+    {
+      "name": "desc-pause-1",
+      "input": {
+        "command": {
+          "kind": "pause",
+          "minutes": 1
+        },
+        "op": "description"
+      },
+      "expected": "pause 1 min"
+    },
+    {
+      "name": "apply-faster-from-normal",
+      "input": {
+        "command": {
+          "kind": "pace",
+          "pace": "faster"
+        },
+        "hasSilentModeUntil": false,
+        "isSilentMode": false,
+        "op": "apply",
+        "speed": 1,
+        "wakeEnabled": false,
+        "wakeHasOffered": false
+      },
+      "expected": {
+        "isSilentMode": false,
+        "reply": "Okay, faster.",
+        "replyPrefix": null,
+        "silentModeDurationSeconds": null,
+        "speed": 1.15,
+        "wakeEnabled": false,
+        "wakeHasOffered": false
+      }
+    },
+    {
+      "name": "apply-faster-at-max",
+      "input": {
+        "command": {
+          "kind": "pace",
+          "pace": "faster"
+        },
+        "hasSilentModeUntil": false,
+        "isSilentMode": false,
+        "op": "apply",
+        "speed": 1.5,
+        "wakeEnabled": false,
+        "wakeHasOffered": false
+      },
+      "expected": {
+        "isSilentMode": false,
+        "reply": "This is as fast as I go.",
+        "replyPrefix": null,
+        "silentModeDurationSeconds": null,
+        "speed": 1.5,
+        "wakeEnabled": false,
+        "wakeHasOffered": false
+      }
+    },
+    {
+      "name": "apply-slower-from-between",
+      "input": {
+        "command": {
+          "kind": "pace",
+          "pace": "slower"
+        },
+        "hasSilentModeUntil": false,
+        "isSilentMode": false,
+        "op": "apply",
+        "speed": 1.2,
+        "wakeEnabled": false,
+        "wakeHasOffered": false
+      },
+      "expected": {
+        "isSilentMode": false,
+        "reply": "Okay, slower.",
+        "replyPrefix": null,
+        "silentModeDurationSeconds": null,
+        "speed": 1.15,
+        "wakeEnabled": false,
+        "wakeHasOffered": false
+      }
+    },
+    {
+      "name": "apply-faster-from-between",
+      "input": {
+        "command": {
+          "kind": "pace",
+          "pace": "faster"
+        },
+        "hasSilentModeUntil": false,
+        "isSilentMode": false,
+        "op": "apply",
+        "speed": 1.2,
+        "wakeEnabled": false,
+        "wakeHasOffered": false
+      },
+      "expected": {
+        "isSilentMode": false,
+        "reply": "Okay, faster.",
+        "replyPrefix": null,
+        "silentModeDurationSeconds": null,
+        "speed": 1.3,
+        "wakeEnabled": false,
+        "wakeHasOffered": false
+      }
+    },
+    {
+      "name": "apply-slower-at-min",
+      "input": {
+        "command": {
+          "kind": "pace",
+          "pace": "slower"
+        },
+        "hasSilentModeUntil": false,
+        "isSilentMode": false,
+        "op": "apply",
+        "speed": 0.75,
+        "wakeEnabled": false,
+        "wakeHasOffered": false
+      },
+      "expected": {
+        "isSilentMode": false,
+        "reply": "This is as slow as I go.",
+        "replyPrefix": null,
+        "silentModeDurationSeconds": null,
+        "speed": 0.75,
+        "wakeEnabled": false,
+        "wakeHasOffered": false
+      }
+    },
+    {
+      "name": "apply-usual-already",
+      "input": {
+        "command": {
+          "kind": "pace",
+          "pace": "usual"
+        },
+        "hasSilentModeUntil": false,
+        "isSilentMode": false,
+        "op": "apply",
+        "speed": 1,
+        "wakeEnabled": false,
+        "wakeHasOffered": false
+      },
+      "expected": {
+        "isSilentMode": false,
+        "reply": "This is my usual pace.",
+        "replyPrefix": null,
+        "silentModeDurationSeconds": null,
+        "speed": 1,
+        "wakeEnabled": false,
+        "wakeHasOffered": false
+      }
+    },
+    {
+      "name": "apply-usual-reset",
+      "input": {
+        "command": {
+          "kind": "pace",
+          "pace": "usual"
+        },
+        "hasSilentModeUntil": false,
+        "isSilentMode": false,
+        "op": "apply",
+        "speed": 1.3,
+        "wakeEnabled": false,
+        "wakeHasOffered": false
+      },
+      "expected": {
+        "isSilentMode": false,
+        "reply": "Back to my usual pace.",
+        "replyPrefix": null,
+        "silentModeDurationSeconds": null,
+        "speed": 1,
+        "wakeEnabled": false,
+        "wakeHasOffered": false
+      }
+    },
+    {
+      "name": "apply-wake-on",
+      "input": {
+        "command": {
+          "enabled": true,
+          "kind": "wake"
+        },
+        "hasSilentModeUntil": false,
+        "isSilentMode": false,
+        "op": "apply",
+        "speed": 1,
+        "wakeEnabled": false,
+        "wakeHasOffered": false
+      },
+      "expected": {
+        "isSilentMode": false,
+        "reply": "Hey Zen's on.",
+        "replyPrefix": null,
+        "silentModeDurationSeconds": null,
+        "speed": 1,
+        "wakeEnabled": true,
+        "wakeHasOffered": true
+      }
+    },
+    {
+      "name": "apply-wake-already-on",
+      "input": {
+        "command": {
+          "enabled": true,
+          "kind": "wake"
+        },
+        "hasSilentModeUntil": false,
+        "isSilentMode": false,
+        "op": "apply",
+        "speed": 1,
+        "wakeEnabled": true,
+        "wakeHasOffered": true
+      },
+      "expected": {
+        "isSilentMode": false,
+        "reply": "Hey Zen's already on.",
+        "replyPrefix": null,
+        "silentModeDurationSeconds": null,
+        "speed": 1,
+        "wakeEnabled": true,
+        "wakeHasOffered": true
+      }
+    },
+    {
+      "name": "apply-quiet-timed",
+      "input": {
+        "command": {
+          "kind": "quiet",
+          "minutes": 60
+        },
+        "hasSilentModeUntil": false,
+        "isSilentMode": false,
+        "op": "apply",
+        "speed": 1,
+        "wakeEnabled": false,
+        "wakeHasOffered": false
+      },
+      "expected": {
+        "isSilentMode": true,
+        "reply": null,
+        "replyPrefix": "Quiet until ",
+        "silentModeDurationSeconds": 3600,
+        "speed": 1,
+        "wakeEnabled": false,
+        "wakeHasOffered": false
+      }
+    },
+    {
+      "name": "apply-quiet-open-drops-timer",
+      "input": {
+        "command": {
+          "kind": "quiet",
+          "minutes": null
+        },
+        "hasSilentModeUntil": true,
+        "isSilentMode": true,
+        "op": "apply",
+        "speed": 1,
+        "wakeEnabled": false,
+        "wakeHasOffered": false
+      },
+      "expected": {
+        "isSilentMode": true,
+        "reply": "Silent mode's on.",
+        "replyPrefix": null,
+        "silentModeDurationSeconds": null,
+        "speed": 1,
+        "wakeEnabled": false,
+        "wakeHasOffered": false
+      }
+    },
+    {
+      "name": "apply-quiet-already-open",
+      "input": {
+        "command": {
+          "kind": "quiet",
+          "minutes": null
+        },
+        "hasSilentModeUntil": false,
+        "isSilentMode": true,
+        "op": "apply",
+        "speed": 1,
+        "wakeEnabled": false,
+        "wakeHasOffered": false
+      },
+      "expected": {
+        "isSilentMode": true,
+        "reply": "Silent mode's already on.",
+        "replyPrefix": null,
+        "silentModeDurationSeconds": null,
+        "speed": 1,
+        "wakeEnabled": false,
+        "wakeHasOffered": false
+      }
+    },
+    {
+      "name": "apply-talk-again-on",
+      "input": {
+        "command": {
+          "kind": "talkAgain"
+        },
+        "hasSilentModeUntil": true,
+        "isSilentMode": true,
+        "op": "apply",
+        "speed": 1,
+        "wakeEnabled": false,
+        "wakeHasOffered": false
+      },
+      "expected": {
+        "isSilentMode": false,
+        "reply": "Okay, I'll talk again.",
+        "replyPrefix": null,
+        "silentModeDurationSeconds": null,
+        "speed": 1,
+        "wakeEnabled": false,
+        "wakeHasOffered": false
+      }
+    },
+    {
+      "name": "apply-talk-again-already-off",
+      "input": {
+        "command": {
+          "kind": "talkAgain"
+        },
+        "hasSilentModeUntil": false,
+        "isSilentMode": false,
+        "op": "apply",
+        "speed": 1,
+        "wakeEnabled": false,
+        "wakeHasOffered": false
+      },
+      "expected": {
+        "isSilentMode": false,
+        "reply": "Silent mode's already off.",
+        "replyPrefix": null,
+        "silentModeDurationSeconds": null,
+        "speed": 1,
+        "wakeEnabled": false,
+        "wakeHasOffered": false
+      }
+    },
+    {
+      "name": "apply-pause-no-config-change",
+      "input": {
+        "command": {
+          "kind": "pause",
+          "minutes": 60
+        },
+        "hasSilentModeUntil": false,
+        "isSilentMode": false,
+        "op": "apply",
+        "speed": 1,
+        "wakeEnabled": false,
+        "wakeHasOffered": false
+      },
+      "expected": {
+        "isSilentMode": false,
+        "reply": "",
+        "replyPrefix": null,
+        "silentModeDurationSeconds": null,
+        "speed": 1,
+        "wakeEnabled": false,
+        "wakeHasOffered": false
+      }
+    }
+  ]
+}

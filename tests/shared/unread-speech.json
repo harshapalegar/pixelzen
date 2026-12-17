@@ -1,0 +1,1808 @@
+{
+  "about": "UnreadSpeech ordered utterance queue (patience timeout, deduplication, removal) and LastWord mic release tail.",
+  "source": "src/swift/app/unread-speech.swift",
+  "cases": [
+    {
+      "name": "lastword-talking-builtin-mic",
+      "input": {
+        "isBluetooth": false,
+        "isOnMic": true,
+        "isTalking": true,
+        "op": "lastWord"
+      },
+      "expected": 0.1
+    },
+    {
+      "name": "lastword-talking-bluetooth-mic",
+      "input": {
+        "isBluetooth": true,
+        "isOnMic": true,
+        "isTalking": true,
+        "op": "lastWord"
+      },
+      "expected": 0.25
+    },
+    {
+      "name": "lastword-silent-builtin-mic",
+      "input": {
+        "isBluetooth": false,
+        "isOnMic": true,
+        "isTalking": false,
+        "op": "lastWord"
+      },
+      "expected": 0
+    },
+    {
+      "name": "lastword-silent-bluetooth-mic",
+      "input": {
+        "isBluetooth": true,
+        "isOnMic": true,
+        "isTalking": false,
+        "op": "lastWord"
+      },
+      "expected": 0
+    },
+    {
+      "name": "lastword-talking-builtin-file",
+      "input": {
+        "isBluetooth": false,
+        "isOnMic": false,
+        "isTalking": true,
+        "op": "lastWord"
+      },
+      "expected": 0
+    },
+    {
+      "name": "lastword-talking-bluetooth-file",
+      "input": {
+        "isBluetooth": true,
+        "isOnMic": false,
+        "isTalking": true,
+        "op": "lastWord"
+      },
+      "expected": 0
+    },
+    {
+      "name": "lastword-silent-builtin-file",
+      "input": {
+        "isBluetooth": false,
+        "isOnMic": false,
+        "isTalking": false,
+        "op": "lastWord"
+      },
+      "expected": 0
+    },
+    {
+      "name": "lastword-silent-bluetooth-file",
+      "input": {
+        "isBluetooth": true,
+        "isOnMic": false,
+        "isTalking": false,
+        "op": "lastWord"
+      },
+      "expected": 0
+    },
+    {
+      "name": "seq-acted-on-once",
+      "input": {
+        "op": "sequence",
+        "steps": [
+          {
+            "action": "add",
+            "id": "u1"
+          },
+          {
+            "action": "state"
+          },
+          {
+            "action": "next",
+            "at": 0
+          },
+          {
+            "action": "read",
+            "at": 0,
+            "id": "u1",
+            "text": "open Safari"
+          },
+          {
+            "action": "next",
+            "at": 0
+          },
+          {
+            "action": "state"
+          },
+          {
+            "action": "next",
+            "at": 0
+          }
+        ]
+      },
+      "expected": [
+        {
+          "isEmpty": false,
+          "isHeldUp": false,
+          "kind": "state",
+          "utterances": [
+            "u1"
+          ]
+        },
+        {
+          "item": null,
+          "kind": "next"
+        },
+        {
+          "item": {
+            "id": "u1",
+            "text": "open Safari"
+          },
+          "kind": "next"
+        },
+        {
+          "isEmpty": true,
+          "isHeldUp": false,
+          "kind": "state",
+          "utterances": []
+        },
+        {
+          "item": null,
+          "kind": "next"
+        }
+      ]
+    },
+    {
+      "name": "seq-in-order-said",
+      "input": {
+        "op": "sequence",
+        "steps": [
+          {
+            "action": "add",
+            "id": "long"
+          },
+          {
+            "action": "add",
+            "id": "short"
+          },
+          {
+            "action": "read",
+            "at": 0,
+            "id": "short",
+            "text": "thanks"
+          },
+          {
+            "action": "next",
+            "at": 0.1
+          },
+          {
+            "action": "state"
+          },
+          {
+            "action": "read",
+            "at": 0.5,
+            "id": "long",
+            "text": "Dear all"
+          },
+          {
+            "action": "next",
+            "at": 0.5
+          },
+          {
+            "action": "next",
+            "at": 0.5
+          },
+          {
+            "action": "state"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "item": null,
+          "kind": "next"
+        },
+        {
+          "isEmpty": false,
+          "isHeldUp": true,
+          "kind": "state",
+          "utterances": [
+            "long",
+            "short"
+          ]
+        },
+        {
+          "item": {
+            "id": "long",
+            "text": "Dear all"
+          },
+          "kind": "next"
+        },
+        {
+          "item": {
+            "id": "short",
+            "text": "thanks"
+          },
+          "kind": "next"
+        },
+        {
+          "isEmpty": true,
+          "isHeldUp": false,
+          "kind": "state",
+          "utterances": []
+        }
+      ]
+    },
+    {
+      "name": "seq-patience-bypass",
+      "input": {
+        "op": "sequence",
+        "steps": [
+          {
+            "action": "add",
+            "id": "stuck"
+          },
+          {
+            "action": "add",
+            "id": "next"
+          },
+          {
+            "action": "read",
+            "at": 0,
+            "id": "next",
+            "text": "what time is it"
+          },
+          {
+            "action": "next",
+            "at": 2.9
+          },
+          {
+            "action": "next",
+            "at": 3
+          },
+          {
+            "action": "state"
+          },
+          {
+            "action": "read",
+            "at": 9,
+            "id": "stuck",
+            "text": "open Notes"
+          },
+          {
+            "action": "next",
+            "at": 9
+          },
+          {
+            "action": "state"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "item": null,
+          "kind": "next"
+        },
+        {
+          "item": {
+            "id": "next",
+            "text": "what time is it"
+          },
+          "kind": "next"
+        },
+        {
+          "isEmpty": false,
+          "isHeldUp": false,
+          "kind": "state",
+          "utterances": [
+            "stuck"
+          ]
+        },
+        {
+          "item": {
+            "id": "stuck",
+            "text": "open Notes"
+          },
+          "kind": "next"
+        },
+        {
+          "isEmpty": true,
+          "isHeldUp": false,
+          "kind": "state",
+          "utterances": []
+        }
+      ]
+    },
+    {
+      "name": "seq-taken-back-stays-taken-back",
+      "input": {
+        "op": "sequence",
+        "steps": [
+          {
+            "action": "add",
+            "id": "req"
+          },
+          {
+            "action": "add",
+            "id": "dict"
+          },
+          {
+            "action": "remove",
+            "ids": [
+              "req"
+            ]
+          },
+          {
+            "action": "read",
+            "at": 0,
+            "id": "req",
+            "text": "delete it"
+          },
+          {
+            "action": "next",
+            "at": 0
+          },
+          {
+            "action": "read",
+            "at": 0,
+            "id": "dict",
+            "text": "Hello"
+          },
+          {
+            "action": "next",
+            "at": 0
+          },
+          {
+            "action": "add",
+            "id": "req"
+          },
+          {
+            "action": "add",
+            "id": "dict"
+          },
+          {
+            "action": "remove",
+            "ids": null
+          },
+          {
+            "action": "state"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "ids": [
+            "req"
+          ],
+          "kind": "removed"
+        },
+        {
+          "item": null,
+          "kind": "next"
+        },
+        {
+          "item": {
+            "id": "dict",
+            "text": "Hello"
+          },
+          "kind": "next"
+        },
+        {
+          "ids": [
+            "req",
+            "dict"
+          ],
+          "kind": "removed"
+        },
+        {
+          "isEmpty": true,
+          "isHeldUp": false,
+          "kind": "state",
+          "utterances": []
+        }
+      ]
+    },
+    {
+      "name": "seq-added-twice-kept-once",
+      "input": {
+        "op": "sequence",
+        "steps": [
+          {
+            "action": "add",
+            "id": "u1"
+          },
+          {
+            "action": "read",
+            "at": 0,
+            "id": "u1",
+            "text": "yes"
+          },
+          {
+            "action": "add",
+            "id": "u1"
+          },
+          {
+            "action": "state"
+          },
+          {
+            "action": "next",
+            "at": 0
+          },
+          {
+            "action": "next",
+            "at": 0
+          }
+        ]
+      },
+      "expected": [
+        {
+          "isEmpty": false,
+          "isHeldUp": true,
+          "kind": "state",
+          "utterances": [
+            "u1"
+          ]
+        },
+        {
+          "item": {
+            "id": "u1",
+            "text": "yes"
+          },
+          "kind": "next"
+        },
+        {
+          "item": null,
+          "kind": "next"
+        }
+      ]
+    },
+    {
+      "name": "seq-empty-queue-next",
+      "input": {
+        "op": "sequence",
+        "steps": [
+          {
+            "action": "state"
+          },
+          {
+            "action": "next",
+            "at": 0
+          }
+        ]
+      },
+      "expected": [
+        {
+          "isEmpty": true,
+          "isHeldUp": false,
+          "kind": "state",
+          "utterances": []
+        },
+        {
+          "item": null,
+          "kind": "next"
+        }
+      ]
+    },
+    {
+      "name": "seq-empty-queue-remove-all",
+      "input": {
+        "op": "sequence",
+        "steps": [
+          {
+            "action": "remove",
+            "ids": null
+          },
+          {
+            "action": "state"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "ids": [],
+          "kind": "removed"
+        },
+        {
+          "isEmpty": true,
+          "isHeldUp": false,
+          "kind": "state",
+          "utterances": []
+        }
+      ]
+    },
+    {
+      "name": "seq-read-unknown-id-ignored",
+      "input": {
+        "op": "sequence",
+        "steps": [
+          {
+            "action": "read",
+            "at": 0,
+            "id": "ghost",
+            "text": "hello"
+          },
+          {
+            "action": "state"
+          },
+          {
+            "action": "next",
+            "at": 10
+          }
+        ]
+      },
+      "expected": [
+        {
+          "isEmpty": true,
+          "isHeldUp": false,
+          "kind": "state",
+          "utterances": []
+        },
+        {
+          "item": null,
+          "kind": "next"
+        }
+      ]
+    },
+    {
+      "name": "seq-empty-string-is-valid-read",
+      "input": {
+        "op": "sequence",
+        "steps": [
+          {
+            "action": "add",
+            "id": "u1"
+          },
+          {
+            "action": "read",
+            "at": 0,
+            "id": "u1",
+            "text": ""
+          },
+          {
+            "action": "state"
+          },
+          {
+            "action": "next",
+            "at": 0
+          }
+        ]
+      },
+      "expected": [
+        {
+          "isEmpty": false,
+          "isHeldUp": true,
+          "kind": "state",
+          "utterances": [
+            "u1"
+          ]
+        },
+        {
+          "item": {
+            "id": "u1",
+            "text": ""
+          },
+          "kind": "next"
+        }
+      ]
+    },
+    {
+      "name": "seq-unicode-text-preserved",
+      "input": {
+        "op": "sequence",
+        "steps": [
+          {
+            "action": "add",
+            "id": "u1"
+          },
+          {
+            "action": "read",
+            "at": 0,
+            "id": "u1",
+            "text": "Café’s 日本語 👍"
+          },
+          {
+            "action": "next",
+            "at": 0
+          }
+        ]
+      },
+      "expected": [
+        {
+          "item": {
+            "id": "u1",
+            "text": "Café’s 日本語 👍"
+          },
+          "kind": "next"
+        }
+      ]
+    },
+    {
+      "name": "seq-reread-overwrites-text-and-time",
+      "input": {
+        "op": "sequence",
+        "steps": [
+          {
+            "action": "add",
+            "id": "u1"
+          },
+          {
+            "action": "add",
+            "id": "u2"
+          },
+          {
+            "action": "read",
+            "at": 0,
+            "id": "u2",
+            "text": "first"
+          },
+          {
+            "action": "read",
+            "at": 2,
+            "id": "u2",
+            "text": "second"
+          },
+          {
+            "action": "next",
+            "at": 3
+          },
+          {
+            "action": "next",
+            "at": 5
+          }
+        ]
+      },
+      "expected": [
+        {
+          "item": null,
+          "kind": "next"
+        },
+        {
+          "item": {
+            "id": "u2",
+            "text": "second"
+          },
+          "kind": "next"
+        }
+      ]
+    },
+    {
+      "name": "seq-patience-just-below-2-999",
+      "input": {
+        "op": "sequence",
+        "steps": [
+          {
+            "action": "add",
+            "id": "u1"
+          },
+          {
+            "action": "add",
+            "id": "u2"
+          },
+          {
+            "action": "read",
+            "at": 10,
+            "id": "u2",
+            "text": "wait"
+          },
+          {
+            "action": "next",
+            "at": 12.999
+          }
+        ]
+      },
+      "expected": [
+        {
+          "item": null,
+          "kind": "next"
+        }
+      ]
+    },
+    {
+      "name": "seq-patience-exact-3-0",
+      "input": {
+        "op": "sequence",
+        "steps": [
+          {
+            "action": "add",
+            "id": "u1"
+          },
+          {
+            "action": "add",
+            "id": "u2"
+          },
+          {
+            "action": "read",
+            "at": 10,
+            "id": "u2",
+            "text": "go"
+          },
+          {
+            "action": "next",
+            "at": 13
+          }
+        ]
+      },
+      "expected": [
+        {
+          "item": {
+            "id": "u2",
+            "text": "go"
+          },
+          "kind": "next"
+        }
+      ]
+    },
+    {
+      "name": "seq-three-reverse-read-order",
+      "input": {
+        "op": "sequence",
+        "steps": [
+          {
+            "action": "add",
+            "id": "a"
+          },
+          {
+            "action": "add",
+            "id": "b"
+          },
+          {
+            "action": "add",
+            "id": "c"
+          },
+          {
+            "action": "read",
+            "at": 0,
+            "id": "c",
+            "text": "third"
+          },
+          {
+            "action": "read",
+            "at": 1,
+            "id": "b",
+            "text": "second"
+          },
+          {
+            "action": "next",
+            "at": 2
+          },
+          {
+            "action": "read",
+            "at": 2,
+            "id": "a",
+            "text": "first"
+          },
+          {
+            "action": "next",
+            "at": 2
+          },
+          {
+            "action": "next",
+            "at": 2
+          },
+          {
+            "action": "next",
+            "at": 2
+          }
+        ]
+      },
+      "expected": [
+        {
+          "item": null,
+          "kind": "next"
+        },
+        {
+          "item": {
+            "id": "a",
+            "text": "first"
+          },
+          "kind": "next"
+        },
+        {
+          "item": {
+            "id": "b",
+            "text": "second"
+          },
+          "kind": "next"
+        },
+        {
+          "item": {
+            "id": "c",
+            "text": "third"
+          },
+          "kind": "next"
+        }
+      ]
+    },
+    {
+      "name": "seq-three-c-expires-before-b",
+      "input": {
+        "op": "sequence",
+        "steps": [
+          {
+            "action": "add",
+            "id": "a"
+          },
+          {
+            "action": "add",
+            "id": "b"
+          },
+          {
+            "action": "add",
+            "id": "c"
+          },
+          {
+            "action": "read",
+            "at": 0,
+            "id": "c",
+            "text": "third"
+          },
+          {
+            "action": "read",
+            "at": 2,
+            "id": "b",
+            "text": "second"
+          },
+          {
+            "action": "next",
+            "at": 3
+          },
+          {
+            "action": "state"
+          },
+          {
+            "action": "next",
+            "at": 4
+          },
+          {
+            "action": "next",
+            "at": 5
+          }
+        ]
+      },
+      "expected": [
+        {
+          "item": {
+            "id": "c",
+            "text": "third"
+          },
+          "kind": "next"
+        },
+        {
+          "isEmpty": false,
+          "isHeldUp": true,
+          "kind": "state",
+          "utterances": [
+            "a",
+            "b"
+          ]
+        },
+        {
+          "item": null,
+          "kind": "next"
+        },
+        {
+          "item": {
+            "id": "b",
+            "text": "second"
+          },
+          "kind": "next"
+        }
+      ]
+    },
+    {
+      "name": "seq-three-both-expired-takes-earlier-index",
+      "input": {
+        "op": "sequence",
+        "steps": [
+          {
+            "action": "add",
+            "id": "a"
+          },
+          {
+            "action": "add",
+            "id": "b"
+          },
+          {
+            "action": "add",
+            "id": "c"
+          },
+          {
+            "action": "read",
+            "at": 0,
+            "id": "b",
+            "text": "second"
+          },
+          {
+            "action": "read",
+            "at": 0,
+            "id": "c",
+            "text": "third"
+          },
+          {
+            "action": "next",
+            "at": 4
+          },
+          {
+            "action": "next",
+            "at": 4
+          },
+          {
+            "action": "state"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "item": {
+            "id": "b",
+            "text": "second"
+          },
+          "kind": "next"
+        },
+        {
+          "item": {
+            "id": "c",
+            "text": "third"
+          },
+          "kind": "next"
+        },
+        {
+          "isEmpty": false,
+          "isHeldUp": false,
+          "kind": "state",
+          "utterances": [
+            "a"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "seq-remove-head-unblocks-second",
+      "input": {
+        "op": "sequence",
+        "steps": [
+          {
+            "action": "add",
+            "id": "a"
+          },
+          {
+            "action": "add",
+            "id": "b"
+          },
+          {
+            "action": "read",
+            "at": 0,
+            "id": "b",
+            "text": "ready"
+          },
+          {
+            "action": "next",
+            "at": 0
+          },
+          {
+            "action": "remove",
+            "ids": [
+              "a"
+            ]
+          },
+          {
+            "action": "next",
+            "at": 0
+          }
+        ]
+      },
+      "expected": [
+        {
+          "item": null,
+          "kind": "next"
+        },
+        {
+          "ids": [
+            "a"
+          ],
+          "kind": "removed"
+        },
+        {
+          "item": {
+            "id": "b",
+            "text": "ready"
+          },
+          "kind": "next"
+        }
+      ]
+    },
+    {
+      "name": "seq-remove-middle-preserves-order",
+      "input": {
+        "op": "sequence",
+        "steps": [
+          {
+            "action": "add",
+            "id": "a"
+          },
+          {
+            "action": "add",
+            "id": "b"
+          },
+          {
+            "action": "add",
+            "id": "c"
+          },
+          {
+            "action": "remove",
+            "ids": [
+              "b"
+            ]
+          },
+          {
+            "action": "state"
+          },
+          {
+            "action": "read",
+            "at": 0,
+            "id": "a",
+            "text": "one"
+          },
+          {
+            "action": "read",
+            "at": 0,
+            "id": "c",
+            "text": "three"
+          },
+          {
+            "action": "next",
+            "at": 0
+          },
+          {
+            "action": "next",
+            "at": 0
+          }
+        ]
+      },
+      "expected": [
+        {
+          "ids": [
+            "b"
+          ],
+          "kind": "removed"
+        },
+        {
+          "isEmpty": false,
+          "isHeldUp": false,
+          "kind": "state",
+          "utterances": [
+            "a",
+            "c"
+          ]
+        },
+        {
+          "item": {
+            "id": "a",
+            "text": "one"
+          },
+          "kind": "next"
+        },
+        {
+          "item": {
+            "id": "c",
+            "text": "three"
+          },
+          "kind": "next"
+        }
+      ]
+    },
+    {
+      "name": "seq-remove-nonexistent-id",
+      "input": {
+        "op": "sequence",
+        "steps": [
+          {
+            "action": "add",
+            "id": "a"
+          },
+          {
+            "action": "remove",
+            "ids": [
+              "missing"
+            ]
+          },
+          {
+            "action": "state"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "ids": [],
+          "kind": "removed"
+        },
+        {
+          "isEmpty": false,
+          "isHeldUp": false,
+          "kind": "state",
+          "utterances": [
+            "a"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "seq-remove-empty-filter",
+      "input": {
+        "op": "sequence",
+        "steps": [
+          {
+            "action": "add",
+            "id": "a"
+          },
+          {
+            "action": "remove",
+            "ids": []
+          },
+          {
+            "action": "state"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "ids": [],
+          "kind": "removed"
+        },
+        {
+          "isEmpty": false,
+          "isHeldUp": false,
+          "kind": "state",
+          "utterances": [
+            "a"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "seq-readd-after-next",
+      "input": {
+        "op": "sequence",
+        "steps": [
+          {
+            "action": "add",
+            "id": "u1"
+          },
+          {
+            "action": "read",
+            "at": 0,
+            "id": "u1",
+            "text": "first"
+          },
+          {
+            "action": "next",
+            "at": 0
+          },
+          {
+            "action": "add",
+            "id": "u1"
+          },
+          {
+            "action": "next",
+            "at": 0
+          },
+          {
+            "action": "read",
+            "at": 1,
+            "id": "u1",
+            "text": "again"
+          },
+          {
+            "action": "next",
+            "at": 1
+          }
+        ]
+      },
+      "expected": [
+        {
+          "item": {
+            "id": "u1",
+            "text": "first"
+          },
+          "kind": "next"
+        },
+        {
+          "item": null,
+          "kind": "next"
+        },
+        {
+          "item": {
+            "id": "u1",
+            "text": "again"
+          },
+          "kind": "next"
+        }
+      ]
+    },
+    {
+      "name": "seq-readd-after-remove",
+      "input": {
+        "op": "sequence",
+        "steps": [
+          {
+            "action": "add",
+            "id": "u1"
+          },
+          {
+            "action": "read",
+            "at": 0,
+            "id": "u1",
+            "text": "old"
+          },
+          {
+            "action": "remove",
+            "ids": [
+              "u1"
+            ]
+          },
+          {
+            "action": "add",
+            "id": "u1"
+          },
+          {
+            "action": "state"
+          },
+          {
+            "action": "next",
+            "at": 10
+          }
+        ]
+      },
+      "expected": [
+        {
+          "ids": [
+            "u1"
+          ],
+          "kind": "removed"
+        },
+        {
+          "isEmpty": false,
+          "isHeldUp": false,
+          "kind": "state",
+          "utterances": [
+            "u1"
+          ]
+        },
+        {
+          "item": null,
+          "kind": "next"
+        }
+      ]
+    },
+    {
+      "name": "seq-head-ready-ignores-negative-elapsed",
+      "input": {
+        "op": "sequence",
+        "steps": [
+          {
+            "action": "add",
+            "id": "u1"
+          },
+          {
+            "action": "read",
+            "at": 10,
+            "id": "u1",
+            "text": "now"
+          },
+          {
+            "action": "next",
+            "at": 5
+          }
+        ]
+      },
+      "expected": [
+        {
+          "item": {
+            "id": "u1",
+            "text": "now"
+          },
+          "kind": "next"
+        }
+      ]
+    },
+    {
+      "name": "seq-non-head-negative-elapsed-waits",
+      "input": {
+        "op": "sequence",
+        "steps": [
+          {
+            "action": "add",
+            "id": "u1"
+          },
+          {
+            "action": "add",
+            "id": "u2"
+          },
+          {
+            "action": "read",
+            "at": 10,
+            "id": "u2",
+            "text": "later"
+          },
+          {
+            "action": "next",
+            "at": 5
+          }
+        ]
+      },
+      "expected": [
+        {
+          "item": null,
+          "kind": "next"
+        }
+      ]
+    },
+    {
+      "name": "seq-is-held-up-when-head-ready",
+      "note": "looks wrong: isHeldUp checks entries.contains { $0.text != nil } instead of entries.dropFirst(), so a ready head item with nothing before it reports isHeldUp = true",
+      "input": {
+        "op": "sequence",
+        "steps": [
+          {
+            "action": "add",
+            "id": "u1"
+          },
+          {
+            "action": "state"
+          },
+          {
+            "action": "read",
+            "at": 0,
+            "id": "u1",
+            "text": "ready"
+          },
+          {
+            "action": "state"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "isEmpty": false,
+          "isHeldUp": false,
+          "kind": "state",
+          "utterances": [
+            "u1"
+          ]
+        },
+        {
+          "isEmpty": false,
+          "isHeldUp": true,
+          "kind": "state",
+          "utterances": [
+            "u1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "seq-is-held-up-false-when-all-unread",
+      "input": {
+        "op": "sequence",
+        "steps": [
+          {
+            "action": "add",
+            "id": "u1"
+          },
+          {
+            "action": "add",
+            "id": "u2"
+          },
+          {
+            "action": "state"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "isEmpty": false,
+          "isHeldUp": false,
+          "kind": "state",
+          "utterances": [
+            "u1",
+            "u2"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "seq-remove-multiple-preserves-queue-order",
+      "input": {
+        "op": "sequence",
+        "steps": [
+          {
+            "action": "add",
+            "id": "a"
+          },
+          {
+            "action": "add",
+            "id": "b"
+          },
+          {
+            "action": "add",
+            "id": "c"
+          },
+          {
+            "action": "remove",
+            "ids": [
+              "c",
+              "a"
+            ]
+          },
+          {
+            "action": "state"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "ids": [
+            "a",
+            "c"
+          ],
+          "kind": "removed"
+        },
+        {
+          "isEmpty": false,
+          "isHeldUp": false,
+          "kind": "state",
+          "utterances": [
+            "b"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "seq-head-unblocked-does-not-expire-third",
+      "input": {
+        "op": "sequence",
+        "steps": [
+          {
+            "action": "add",
+            "id": "a"
+          },
+          {
+            "action": "add",
+            "id": "b"
+          },
+          {
+            "action": "add",
+            "id": "c"
+          },
+          {
+            "action": "read",
+            "at": 0,
+            "id": "a",
+            "text": "one"
+          },
+          {
+            "action": "read",
+            "at": 0,
+            "id": "c",
+            "text": "three"
+          },
+          {
+            "action": "next",
+            "at": 1
+          },
+          {
+            "action": "next",
+            "at": 1
+          },
+          {
+            "action": "next",
+            "at": 3
+          }
+        ]
+      },
+      "expected": [
+        {
+          "item": {
+            "id": "a",
+            "text": "one"
+          },
+          "kind": "next"
+        },
+        {
+          "item": null,
+          "kind": "next"
+        },
+        {
+          "item": {
+            "id": "c",
+            "text": "three"
+          },
+          "kind": "next"
+        }
+      ]
+    },
+    {
+      "name": "seq-five-items-fifo",
+      "input": {
+        "op": "sequence",
+        "steps": [
+          {
+            "action": "add",
+            "id": "u1"
+          },
+          {
+            "action": "add",
+            "id": "u2"
+          },
+          {
+            "action": "add",
+            "id": "u3"
+          },
+          {
+            "action": "add",
+            "id": "u4"
+          },
+          {
+            "action": "add",
+            "id": "u5"
+          },
+          {
+            "action": "read",
+            "at": 0,
+            "id": "u5",
+            "text": "5"
+          },
+          {
+            "action": "read",
+            "at": 0,
+            "id": "u4",
+            "text": "4"
+          },
+          {
+            "action": "read",
+            "at": 0,
+            "id": "u3",
+            "text": "3"
+          },
+          {
+            "action": "read",
+            "at": 0,
+            "id": "u2",
+            "text": "2"
+          },
+          {
+            "action": "read",
+            "at": 0,
+            "id": "u1",
+            "text": "1"
+          },
+          {
+            "action": "next",
+            "at": 0
+          },
+          {
+            "action": "next",
+            "at": 0
+          },
+          {
+            "action": "next",
+            "at": 0
+          },
+          {
+            "action": "next",
+            "at": 0
+          },
+          {
+            "action": "next",
+            "at": 0
+          },
+          {
+            "action": "state"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "item": {
+            "id": "u1",
+            "text": "1"
+          },
+          "kind": "next"
+        },
+        {
+          "item": {
+            "id": "u2",
+            "text": "2"
+          },
+          "kind": "next"
+        },
+        {
+          "item": {
+            "id": "u3",
+            "text": "3"
+          },
+          "kind": "next"
+        },
+        {
+          "item": {
+            "id": "u4",
+            "text": "4"
+          },
+          "kind": "next"
+        },
+        {
+          "item": {
+            "id": "u5",
+            "text": "5"
+          },
+          "kind": "next"
+        },
+        {
+          "isEmpty": true,
+          "isHeldUp": false,
+          "kind": "state",
+          "utterances": []
+        }
+      ]
+    },
+    {
+      "name": "seq-long-text-preserved",
+      "input": {
+        "op": "sequence",
+        "steps": [
+          {
+            "action": "add",
+            "id": "u1"
+          },
+          {
+            "action": "read",
+            "at": 0,
+            "id": "u1",
+            "text": "sentence sentence sentence sentence sentence sentence sentence sentence sentence sentence sentence sentence sentence sentence sentence sentence sentence sentence sentence sentence sentence sentence sentence sentence sentence sentence sentence sentence sentence sentence sentence sentence sentence sentence sentence sentence sentence sentence sentence sentence sentence sentence sentence sentence sentence sentence sentence sentence sentence sentence sentence sentence sentence sentence sentence sentence sentence sentence sentence sentence "
+          },
+          {
+            "action": "next",
+            "at": 0
+          }
+        ]
+      },
+      "expected": [
+        {
+          "item": {
+            "id": "u1",
+            "text": "sentence sentence sentence sentence sentence sentence sentence sentence sentence sentence sentence sentence sentence sentence sentence sentence sentence sentence sentence sentence sentence sentence sentence sentence sentence sentence sentence sentence sentence sentence sentence sentence sentence sentence sentence sentence sentence sentence sentence sentence sentence sentence sentence sentence sentence sentence sentence sentence sentence sentence sentence sentence sentence sentence sentence sentence sentence sentence sentence sentence "
+          },
+          "kind": "next"
+        }
+      ]
+    },
+    {
+      "name": "seq-add-dup-unread-preserves-position",
+      "input": {
+        "op": "sequence",
+        "steps": [
+          {
+            "action": "add",
+            "id": "a"
+          },
+          {
+            "action": "add",
+            "id": "b"
+          },
+          {
+            "action": "add",
+            "id": "a"
+          },
+          {
+            "action": "state"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "isEmpty": false,
+          "isHeldUp": false,
+          "kind": "state",
+          "utterances": [
+            "a",
+            "b"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "seq-remove-held-up-clears-flag",
+      "input": {
+        "op": "sequence",
+        "steps": [
+          {
+            "action": "add",
+            "id": "a"
+          },
+          {
+            "action": "add",
+            "id": "b"
+          },
+          {
+            "action": "read",
+            "at": 0,
+            "id": "b",
+            "text": "hi"
+          },
+          {
+            "action": "state"
+          },
+          {
+            "action": "remove",
+            "ids": [
+              "b"
+            ]
+          },
+          {
+            "action": "state"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "isEmpty": false,
+          "isHeldUp": true,
+          "kind": "state",
+          "utterances": [
+            "a",
+            "b"
+          ]
+        },
+        {
+          "ids": [
+            "b"
+          ],
+          "kind": "removed"
+        },
+        {
+          "isEmpty": false,
+          "isHeldUp": false,
+          "kind": "state",
+          "utterances": [
+            "a"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "seq-all-removed-then-next-nil",
+      "input": {
+        "op": "sequence",
+        "steps": [
+          {
+            "action": "add",
+            "id": "a"
+          },
+          {
+            "action": "read",
+            "at": 0,
+            "id": "a",
+            "text": "hi"
+          },
+          {
+            "action": "remove",
+            "ids": null
+          },
+          {
+            "action": "next",
+            "at": 100
+          }
+        ]
+      },
+      "expected": [
+        {
+          "ids": [
+            "a"
+          ],
+          "kind": "removed"
+        },
+        {
+          "item": null,
+          "kind": "next"
+        }
+      ]
+    }
+  ]
+}

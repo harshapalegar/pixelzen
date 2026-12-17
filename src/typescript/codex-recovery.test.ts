@@ -5,9 +5,10 @@
 import { expect, test } from 'bun:test'
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
-import { dirname, join } from 'node:path'
+import { join } from 'node:path'
 import { createInterface } from 'node:readline'
 import { Readable } from 'node:stream'
+import { testHome } from './fixtures/desktop'
 import { isNoActiveTurn, isTransientStartupError, isWarmUpNeeded, TOOLS_FINGERPRINT } from './codex'
 import { IDLE_CONVERSATION_MS } from './constants'
 
@@ -20,15 +21,14 @@ async function spawnBrain({
 }) {
 	const directory = await mkdtemp(join(tmpdir(), 'zen-codex-recovery-'))
 	const calls = join(directory, 'calls')
-	const codex = join(directory, 'codex')
+	const codex = join(directory, 'codex.ts')
 	await mkdir(join(directory, '.pixelzen', 'threads'), { recursive: true })
 	if (setup != null) await setup(directory)
 	await writeFile(codex, codexScript, { mode: 0o755 })
 	const brain = Bun.spawn([process.execPath, join(import.meta.dir, 'index.ts')], {
 		env: {
 			...process.env,
-			PATH: `${dirname(process.execPath)}:/usr/bin:/bin`,
-			HOME: directory,
+			...testHome(directory),
 			ZEN_ENGINE: 'chatgpt',
 			ZEN_CLAUDE_PATH: '/usr/bin/false',
 			ZEN_CODEX_PATH: codex,

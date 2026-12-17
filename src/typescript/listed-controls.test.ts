@@ -23,7 +23,7 @@ test('the app keeps as many lists as the brain', async () => {
 // tests/fixtures/control-list.txt is also what screen-control-tests.swift expects the app to write.
 test("every control of the app's list is read", async () => {
 	forgetLists()
-	const text = (await readFile(join(ROOT, 'tests/fixtures/control-list.txt'), 'utf8')).trimEnd()
+	const text = (await readFile(join(ROOT, 'tests/fixtures/control-list.txt'), 'utf8')).replaceAll('\r\n', '\n').trimEnd()
 	noteControlResult({ action: { name: 'ui_elements' }, text, isError: false })
 	const window = { app: 'Google Chrome', site: 'mail.google.com/mail/u/0/#inbox' }
 	expect(listedWindow()).toEqual(window)

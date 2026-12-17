@@ -3,9 +3,10 @@
 import { expect, test } from 'bun:test'
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
-import { dirname, join } from 'node:path'
+import { join } from 'node:path'
 import { createInterface } from 'node:readline'
 import { Readable } from 'node:stream'
+import { testHome } from './fixtures/desktop'
 
 /** The first one hangs in its turn; the next answers. */
 const FAKE_CODEX = `#!/usr/bin/env bun
@@ -14,7 +15,7 @@ import {appendFileSync, readFileSync} from 'node:fs'
 const say = (m) => console.log(JSON.stringify(m))
 appendFileSync(process.env.TEST_CALLS, process.pid + '\\n')
 const isFirst = readFileSync(process.env.TEST_CALLS, 'utf8').trim().split('\\n').length === 1
-if (isFirst) process.on('SIGTERM', () => {})
+if (isFirst && process.platform !== 'win32') process.on('SIGTERM', () => {})
 for await (const line of createInterface({input:process.stdin})) {
 	const msg=JSON.parse(line)
 	if (msg.id == null) continue
@@ -51,14 +52,13 @@ function isRunning({ pid }: { pid: number }): boolean {
 test('a hung Codex is left behind: what you ask after stopping is answered, and it is gone', async () => {
 	const directory = await mkdtemp(join(tmpdir(), 'zen-hung-'))
 	const calls = join(directory, 'calls')
-	const codex = join(directory, 'codex')
+	const codex = join(directory, 'codex.ts')
 	await mkdir(join(directory, '.pixelzen', 'threads'), { recursive: true })
 	await writeFile(codex, FAKE_CODEX, { mode: 0o755 })
 	const brain = Bun.spawn([process.execPath, join(import.meta.dir, 'index.ts')], {
 		env: {
 			...process.env,
-			PATH: `${dirname(process.execPath)}:/usr/bin:/bin`, // bun runs the fake codex
-			HOME: directory,
+			...testHome(directory),
 			ZEN_ENGINE: 'chatgpt',
 			ZEN_TRUST: 'askForRisky',
 			ZEN_CLAUDE_PATH: '/usr/bin/false',

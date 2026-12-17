@@ -1,0 +1,59 @@
+name: Windows control spike
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ['zen/desktop**']
+    paths:
+      - 'desktop/spikes/windows/**'
+      - '.github/workflows/spike-windows.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: spike-windows-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  control:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: windows-2025
+            host: x86_64-pc-windows-msvc
+          - runner: windows-11-arm
+            host: aarch64-pc-windows-msvc
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: desktop/spikes/windows
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install native stable Rust
+        run: |
+          rustup toolchain install stable-${{ matrix.host }} --profile minimal --component clippy,rustfmt
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          "RUSTUP_TOOLCHAIN=stable-${{ matrix.host }}" >> $env:GITHUB_ENV
+      - run: cargo fmt --check
+      - run: cargo clippy --locked --all-targets -- -D warnings
+      - run: cargo test --locked
+      - name: Exercise Windows controls
+        timeout-minutes: 8
+        run: |
+          cargo run --locked --bin selftest 2>&1 | Tee-Object -FilePath selftest.log
+          exit $LASTEXITCODE
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: control-${{ matrix.runner }}
+          path: |
+            desktop/spikes/windows/results.json
+            desktop/spikes/windows/selftest.log
+            desktop/spikes/windows/window.jpg
+            desktop/spikes/windows/monitor.jpg

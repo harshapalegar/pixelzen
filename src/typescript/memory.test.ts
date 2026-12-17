@@ -1,11 +1,13 @@
 import { afterAll, describe, expect, test } from 'bun:test'
-import { chmod, mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises'
+import { chmod, mkdir, mkdtemp, readdir, readFile, rename, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import {
 	answerStyle,
 	answerStylePrompt,
 	forgetMemory,
+	homeTrash,
+	recycleCommand,
 	memoryFileName,
 	memoryPrompt,
 	memoryTools,
@@ -119,12 +121,19 @@ describe('memory for ChatGPT', () => {
 		await saveMemory({ dir, name: 'One', description: 'first', type: 'user', content: '1' })
 		const index = join(dir, 'MEMORY.md')
 		const before = await readFile(index, 'utf8')
-		await chmod(index, 0o000)
+		const hidden = index + '.saved'
+		if (process.platform === 'win32') {
+			await rename(index, hidden)
+			await mkdir(index)
+		} else await chmod(index, 0o000)
 		try {
 			await expect(saveMemory({ dir, name: 'Two', description: 'second', type: 'user', content: '2' })).rejects.toThrow()
-			await expect(forgetMemory({ dir, file: 'one.md', trash })).rejects.toThrow()
+			await expect(forgetMemory({ platform: 'mac', dir, file: 'one.md', trash })).rejects.toThrow()
 		} finally {
-			await chmod(index, 0o600)
+			if (process.platform === 'win32') {
+				await rm(index, { recursive: true })
+				await rename(hidden, index)
+			} else await chmod(index, 0o600)
 		}
 		expect(await readFile(index, 'utf8')).toBe(before)
 		expect(await readdir(dir)).toEqual(expect.arrayContaining(['one.md']))
@@ -150,7 +159,7 @@ describe('memory for ChatGPT', () => {
 		const index = await readFile(join(dir, 'MEMORY.md'), 'utf8')
 		expect(index).toBe(`- [Coffee](coffee.md) — Takes it black\n- [Memory](${file}) — Likes reminders\n`)
 		for (const spelling of ['memory.md', 'Memory.md', 'MEMORY.md']) {
-			expect(await forgetMemory({ dir, file: spelling, trash })).toBe(false)
+			expect(await forgetMemory({ platform: 'mac', dir, file: spelling, trash })).toBe(false)
 		}
 		expect(await readFile(join(dir, 'MEMORY.md'), 'utf8')).toBe(index)
 	})
@@ -159,7 +168,7 @@ describe('memory for ChatGPT', () => {
 		const { dir, trash } = await folders()
 		await saveMemory({ dir, name: 'One', description: 'first', type: 'user', content: '1' })
 		await saveMemory({ dir, name: 'Two', description: 'second', type: 'user', content: '2' })
-		expect(await forgetMemory({ dir, file: 'one.md', trash })).toBe(true)
+		expect(await forgetMemory({ platform: 'mac', dir, file: 'one.md', trash })).toBe(true)
 		expect(await readdir(dir)).toEqual(expect.not.arrayContaining(['one.md']))
 		expect((await readdir(trash)).some((f) => f.startsWith('one '))).toBe(true)
 		expect(await readFile(join(dir, 'MEMORY.md'), 'utf8')).toBe('- [Two](two.md) — second\n')
@@ -169,7 +178,7 @@ describe('memory for ChatGPT', () => {
 		const { dir, trash } = await folders()
 		await saveMemory({ dir, name: 'Keep', description: 'stays', type: 'user', content: 'k' })
 		for (const file of ['../memory/keep.md', '/etc/hosts', 'MEMORY.md', 'keep.txt', 'missing.md', '']) {
-			expect(await forgetMemory({ dir, file, trash })).toBe(false)
+			expect(await forgetMemory({ platform: 'mac', dir, file, trash })).toBe(false)
 		}
 		expect(await readdir(dir)).toEqual(expect.arrayContaining(['keep.md', 'MEMORY.md']))
 	})
@@ -218,9 +227,9 @@ describe('the answer style, for both engines', () => {
 
 	test('empty goes back to the usual style, and the memory goes to the Trash', async () => {
 		const { dir, trash } = await folders()
-		expect(await saveAnswerStyle({ dir, style: '', trash })).toStartWith('There was no answer style saved')
+		expect(await saveAnswerStyle({ platform: 'mac', dir, style: '', trash })).toStartWith('There was no answer style saved')
 		await saveAnswerStyle({ dir, style: 'Short answers.' })
-		expect(await saveAnswerStyle({ dir, style: '  ', trash })).toBe('Done: back to the usual style.')
+		expect(await saveAnswerStyle({ platform: 'mac', dir, style: '  ', trash })).toBe('Done: back to the usual style.')
 		expect(await answerStyle({ dir })).toBe('')
 		expect(await readFile(join(dir, 'MEMORY.md'), 'utf8')).not.toContain('answer-style.md')
 		expect((await readdir(trash)).some((file) => file.startsWith('answer-style '))).toBe(true)
@@ -263,4 +272,45 @@ describe('the answer style, for both engines', () => {
 		expect(long.length).toBeLessThan(without.length + 1_200)
 		expect(long.trimEnd()).toEndWith('…')
 	})
+})
+
+test('Linux trash records the escaped original path and local deletion date', async () => {
+	const { dir, trash } = await folders()
+	expect(homeTrash({ data: dir })).toBe(join(dir, 'Trash'))
+	expect(homeTrash({ data: 'relative', home: dir })).toBe(join(dir, '.local', 'share', 'Trash'))
+	await mkdir(dir)
+	const file = 'café #1 [draft] %.md'
+	await writeFile(join(dir, file), 'kept')
+	await writeFile(join(dir, 'MEMORY.md'), `- [Draft](${file})\r\n- [Other](other.md)\r\n`)
+	expect(await forgetMemory({ platform: 'linux', dir, file, trash })).toBe(true)
+	const [name] = await readdir(join(trash, 'files'))
+	expect(await readFile(join(trash, 'files', name!), 'utf8')).toBe('kept')
+	const record = await readFile(join(trash, 'info', name + '.trashinfo'), 'utf8')
+	expect(record).toMatch(/^\[Trash Info\]\nPath=.*caf%C3%A9%20%231%20%5Bdraft%5D%20%25.md\nDeletionDate=\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\n$/)
+	expect(decodeURIComponent(record.split('\n')[1]!.slice(5))).toBe(join(dir, file))
+	expect(await readFile(join(dir, 'MEMORY.md'), 'utf8')).toBe('- [Other](other.md)\n')
+})
+
+test('Linux leaves the memory and index when the trash is unavailable', async () => {
+	const { dir, trash } = await folders()
+	await writeFile(trash, 'blocked')
+	const file = await saveMemory({ dir, name: 'One', description: 'first', type: 'user', content: '1' })
+	const before = await readFile(join(dir, 'MEMORY.md'), 'utf8')
+	expect(await forgetMemory({ platform: 'linux', dir, file, trash })).toBe(false)
+	expect(await readFile(join(dir, 'MEMORY.md'), 'utf8')).toBe(before)
+	expect(await readFile(join(dir, file), 'utf8')).toContain('first')
+})
+
+test('Windows uses literal Recycle Bin paths and avoids reserved device names', async () => {
+	const path = String.raw`C:\Users\café\O'Brien $() [1].md`
+	const { cmd, env } = recycleCommand({ path })
+	expect(cmd).toEqual(recycleCommand({ path: 'different.md' }).cmd)
+	expect(cmd.at(-1)).toContain("DeleteFile($env:ZEN_RECYCLE_FILE, 'OnlyErrorDialogs', 'SendToRecycleBin')")
+	expect(env.ZEN_RECYCLE_FILE).toBe(path)
+	expect(memoryFileName({ platform: 'windows', name: 'CON' })).toMatch(/^memory-/)
+	expect(memoryFileName({ platform: 'linux', name: 'CON' })).toBe('con.md')
+	const { dir } = await folders()
+	for (const file of ['..\\other.md', 'C:other.md', 'MEMORY.md', 'missing.md']) {
+		expect(await forgetMemory({ platform: 'windows', dir, file })).toBe(false)
+	}
 })

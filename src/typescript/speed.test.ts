@@ -1,4 +1,5 @@
 // The speed plan's brain pieces: streamed sentences, the quick lane, carry-over, and Zen's own Codex setup.
+import { PLATFORM } from './platform'
 import { describe, expect, test } from 'bun:test'
 import { carryOverNote, exchangesOf, spoken } from './carry-over'
 import { zenOnlyOverrides } from './codex'
@@ -285,7 +286,12 @@ describe('round 2', () => {
 
 	test('both engines are told the fast paths', () => {
 		expect(FAST_PATHS_PROMPT).toContain('ui_elements')
-		expect(FAST_PATHS_PROMPT).toContain('mac_control')
+		expect(FAST_PATHS_PROMPT).toContain(PLATFORM === 'mac' ? 'mac_control' : 'computer_control')
 		expect(FAST_PATHS_PROMPT).toContain('Never')
 	})
+})
+
+test('questions about the desktop need the work lane', () => {
+	expect(isQuickRequest({ platform: 'windows', text: 'What is on my taskbar?' })).toBe(false)
+	expect(isQuickRequest({ platform: 'linux', text: 'Am I using Wayland?' })).toBe(false)
 })

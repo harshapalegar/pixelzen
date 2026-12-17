@@ -5,13 +5,14 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { createInterface } from 'node:readline'
 import { Readable } from 'node:stream'
+import { testHome } from './fixtures/desktop'
 
 test('ChatGPT handles new and resumed requests without starting Claude', async () => {
 	const directory = await mkdtemp(join(tmpdir(), 'zen-routing-'))
 	const calls = join(directory, 'calls')
-	const codex = join(directory, 'codex')
-	const claude = join(directory, 'claude')
-	await writeFile(claude, '#!/bin/sh\ntouch "$HOME/claude-started"\nexit 1\n', {mode:0o755})
+	const codex = join(directory, 'codex.ts')
+	const claude = join(directory, 'claude.ts')
+	await writeFile(claude, `await Bun.write(process.env.HOME + '/claude-started', 'started'); process.exit(1)`, {mode:0o755})
 	await writeFile(codex, `#!/usr/bin/env bun
 import {createInterface} from 'node:readline'
 import {appendFileSync} from 'node:fs'
@@ -37,7 +38,7 @@ for await (const line of createInterface({input:process.stdin})) {
 }
 `, {mode:0o755})
 	const child = Bun.spawn([process.execPath, join(import.meta.dir, 'index.ts')], {
-		env:{...process.env, HOME:directory, ZEN_ENGINE:'chatgpt',ZEN_CLAUDE_PATH:claude, ZEN_CODEX_PATH:codex, TEST_CALLS:calls},
+		env:{...process.env, ...testHome(directory), ZEN_ENGINE:'chatgpt',ZEN_CLAUDE_PATH:claude, ZEN_CODEX_PATH:codex, TEST_CALLS:calls},
 		stdin:'pipe',stdout:'pipe',stderr:'ignore',
 	})
 	try {
@@ -66,7 +67,14 @@ for await (const line of createInterface({input:process.stdin})) {
 		const trace=(await readFile(calls,'utf8')).trim().split('\n').map(s=>JSON.parse(s))
 		expect(trace.find(e=>e.method==='thread/start')?.params.modelProvider).toBe('openai')
 		// The conversation shows up in Threads: a transcript in Claude's shape, listed with its first request.
-		const transcript=(await readFile(join(directory,'.pixelzen','threads','test-thread.jsonl'),'utf8')).trim().split('\n').map(s=>JSON.parse(s))
+		// The last append runs asynchronously after the reply. Wait for the four complete records.
+		const file = join(directory, '.pixelzen', 'threads', 'test-thread.jsonl')
+		let text = ''
+		for (const end = Date.now() + 2000; Date.now() < end; await Bun.sleep(10)) {
+			text = await readFile(file, 'utf8').catch(() => '')
+			if (text.split('\n').length >= 5) break
+		}
+		const transcript = text.trim().split('\n').map((line) => JSON.parse(line))
 		expect(transcript.filter(e=>e.type==='user').map(e=>e.message.content)).toEqual(['First','Second'])
 		expect(transcript.filter(e=>e.type==='assistant').map(e=>e.message.content[0].text)).toEqual(['From Codex. Twice','From Codex. Twice'])
 		// One Codex process for both requests: set up once, the thread started once and never resumed in it.
@@ -84,7 +92,7 @@ for await (const line of createInterface({input:process.stdin})) {
 		child.kill()
 		await child.exited
 		const again = Bun.spawn([process.execPath, join(import.meta.dir, 'index.ts')], {
-			env:{...process.env, HOME:directory, ZEN_ENGINE:'chatgpt',ZEN_CLAUDE_PATH:claude, ZEN_CODEX_PATH:codex, TEST_CALLS:calls},
+			env:{...process.env, ...testHome(directory), ZEN_ENGINE:'chatgpt',ZEN_CLAUDE_PATH:claude, ZEN_CODEX_PATH:codex, TEST_CALLS:calls},
 			stdin:'pipe',stdout:'pipe',stderr:'ignore',
 		})
 		again.stdin.write(JSON.stringify({type:'say',seq:3,text:'Third'})+'\n')

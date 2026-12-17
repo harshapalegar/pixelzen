@@ -5,7 +5,7 @@ import { control, makeControlTools, releaseScreen, resolveControl, resumeControl
 import { taskDynamicTools } from './tasks'
 
 function sketchTool(job: string | null = null) {
-	return makeControlTools({ job }).find((tool) => tool.name === 'sketch')!
+	return makeControlTools({ platform: 'mac', job }).find((tool) => tool.name === 'sketch')!
 }
 
 function firstText(result: { content: { type: string; text?: string }[] }): string {
@@ -121,7 +121,7 @@ test('sketch normalizes arrow from->target, defaults add to false, and bypasses 
 })
 
 test('Codex advertises sketch with its description guidance and updates the tool fingerprint', () => {
-	const native = dynamicToolsFor({ tools: zenTools({ job: null }) })
+	const native = dynamicToolsFor({ tools: zenTools({ platform: 'mac', job: null }) })
 	const sketch = native.find((tool) => tool.name === 'sketch')
 	expect(sketch).toMatchObject({
 		type: 'function',
@@ -158,7 +158,8 @@ test('Codex advertises sketch with its description guidance and updates the tool
 	expect(sketch?.description).toContain('say')
 	const tasks = taskDynamicTools()
 	const previous = [...native.filter((tool) => tool.name !== 'sketch'), ...tasks]
-	expect(TOOLS_FINGERPRINT).toBe(String(Bun.hash(JSON.stringify([...native, ...tasks]))))
+	const current = dynamicToolsFor({ tools: zenTools({ job: null }) })
+	expect(TOOLS_FINGERPRINT).toBe(String(Bun.hash(JSON.stringify([...current, ...tasks]))))
 	expect(TOOLS_FINGERPRINT).not.toBe(String(Bun.hash(JSON.stringify(previous))))
 })
 

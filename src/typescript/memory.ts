@@ -6,11 +6,12 @@
 
 import { tool } from '@anthropic-ai/claude-agent-sdk'
 import { createHash } from 'node:crypto'
-import { mkdir, readFile, rename } from 'node:fs/promises'
+import { lstat, mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises'
 import { homedir } from 'node:os'
-import { basename, join } from 'node:path'
+import { basename, isAbsolute, join, resolve } from 'node:path'
 import { z } from 'zod'
-import { MEMORY_DIR } from './constants'
+import { PLATFORM, type Platform } from './platform'
+import { BIN, MEMORY_DIR } from './constants'
 import { writeWhole } from './files'
 import { cut } from './utils'
 
@@ -25,14 +26,16 @@ function oneLine({ text }: { text: string }): string {
 }
 
 /** "Prefers Chrome for work" → "prefers-chrome-for-work.md". */
-export function memoryFileName({ name }: { name: string }): string {
+export function memoryFileName({ name, platform = PLATFORM }: { name: string; platform?: Platform }): string {
 	const latin = slug({ text: name.toLowerCase().normalize('NFKD').replace(/[^\w\s-]/g, '') })
 	// \w is Latin only: a name in Hindi, Kannada or Chinese came out empty, so all of them were memory.md and each new
 	// one overwrote the last. Their own letters make the file name; a name of symbols alone, a hash of it.
 	const native = slug({ text: name.toLowerCase().normalize('NFC').replace(/[^\p{L}\p{M}\p{N}\s_-]/gu, '') })
 	const file = latin !== '' ? `${latin}.md` : native !== '' ? `${native}.md` : ''
 	// A memory named "Memory" was memory.md: on the Mac's case-insensitive disk, the index itself, which it overwrote.
-	if (file !== '' && !isIndex({ file })) return file
+	// Keep the index reserved even on case-sensitive disks, so the folder can move between systems.
+	const reserved = platform === 'windows' && /^(con|prn|aux|nul|com[1-9]|lpt[1-9])\.md$/i.test(file)
+	if (file !== '' && !reserved && !isIndex({ file })) return file
 	return `memory-${createHash('sha256').update(name).digest('hex').slice(0, 8)}.md`
 }
 
@@ -52,7 +55,7 @@ function slug({ text }: { text: string }): string {
 /** A file's text; empty when there's none. Any other failure is one: an index that can't be read isn't an empty one. */
 async function textOf({ file }: { file: string }): Promise<string> {
 	try {
-		return await readFile(file, 'utf8')
+		return (await readFile(file, 'utf8')).replace(/^\uFEFF/, '').replaceAll('\r\n', '\n')
 	} catch (e) {
 		if ((e as NodeJS.ErrnoException).code === 'ENOENT') return ''
 		throw e
@@ -121,35 +124,77 @@ async function save({ dir = MEMORY_DIR, name, description, type, content }: Memo
 	return file
 }
 
-/**
- * Forgets a memory: its file goes to the Trash (as in Settings → Memory, so it can be put back) and its line leaves
- * MEMORY.md. Only a memory file in the folder, by name: never a path elsewhere, never the index.
- */
-export function forgetMemory(memory: { dir?: string; file: string; trash?: string }): Promise<boolean> {
+// PowerShell parses everything after -Command as code. Only the fixed script goes there, never the path.
+export function recycleCommand({ path }: { path: string }) {
+	const script = `$ErrorActionPreference = 'Stop'
+Add-Type -AssemblyName Microsoft.VisualBasic
+[Microsoft.VisualBasic.FileIO.FileSystem]::DeleteFile($env:ZEN_RECYCLE_FILE, 'OnlyErrorDialogs', 'SendToRecycleBin')
+if ([System.IO.File]::Exists($env:ZEN_RECYCLE_FILE)) { exit 1 }`
+	return {
+		cmd: ['powershell.exe', '-NoProfile', '-NonInteractive', '-Command', script],
+		env: { ...process.env, ZEN_RECYCLE_FILE: path },
+	}
+}
+
+/** Home trash, with a local deletion time and a percent-encoded absolute path (freedesktop Trash specification). */
+export function homeTrash({ data = process.env.XDG_DATA_HOME, home = homedir() } = {}) {
+	return join(data && isAbsolute(data) ? data : join(home, '.local', 'share'), 'Trash')
+}
+
+async function trashOnLinux({ path, trash = homeTrash() }: { path: string; trash?: string }) {
+	const files = join(trash, 'files')
+	const info = join(trash, 'info')
+	for (const dir of [trash, files, info]) await mkdir(dir, { recursive: true, mode: 0o700 })
+	const now = new Date()
+	const local = new Date(now.getTime() - now.getTimezoneOffset() * 60_000).toISOString().slice(0, 19)
+	const encoded = path.split('/').map(encodeURIComponent).join('/')
+	// The info file reserves the name before the move. A failed move (including across devices) leaves the source.
+	const name = `${crypto.randomUUID()}.md`
+	const record = join(info, name + '.trashinfo')
+	const text = `[Trash Info]\nPath=${encoded}\nDeletionDate=${local}\n`
+	await writeFile(record, text, { flag: 'wx', mode: 0o600 })
+	try {
+		await rename(path, join(files, name))
+	} catch (error) {
+		await rm(record, { force: true })
+		throw error
+	}
+}
+
+type Forget = { dir?: string; file: string; trash?: string; platform?: Platform }
+
+/** Only a memory file in the folder, by name: never a path elsewhere, never the index. */
+export function forgetMemory(memory: Forget): Promise<boolean> {
 	return inTurn(() => forget(memory))
 }
 
-async function forget({
-	dir = MEMORY_DIR,
-	file,
-	trash = join(homedir(), '.Trash'),
-}: {
-	dir?: string
-	file: string
-	trash?: string
-}): Promise<boolean> {
-	const name = basename(file.trim())
-	if (name !== file.trim() || !name.endsWith('.md') || isIndex({ file: name })) return false
-	const index = await textOf({ file: join(dir, INDEX) })
+async function forget({ dir = MEMORY_DIR, file, trash, platform = PLATFORM }: Forget): Promise<boolean> {
+	const name = file.trim()
+	if (name !== basename(name) || !name.endsWith('.md') || isIndex({ file: name })) return false
+	if (platform === 'windows' && /[\\/:]/.test(name)) return false
+	const path = resolve(dir, name)
+	if (!(await lstat(path).catch(() => null))?.isFile()) return false
+	const indexFile = join(dir, INDEX)
+	const index = await textOf({ file: indexFile })
+	const kept = index.split('\n').filter((line) => line.trim() !== '' && !line.includes(`](${name})`))
+	// If the index can't be written, don't move the memory. If the move fails, restore the index.
+	await writeWhole({ file: indexFile, text: kept.length > 0 ? kept.join('\n') + '\n' : '' })
 	try {
-		await mkdir(trash, { recursive: true })
-		await rename(join(dir, name), join(trash, `${name.slice(0, -3)} ${Date.now()}.md`))
+		if (platform === 'windows') {
+			const child = Bun.spawn({ ...recycleCommand({ path }), stdout: 'ignore', stderr: 'ignore' })
+			if (await child.exited !== 0) throw new Error('Could not recycle the memory')
+		} else if (platform === 'linux') {
+			await trashOnLinux({ path, trash })
+		} else {
+			const bin = trash ?? join(homedir(), '.Trash')
+			await mkdir(bin, { recursive: true })
+			await rename(path, join(bin, `${name.slice(0, -3)} ${Date.now()}.md`))
+		}
+		return true
 	} catch {
+		await writeWhole({ file: indexFile, text: index })
 		return false
 	}
-	const kept = index.split('\n').filter((line) => line.trim() !== '' && !line.includes(`](${name})`))
-	await writeWhole({ file: join(dir, INDEX), text: kept.length > 0 ? kept.join('\n') + '\n' : '' })
-	return true
 }
 
 /** What ChatGPT is told about its memory, with the index as it is now. */
@@ -196,7 +241,9 @@ export async function saveAnswerStyle({
 	dir = MEMORY_DIR,
 	style,
 	trash,
+	platform = PLATFORM,
 }: {
+	platform?: Platform
 	dir?: string
 	style: string
 	trash?: string
@@ -204,7 +251,7 @@ export async function saveAnswerStyle({
 	const text = style.trim()
 	if (text === '') {
 		const file = await fileFor({ dir, name: ANSWER_STYLE })
-		return (await forgetMemory({ dir, file, trash }))
+		return (await forgetMemory({ dir, file, trash, platform }))
 			? 'Done: back to the usual style.'
 			: 'There was no answer style saved: the usual style it is.'
 	}
@@ -261,7 +308,7 @@ export const memoryTools = [
 	),
 	tool(
 		'forget',
-		'Forget a saved memory, by its file name from MEMORY.md. It goes to the Trash.',
+		`Forget a saved memory, by its file name from MEMORY.md. It goes to the ${BIN[PLATFORM]}.`,
 		{ file: z.string().min(1).describe('The file name, e.g. "prefers-chrome.md"') },
 		async ({ file }) => {
 			const isForgotten = await forgetMemory({ file })

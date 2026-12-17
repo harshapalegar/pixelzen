@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { createInterface } from 'node:readline'
 import { Readable } from 'node:stream'
+import { testHome } from './fixtures/desktop'
 
 const CODEX = `#!/usr/bin/env bun
 import {createInterface} from 'node:readline'
@@ -73,13 +74,13 @@ async function run({
 }) {
 	const directory = await mkdtemp(join(tmpdir(), 'zen-steer-'))
 	const calls = join(directory, 'calls')
-	const codex = join(directory, 'codex')
+	const codex = join(directory, 'codex.ts')
 	await mkdir(join(directory, '.pixelzen', 'threads'), { recursive: true })
 	await writeFile(codex, CODEX, { mode: 0o755 })
 	const brain = Bun.spawn([process.execPath, join(import.meta.dir, 'index.ts')], {
 		env: {
 			...process.env,
-			HOME: directory,
+			...testHome(directory),
 			ZEN_ENGINE: 'chatgpt',
 			ZEN_CLAUDE_PATH: '/usr/bin/false',
 			ZEN_CODEX_PATH: codex,

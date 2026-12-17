@@ -5,7 +5,7 @@ import { makeControlTools } from './control'
 import { forTheUser } from './speech-stream'
 
 function schema(name: string): z.ZodType {
-	const tool = makeControlTools({ job: null }).find((t) => t.name === name)
+	const tool = makeControlTools({ platform: 'mac', job: null }).find((t) => t.name === name)
 	if (tool == null) throw new Error(`no tool ${name}`)
 	return z.object(tool.inputSchema) as unknown as z.ZodType
 }

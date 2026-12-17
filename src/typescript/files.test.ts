@@ -21,15 +21,15 @@ test('a whole file is written, private when new, its permissions kept when not',
 	const dir = await folder()
 	const file = join(dir, 'index.md')
 	await writeWhole({ file, text: 'one' })
-	expect((await stat(file)).mode & 0o777).toBe(0o600)
-	await chmod(file, 0o644)
+	if (process.platform !== 'win32') expect((await stat(file)).mode & 0o777).toBe(0o600)
+	if (process.platform !== 'win32') await chmod(file, 0o644)
 	await writeWhole({ file, text: 'two' })
 	expect(await readFile(file, 'utf8')).toBe('two')
-	expect((await stat(file)).mode & 0o777).toBe(0o644)
+	if (process.platform !== 'win32') expect((await stat(file)).mode & 0o777).toBe(0o644)
 	expect(await readdir(dir)).toEqual(['index.md'])
 })
 
-test("a file that can't be written keeps what it held", async () => {
+test.skipIf(process.platform === 'win32')("a file in a read-only folder keeps its contents (requires POSIX directory modes)", async () => {
 	const dir = await folder()
 	const file = join(dir, 'index.md')
 	await writeWhole({ file, text: 'everything Zen remembers' })
@@ -61,7 +61,7 @@ test('each line starts on its own, also after one cut short', async () => {
 	const file = join(await folder(), 'threads.jsonl')
 	await appendLines({ file, lines: [{ id: 1 }, { id: 2 }] })
 	expect(await readFile(file, 'utf8')).toBe('{"id":1}\n{"id":2}\n')
-	expect((await stat(file)).mode & 0o777).toBe(0o600)
+	if (process.platform !== 'win32') expect((await stat(file)).mode & 0o777).toBe(0o600)
 	await writeFile(file, '{"id":1}\n{"id":2,"te')
 	await appendLines({ file, lines: [{ id: 3 }] })
 	await appendLines({ file, lines: [{ id: 4 }] })

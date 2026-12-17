@@ -2,20 +2,21 @@
 
 import { createSdkMcpServer, tool } from '@anthropic-ai/claude-agent-sdk'
 import { z } from 'zod'
-import { SCREEN_MODE } from './constants'
-import { control, makeControlTools } from './control'
+import { COMPUTER, SCREEN_MODE } from './constants'
+import { availableControls, control, makeControlTools, type ControlOptions } from './control'
+import { PLATFORM } from './platform'
 import { answerStyleTool } from './memory'
 
 const makeLookAtScreen = ({
 	job,
+	platform = PLATFORM,
 	onScreen,
-}: {
-	job: string | null
+}: ControlOptions & {
 	onScreen: (event: { reason: string }) => void
 }) =>
 	tool(
 		'look_at_screen',
-		'See what the user is looking at on their Mac right now: returns a screenshot with app and window context. ' +
+		`See what the user is looking at on their ${COMPUTER[platform]} right now: returns a screenshot with app and window context. ` +
 			"Use it when the request refers to something on screen or needs visual context. Prefer scope 'window' (the frontmost window); use 'screen' for the whole display.",
 		{
 			reason: z.string().describe('A few words on why you need to look, shown to the user'),
@@ -41,6 +42,7 @@ const ALWAYS_LOADED = new Set([
 	'read_text',
 	'read_document',
 	'mac_control',
+	'computer_control',
 	'screenshot',
 	'left_click',
 	'type',
@@ -56,22 +58,27 @@ function loadedUpFront<T extends { name: string; _meta?: Record<string, unknown>
 /** Zen's own tools. An SDK MCP server serves one query at a time, so each conversation makes its own. */
 export function makeZenTools({
 	job,
+	platform = PLATFORM,
+	capabilities,
 	onScreen,
 	extraTools,
-}: {
+}: ControlOptions & {
 	/** The task they're for, or null for the conversation. */
 	job: string | null
 	onScreen: (event: { reason: string }) => void
 	/** The thread's task tools. */
 	extraTools: ReturnType<typeof tool<any>>[]
 }) {
+	const look = availableControls({ platform, capabilities })('look_at_screen')
+		? [makeLookAtScreen({ job, platform, onScreen })]
+		: []
 	const server = createSdkMcpServer({
 		name: 'zen',
 		version: '1.0.0',
 		tools: [
 			...(SCREEN_MODE === 'off'
 				? []
-				: [makeLookAtScreen({ job, onScreen }), ...makeControlTools({ job })].map(loadedUpFront)),
+				: [...look, ...makeControlTools({ job, platform, capabilities })].map(loadedUpFront)),
 			// How the user wants answers, kept in the memory both engines share (memory.ts).
 			loadedUpFront(answerStyleTool),
 			...extraTools,

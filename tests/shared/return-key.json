@@ -1,0 +1,512 @@
+{
+  "about": "ReturnKey confirm-card focus/timeout/read-time guards and follow-up typing guard.",
+  "source": "src/swift/app/return-key.swift",
+  "cases": [
+    {
+      "name": "answers-while-waiting-equal-hands",
+      "input": {
+        "cardAt": [],
+        "handsOnAt": 10,
+        "movedAt": null,
+        "now": 14,
+        "op": "answersCard",
+        "withZenAt": [
+          10
+        ]
+      },
+      "expected": true
+    },
+    {
+      "name": "answers-while-waiting-earlier-hands",
+      "input": {
+        "cardAt": [],
+        "handsOnAt": 3,
+        "movedAt": null,
+        "now": 14,
+        "op": "answersCard",
+        "withZenAt": [
+          10
+        ]
+      },
+      "expected": true
+    },
+    {
+      "name": "answers-false-hands-after-zen",
+      "input": {
+        "cardAt": [],
+        "handsOnAt": 10.5,
+        "movedAt": null,
+        "now": 14,
+        "op": "answersCard",
+        "withZenAt": [
+          10
+        ]
+      },
+      "expected": false
+    },
+    {
+      "name": "answers-false-hands-tiny-after-zen",
+      "input": {
+        "cardAt": [],
+        "handsOnAt": 10.001,
+        "movedAt": null,
+        "now": 14,
+        "op": "answersCard",
+        "withZenAt": [
+          10
+        ]
+      },
+      "expected": false
+    },
+    {
+      "name": "answers-false-never-with-zen",
+      "input": {
+        "cardAt": [],
+        "handsOnAt": 1,
+        "movedAt": null,
+        "now": 14,
+        "op": "answersCard",
+        "withZenAt": []
+      },
+      "expected": false
+    },
+    {
+      "name": "answers-moved-before-card-allowed",
+      "input": {
+        "cardAt": [
+          12
+        ],
+        "handsOnAt": 10,
+        "movedAt": 11,
+        "now": 14,
+        "op": "answersCard",
+        "withZenAt": [
+          10
+        ]
+      },
+      "expected": true
+    },
+    {
+      "name": "answers-moved-equal-card-allowed",
+      "input": {
+        "cardAt": [
+          12
+        ],
+        "handsOnAt": 10,
+        "movedAt": 12,
+        "now": 14,
+        "op": "answersCard",
+        "withZenAt": [
+          10
+        ]
+      },
+      "expected": true
+    },
+    {
+      "name": "answers-moved-after-card-blocked",
+      "input": {
+        "cardAt": [
+          12
+        ],
+        "handsOnAt": 10,
+        "movedAt": 13,
+        "now": 14,
+        "op": "answersCard",
+        "withZenAt": [
+          10
+        ]
+      },
+      "expected": false
+    },
+    {
+      "name": "answers-moved-tiny-after-card-blocked",
+      "input": {
+        "cardAt": [
+          12
+        ],
+        "handsOnAt": 10,
+        "movedAt": 12.001,
+        "now": 14,
+        "op": "answersCard",
+        "withZenAt": [
+          10
+        ]
+      },
+      "expected": false
+    },
+    {
+      "name": "answers-second-card-after-move-allowed",
+      "input": {
+        "cardAt": [
+          12,
+          15
+        ],
+        "handsOnAt": 10,
+        "movedAt": 13,
+        "now": 16,
+        "op": "answersCard",
+        "withZenAt": [
+          10
+        ]
+      },
+      "expected": true
+    },
+    {
+      "name": "answers-card-timestamp-can-decrease",
+      "input": {
+        "cardAt": [
+          15,
+          12
+        ],
+        "handsOnAt": 10,
+        "movedAt": 13,
+        "now": 16,
+        "op": "answersCard",
+        "withZenAt": [
+          10
+        ]
+      },
+      "expected": false
+    },
+    {
+      "name": "answers-wait-119s-allowed",
+      "input": {
+        "cardAt": [],
+        "handsOnAt": 0,
+        "movedAt": null,
+        "now": 119,
+        "op": "answersCard",
+        "withZenAt": [
+          0
+        ]
+      },
+      "expected": true
+    },
+    {
+      "name": "answers-wait-119-999s-allowed",
+      "input": {
+        "cardAt": [],
+        "handsOnAt": 0,
+        "movedAt": null,
+        "now": 119.999,
+        "op": "answersCard",
+        "withZenAt": [
+          0
+        ]
+      },
+      "expected": true
+    },
+    {
+      "name": "answers-wait-120s-expired",
+      "input": {
+        "cardAt": [],
+        "handsOnAt": 0,
+        "movedAt": null,
+        "now": 120,
+        "op": "answersCard",
+        "withZenAt": [
+          0
+        ]
+      },
+      "expected": false
+    },
+    {
+      "name": "answers-wait-121s-expired",
+      "input": {
+        "cardAt": [],
+        "handsOnAt": 0,
+        "movedAt": null,
+        "now": 121,
+        "op": "answersCard",
+        "withZenAt": [
+          0
+        ]
+      },
+      "expected": false
+    },
+    {
+      "name": "answers-monotonic-with-zen-advances",
+      "input": {
+        "cardAt": [],
+        "handsOnAt": 20,
+        "movedAt": null,
+        "now": 21,
+        "op": "answersCard",
+        "withZenAt": [
+          0,
+          20
+        ]
+      },
+      "expected": true
+    },
+    {
+      "name": "answers-monotonic-with-zen-never-recedes",
+      "input": {
+        "cardAt": [],
+        "handsOnAt": 20,
+        "movedAt": null,
+        "now": 21,
+        "op": "answersCard",
+        "withZenAt": [
+          0,
+          20,
+          5
+        ]
+      },
+      "expected": true
+    },
+    {
+      "name": "answers-monotonic-wait-uses-max",
+      "input": {
+        "cardAt": [],
+        "handsOnAt": 15,
+        "movedAt": null,
+        "now": 130,
+        "op": "answersCard",
+        "withZenAt": [
+          20,
+          5
+        ]
+      },
+      "expected": true
+    },
+    {
+      "name": "answers-moved-with-no-card-blocked",
+      "input": {
+        "cardAt": [],
+        "handsOnAt": 10,
+        "movedAt": 10,
+        "now": 14,
+        "op": "answersCard",
+        "withZenAt": [
+          10
+        ]
+      },
+      "expected": false
+    },
+    {
+      "name": "answers-now-equal-with-zen",
+      "input": {
+        "cardAt": [
+          10
+        ],
+        "handsOnAt": 10,
+        "movedAt": 10,
+        "now": 10,
+        "op": "answersCard",
+        "withZenAt": [
+          10
+        ]
+      },
+      "expected": true
+    },
+    {
+      "name": "answers-now-before-with-zen-clock-skew",
+      "input": {
+        "cardAt": [
+          10
+        ],
+        "handsOnAt": 10,
+        "movedAt": null,
+        "now": 5,
+        "op": "answersCard",
+        "withZenAt": [
+          10
+        ]
+      },
+      "expected": true
+    },
+    {
+      "name": "answers-negative-timestamps",
+      "input": {
+        "cardAt": [
+          -95
+        ],
+        "handsOnAt": -100,
+        "movedAt": -96,
+        "now": -10,
+        "op": "answersCard",
+        "withZenAt": [
+          -100
+        ]
+      },
+      "expected": true
+    },
+    {
+      "name": "answers-large-timestamps",
+      "input": {
+        "cardAt": [
+          1000001
+        ],
+        "handsOnAt": 999999,
+        "movedAt": 1000000,
+        "now": 1000119,
+        "op": "answersCard",
+        "withZenAt": [
+          1000000
+        ]
+      },
+      "expected": true
+    },
+    {
+      "name": "answers-both-hands-and-moved-violated",
+      "input": {
+        "cardAt": [
+          12
+        ],
+        "handsOnAt": 11,
+        "movedAt": 13,
+        "now": 14,
+        "op": "answersCard",
+        "withZenAt": [
+          10
+        ]
+      },
+      "expected": false
+    },
+    {
+      "name": "read-0-1s-too-soon",
+      "input": {
+        "cardAt": 20,
+        "now": 20.1,
+        "op": "hasBeenRead"
+      },
+      "expected": false
+    },
+    {
+      "name": "read-0-59s-too-soon",
+      "input": {
+        "cardAt": 20,
+        "now": 20.59,
+        "op": "hasBeenRead"
+      },
+      "expected": false
+    },
+    {
+      "name": "read-0-6s-exact-read",
+      "input": {
+        "cardAt": 20,
+        "now": 20.6,
+        "op": "hasBeenRead"
+      },
+      "expected": true
+    },
+    {
+      "name": "read-1-0s-read",
+      "input": {
+        "cardAt": 20,
+        "now": 21,
+        "op": "hasBeenRead"
+      },
+      "expected": true
+    },
+    {
+      "name": "read-0-0s-too-soon",
+      "input": {
+        "cardAt": 20,
+        "now": 20,
+        "op": "hasBeenRead"
+      },
+      "expected": false
+    },
+    {
+      "name": "read-before-card-too-soon",
+      "input": {
+        "cardAt": 20,
+        "now": 19,
+        "op": "hasBeenRead"
+      },
+      "expected": false
+    },
+    {
+      "name": "read-never-came-up-distant-past",
+      "input": {
+        "cardAt": null,
+        "now": 0,
+        "op": "hasBeenRead"
+      },
+      "expected": true
+    },
+    {
+      "name": "read-negative-times-exact",
+      "input": {
+        "cardAt": -10,
+        "now": -9.4,
+        "op": "hasBeenRead"
+      },
+      "expected": true
+    },
+    {
+      "name": "followup-hands-1s-before-blocked",
+      "input": {
+        "handsOnAt": 9,
+        "op": "sendsFollowUp",
+        "startedAt": 10
+      },
+      "expected": false
+    },
+    {
+      "name": "followup-hands-after-start-blocked",
+      "input": {
+        "handsOnAt": 11,
+        "op": "sendsFollowUp",
+        "startedAt": 10
+      },
+      "expected": false
+    },
+    {
+      "name": "followup-hands-exact-3s-before-allowed",
+      "input": {
+        "handsOnAt": 7,
+        "op": "sendsFollowUp",
+        "startedAt": 10
+      },
+      "expected": true
+    },
+    {
+      "name": "followup-hands-2-99s-before-blocked",
+      "input": {
+        "handsOnAt": 7.01,
+        "op": "sendsFollowUp",
+        "startedAt": 10
+      },
+      "expected": false
+    },
+    {
+      "name": "followup-hands-3-01s-before-allowed",
+      "input": {
+        "handsOnAt": 6.99,
+        "op": "sendsFollowUp",
+        "startedAt": 10
+      },
+      "expected": true
+    },
+    {
+      "name": "followup-hands-equal-start-blocked",
+      "input": {
+        "handsOnAt": 10,
+        "op": "sendsFollowUp",
+        "startedAt": 10
+      },
+      "expected": false
+    },
+    {
+      "name": "followup-hands-long-before-allowed",
+      "input": {
+        "handsOnAt": -500,
+        "op": "sendsFollowUp",
+        "startedAt": 10
+      },
+      "expected": true
+    },
+    {
+      "name": "followup-negative-start-exact",
+      "input": {
+        "handsOnAt": -13,
+        "op": "sendsFollowUp",
+        "startedAt": -10
+      },
+      "expected": true
+    }
+  ]
+}

@@ -4,7 +4,7 @@ import { control, makeControlTools, releaseScreen, resolveControl, resumeControl
 import { taskDynamicTools } from './tasks'
 
 function pointingTool(job: string | null = null) {
-	return makeControlTools({ job }).find((tool) => tool.name === 'point_at')!
+	return makeControlTools({ platform: 'mac', job }).find((tool) => tool.name === 'point_at')!
 }
 
 test('2a.4 exactly one of element and coordinate is required', async () => {
@@ -63,7 +63,7 @@ test("2a.9 pointing doesn't need the screen lease even when another task is usin
 })
 
 test('2a.10 Codex advertises point_at and replaces threads with the earlier tool fingerprint', () => {
-	const native = dynamicToolsFor({ tools: zenTools({ job: null }) })
+	const native = dynamicToolsFor({ tools: zenTools({ platform: 'mac', job: null }) })
 	const point = native.find((tool) => tool.name === 'point_at')
 	expect(point).toMatchObject({
 		type: 'function',
@@ -80,6 +80,7 @@ test('2a.10 Codex advertises point_at and replaces threads with the earlier tool
 	})
 	const tasks = taskDynamicTools()
 	const previous = [...native.filter((tool) => tool.name !== 'point_at'), ...tasks]
-	expect(TOOLS_FINGERPRINT).toBe(String(Bun.hash(JSON.stringify([...native, ...tasks]))))
+	const current = dynamicToolsFor({ tools: zenTools({ job: null }) })
+	expect(TOOLS_FINGERPRINT).toBe(String(Bun.hash(JSON.stringify([...current, ...tasks]))))
 	expect(TOOLS_FINGERPRINT).not.toBe(String(Bun.hash(JSON.stringify(previous))))
 })

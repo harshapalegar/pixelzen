@@ -1,0 +1,1281 @@
+{
+  "about": "Wake-phrase detection, sentence-start matching, said-alone accent matching, and stripping for Hey Zen.",
+  "source": "src/swift/app/wake-word.swift",
+  "cases": [
+    {
+      "name": "match-hey-zen",
+      "input": {
+        "isRelaxed": false,
+        "op": "match",
+        "text": "Hey Zen"
+      },
+      "expected": ""
+    },
+    {
+      "name": "match-hey-zen-period",
+      "input": {
+        "isRelaxed": false,
+        "op": "match",
+        "text": "Hey Zen."
+      },
+      "expected": ""
+    },
+    {
+      "name": "match-hey-comma-zen-bang",
+      "input": {
+        "isRelaxed": false,
+        "op": "match",
+        "text": "Hey, Zen!"
+      },
+      "expected": ""
+    },
+    {
+      "name": "match-lowercase-with-rest",
+      "input": {
+        "isRelaxed": false,
+        "op": "match",
+        "text": "hey zen what time is it"
+      },
+      "expected": "what time is it"
+    },
+    {
+      "name": "match-hi-zen",
+      "input": {
+        "isRelaxed": false,
+        "op": "match",
+        "text": "Hi Zen, open Notes."
+      },
+      "expected": "open Notes."
+    },
+    {
+      "name": "match-okay-zen",
+      "input": {
+        "isRelaxed": false,
+        "op": "match",
+        "text": "Okay Zen, play some jazz"
+      },
+      "expected": "play some jazz"
+    },
+    {
+      "name": "match-ok-zen",
+      "input": {
+        "isRelaxed": false,
+        "op": "match",
+        "text": "OK, Zen. What's 2 + 2?"
+      },
+      "expected": "What's 2 + 2?"
+    },
+    {
+      "name": "match-filler-um-hey-zen",
+      "input": {
+        "isRelaxed": false,
+        "op": "match",
+        "text": "Um, hey Zen, open Safari"
+      },
+      "expected": "open Safari"
+    },
+    {
+      "name": "match-joined-hazen",
+      "input": {
+        "isRelaxed": false,
+        "op": "match",
+        "text": "Hazen, what's the weather?"
+      },
+      "expected": "what's the weather?"
+    },
+    {
+      "name": "match-hello-zen",
+      "input": {
+        "isRelaxed": false,
+        "op": "match",
+        "text": "Hello Zen"
+      },
+      "expected": ""
+    },
+    {
+      "name": "match-accented-zen",
+      "input": {
+        "isRelaxed": false,
+        "op": "match",
+        "text": "Hey Zén, stop."
+      },
+      "expected": "stop."
+    },
+    {
+      "name": "match-filler-oh-emdash",
+      "input": {
+        "isRelaxed": false,
+        "op": "match",
+        "text": "Oh hey Zen — thanks"
+      },
+      "expected": "thanks"
+    },
+    {
+      "name": "match-misheard-hey-zan",
+      "input": {
+        "isRelaxed": false,
+        "op": "match",
+        "text": "Hey Zan."
+      },
+      "expected": ""
+    },
+    {
+      "name": "match-misheard-hey-san",
+      "input": {
+        "isRelaxed": false,
+        "op": "match",
+        "text": "Hey San, what time is it?"
+      },
+      "expected": "what time is it?"
+    },
+    {
+      "name": "match-misheard-hi-sen",
+      "input": {
+        "isRelaxed": false,
+        "op": "match",
+        "text": "Hi Sen, open Notes"
+      },
+      "expected": "open Notes"
+    },
+    {
+      "name": "match-misheard-hey-zim",
+      "input": {
+        "isRelaxed": false,
+        "op": "match",
+        "text": "Hey Zim, what time is it?"
+      },
+      "expected": "what time is it?"
+    },
+    {
+      "name": "match-misheard-hey-z",
+      "input": {
+        "isRelaxed": false,
+        "op": "match",
+        "text": "Hey Z what time is it?"
+      },
+      "expected": "what time is it?"
+    },
+    {
+      "name": "match-mixed-case",
+      "input": {
+        "isRelaxed": false,
+        "op": "match",
+        "text": "hEy ZeN, OpEn NoTeS"
+      },
+      "expected": "OpEn NoTeS"
+    },
+    {
+      "name": "match-multiple-fillers",
+      "input": {
+        "isRelaxed": false,
+        "op": "match",
+        "text": "Uh, um, hmm, hiya Xen, check battery"
+      },
+      "expected": "check battery"
+    },
+    {
+      "name": "match-joined-okayzen",
+      "input": {
+        "isRelaxed": false,
+        "op": "match",
+        "text": "Okayzen, mute"
+      },
+      "expected": "mute"
+    },
+    {
+      "name": "match-neg-zen-gardens",
+      "input": {
+        "isRelaxed": false,
+        "op": "match",
+        "text": "I love Zen gardens"
+      },
+      "expected": null
+    },
+    {
+      "name": "match-neg-then-send",
+      "input": {
+        "isRelaxed": false,
+        "op": "match",
+        "text": "Then send it"
+      },
+      "expected": null
+    },
+    {
+      "name": "match-neg-hey-jen",
+      "input": {
+        "isRelaxed": false,
+        "op": "match",
+        "text": "Hey Jen, how are you?"
+      },
+      "expected": null
+    },
+    {
+      "name": "match-neg-hey-then",
+      "input": {
+        "isRelaxed": false,
+        "op": "match",
+        "text": "Hey then"
+      },
+      "expected": null
+    },
+    {
+      "name": "match-neg-ben-is-here",
+      "input": {
+        "isRelaxed": false,
+        "op": "match",
+        "text": "Ben is here"
+      },
+      "expected": null
+    },
+    {
+      "name": "match-neg-zen-alone-strict",
+      "input": {
+        "isRelaxed": false,
+        "op": "match",
+        "text": "Zen, open Notes"
+      },
+      "expected": null
+    },
+    {
+      "name": "match-neg-send-to-zen",
+      "input": {
+        "isRelaxed": false,
+        "op": "match",
+        "text": "Send it to Zen"
+      },
+      "expected": null
+    },
+    {
+      "name": "match-neg-empty",
+      "input": {
+        "isRelaxed": false,
+        "op": "match",
+        "text": ""
+      },
+      "expected": null
+    },
+    {
+      "name": "match-neg-punctuation-only",
+      "input": {
+        "isRelaxed": false,
+        "op": "match",
+        "text": "..., !?! —"
+      },
+      "expected": null
+    },
+    {
+      "name": "match-neg-hey-only",
+      "input": {
+        "isRelaxed": false,
+        "op": "match",
+        "text": "Hey"
+      },
+      "expected": null
+    },
+    {
+      "name": "match-neg-zenith",
+      "input": {
+        "isRelaxed": false,
+        "op": "match",
+        "text": "Zenith is a brand"
+      },
+      "expected": null
+    },
+    {
+      "name": "match-neg-mid-sentence",
+      "input": {
+        "isRelaxed": false,
+        "op": "match",
+        "text": "So I said hey Zen to it"
+      },
+      "expected": null
+    },
+    {
+      "name": "match-neg-possessive-straight",
+      "input": {
+        "isRelaxed": false,
+        "op": "match",
+        "text": "Hey Zen's the name"
+      },
+      "expected": null
+    },
+    {
+      "name": "match-possessive-curly",
+      "note": "looks wrong: curly apostrophe U+2019 is not in WakePhrase.tokens regex, so 'Zen’s' splits into 'zen' + 's' and falsely matches (unlike straight apostrophe)",
+      "input": {
+        "isRelaxed": false,
+        "op": "match",
+        "text": "Hey Zen’s the name"
+      },
+      "expected": "s the name"
+    },
+    {
+      "name": "match-neg-the-zen",
+      "input": {
+        "isRelaxed": false,
+        "op": "match",
+        "text": "The zen of it"
+      },
+      "expected": null
+    },
+    {
+      "name": "match-neg-okay-san-francisco",
+      "input": {
+        "isRelaxed": false,
+        "op": "match",
+        "text": "Okay San Francisco it is"
+      },
+      "expected": null
+    },
+    {
+      "name": "match-neg-ok-then",
+      "input": {
+        "isRelaxed": false,
+        "op": "match",
+        "text": "OK, then we go"
+      },
+      "expected": null
+    },
+    {
+      "name": "match-neg-hey-sam",
+      "input": {
+        "isRelaxed": false,
+        "op": "match",
+        "text": "Hey Sam"
+      },
+      "expected": null
+    },
+    {
+      "name": "match-neg-cyrillic",
+      "input": {
+        "isRelaxed": false,
+        "op": "match",
+        "text": "Привет Зен, открой заметки"
+      },
+      "expected": null
+    },
+    {
+      "name": "match-very-long-rest",
+      "input": {
+        "isRelaxed": false,
+        "op": "match",
+        "text": "Hey Zen, please check item please check item please check item please check item please check item please check item please check item please check item please check item please check item please check item please check item please check item please check item please check item please check item please check item please check item please check item please check item please check item please check item please check item please check item please check item now"
+      },
+      "expected": "please check item please check item please check item please check item please check item please check item please check item please check item please check item please check item please check item please check item please check item please check item please check item please check item please check item please check item please check item please check item please check item please check item please check item please check item please check item now"
+    },
+    {
+      "name": "match-relaxed-zen-comma",
+      "input": {
+        "isRelaxed": true,
+        "op": "match",
+        "text": "Zen, open Notes"
+      },
+      "expected": "open Notes"
+    },
+    {
+      "name": "match-relaxed-zen-period",
+      "input": {
+        "isRelaxed": true,
+        "op": "match",
+        "text": "Zen."
+      },
+      "expected": ""
+    },
+    {
+      "name": "match-relaxed-zen-only",
+      "input": {
+        "isRelaxed": true,
+        "op": "match",
+        "text": "Zen"
+      },
+      "expected": ""
+    },
+    {
+      "name": "match-relaxed-neg-no-pause",
+      "input": {
+        "isRelaxed": true,
+        "op": "match",
+        "text": "Zen is a great word"
+      },
+      "expected": null
+    },
+    {
+      "name": "match-relaxed-neg-then",
+      "input": {
+        "isRelaxed": true,
+        "op": "match",
+        "text": "Then, open Notes"
+      },
+      "expected": null
+    },
+    {
+      "name": "match-relaxed-neg-hyphenated",
+      "input": {
+        "isRelaxed": true,
+        "op": "match",
+        "text": "Zen-like calm is the goal"
+      },
+      "expected": null
+    },
+    {
+      "name": "match-relaxed-ellipsis",
+      "input": {
+        "isRelaxed": true,
+        "op": "match",
+        "text": "Zen… what time is it?"
+      },
+      "expected": "what time is it?"
+    },
+    {
+      "name": "alone-its-in",
+      "input": {
+        "op": "isSaidAlone",
+        "soundSeconds": null,
+        "text": "It's in."
+      },
+      "expected": true
+    },
+    {
+      "name": "alone-its-in-curly",
+      "input": {
+        "op": "isSaidAlone",
+        "soundSeconds": null,
+        "text": "It’s in."
+      },
+      "expected": true
+    },
+    {
+      "name": "alone-hes-in",
+      "input": {
+        "op": "isSaidAlone",
+        "soundSeconds": null,
+        "text": "He's in."
+      },
+      "expected": true
+    },
+    {
+      "name": "alone-as-in",
+      "input": {
+        "op": "isSaidAlone",
+        "soundSeconds": null,
+        "text": "As in"
+      },
+      "expected": true
+    },
+    {
+      "name": "alone-is-in",
+      "input": {
+        "op": "isSaidAlone",
+        "soundSeconds": null,
+        "text": "Is in."
+      },
+      "expected": true
+    },
+    {
+      "name": "alone-hazen",
+      "input": {
+        "op": "isSaidAlone",
+        "soundSeconds": null,
+        "text": "Hazen."
+      },
+      "expected": true
+    },
+    {
+      "name": "alone-um-its-in",
+      "input": {
+        "op": "isSaidAlone",
+        "soundSeconds": null,
+        "text": "Um, it's in."
+      },
+      "expected": true
+    },
+    {
+      "name": "alone-hey-zen",
+      "input": {
+        "op": "isSaidAlone",
+        "soundSeconds": null,
+        "text": "Hey Zen."
+      },
+      "expected": true
+    },
+    {
+      "name": "alone-hi-sin",
+      "input": {
+        "op": "isSaidAlone",
+        "soundSeconds": null,
+        "text": "Hi sin."
+      },
+      "expected": true
+    },
+    {
+      "name": "alone-its-in-no-apos",
+      "input": {
+        "op": "isSaidAlone",
+        "soundSeconds": null,
+        "text": "Its in"
+      },
+      "expected": true
+    },
+    {
+      "name": "alone-hes-in-lower",
+      "input": {
+        "op": "isSaidAlone",
+        "soundSeconds": null,
+        "text": "hes in"
+      },
+      "expected": true
+    },
+    {
+      "name": "alone-hey-then",
+      "input": {
+        "op": "isSaidAlone",
+        "soundSeconds": null,
+        "text": "Hey, then."
+      },
+      "expected": true
+    },
+    {
+      "name": "alone-hey-z",
+      "input": {
+        "op": "isSaidAlone",
+        "soundSeconds": null,
+        "text": "Hey Z."
+      },
+      "expected": true
+    },
+    {
+      "name": "alone-hi-zed",
+      "input": {
+        "op": "isSaidAlone",
+        "soundSeconds": null,
+        "text": "Hi Zed"
+      },
+      "expected": true
+    },
+    {
+      "name": "alone-it-is-in",
+      "input": {
+        "op": "isSaidAlone",
+        "soundSeconds": null,
+        "text": "It is in."
+      },
+      "expected": true
+    },
+    {
+      "name": "alone-he-is-in",
+      "input": {
+        "op": "isSaidAlone",
+        "soundSeconds": null,
+        "text": "He is in."
+      },
+      "expected": true
+    },
+    {
+      "name": "alone-p-is-in",
+      "input": {
+        "op": "isSaidAlone",
+        "soundSeconds": null,
+        "text": "P is in."
+      },
+      "expected": true
+    },
+    {
+      "name": "alone-please-in",
+      "input": {
+        "op": "isSaidAlone",
+        "soundSeconds": null,
+        "text": "Please in."
+      },
+      "expected": true
+    },
+    {
+      "name": "alone-please-end",
+      "input": {
+        "op": "isSaidAlone",
+        "soundSeconds": null,
+        "text": "Please end."
+      },
+      "expected": true
+    },
+    {
+      "name": "alone-as-and",
+      "input": {
+        "op": "isSaidAlone",
+        "soundSeconds": null,
+        "text": "As and."
+      },
+      "expected": true
+    },
+    {
+      "name": "alone-neg-its-on",
+      "input": {
+        "op": "isSaidAlone",
+        "soundSeconds": null,
+        "text": "It's on."
+      },
+      "expected": false
+    },
+    {
+      "name": "alone-neg-hey-son",
+      "input": {
+        "op": "isSaidAlone",
+        "soundSeconds": null,
+        "text": "Hey son."
+      },
+      "expected": false
+    },
+    {
+      "name": "alone-neg-kitchen",
+      "input": {
+        "op": "isSaidAlone",
+        "soundSeconds": null,
+        "text": "He's in the kitchen."
+      },
+      "expected": false
+    },
+    {
+      "name": "alone-neg-hasan",
+      "input": {
+        "op": "isSaidAlone",
+        "soundSeconds": null,
+        "text": "Hasan!"
+      },
+      "expected": false
+    },
+    {
+      "name": "alone-neg-hey-sean",
+      "input": {
+        "op": "isSaidAlone",
+        "soundSeconds": null,
+        "text": "Hey Sean."
+      },
+      "expected": false
+    },
+    {
+      "name": "alone-neg-hey-jen",
+      "input": {
+        "op": "isSaidAlone",
+        "soundSeconds": null,
+        "text": "Hey Jen."
+      },
+      "expected": false
+    },
+    {
+      "name": "alone-neg-hey-zain",
+      "input": {
+        "op": "isSaidAlone",
+        "soundSeconds": null,
+        "text": "Hey, Zain?"
+      },
+      "expected": false
+    },
+    {
+      "name": "alone-neg-season",
+      "input": {
+        "op": "isSaidAlone",
+        "soundSeconds": null,
+        "text": "Season."
+      },
+      "expected": false
+    },
+    {
+      "name": "alone-neg-essen",
+      "input": {
+        "op": "isSaidAlone",
+        "soundSeconds": null,
+        "text": "Essen."
+      },
+      "expected": false
+    },
+    {
+      "name": "alone-neg-empty",
+      "input": {
+        "op": "isSaidAlone",
+        "soundSeconds": null,
+        "text": ""
+      },
+      "expected": false
+    },
+    {
+      "name": "alone-neg-please-end-it",
+      "input": {
+        "op": "isSaidAlone",
+        "soundSeconds": null,
+        "text": "Please end it."
+      },
+      "expected": false
+    },
+    {
+      "name": "alone-short-run-on",
+      "input": {
+        "op": "isSaidAlone",
+        "soundSeconds": 0.5,
+        "text": "He's in the middle of the"
+      },
+      "expected": true
+    },
+    {
+      "name": "alone-short-p-is-in-run-on",
+      "input": {
+        "op": "isSaidAlone",
+        "soundSeconds": 0.6,
+        "text": "P is in the right."
+      },
+      "expected": true
+    },
+    {
+      "name": "alone-short-boundary-exact",
+      "input": {
+        "op": "isSaidAlone",
+        "soundSeconds": 0.75,
+        "text": "He's in the middle of the"
+      },
+      "expected": true
+    },
+    {
+      "name": "alone-long-run-on-neg",
+      "input": {
+        "op": "isSaidAlone",
+        "soundSeconds": 1.4,
+        "text": "He's in the middle of the"
+      },
+      "expected": false
+    },
+    {
+      "name": "alone-short-is-it-in-neg",
+      "input": {
+        "op": "isSaidAlone",
+        "soundSeconds": 0.5,
+        "text": "Is it in the box?"
+      },
+      "expected": false
+    },
+    {
+      "name": "wake-mid-speech-match",
+      "input": {
+        "isEnded": false,
+        "isRelaxed": false,
+        "op": "wake",
+        "soundSeconds": null,
+        "text": "Hey Zen, open Notes."
+      },
+      "expected": "open Notes."
+    },
+    {
+      "name": "wake-ended-said-alone",
+      "input": {
+        "isEnded": true,
+        "isRelaxed": false,
+        "op": "wake",
+        "soundSeconds": 0.4,
+        "text": "He's in."
+      },
+      "expected": ""
+    },
+    {
+      "name": "wake-not-ended-said-alone-neg",
+      "input": {
+        "isEnded": false,
+        "isRelaxed": false,
+        "op": "wake",
+        "soundSeconds": 0.4,
+        "text": "He's in."
+      },
+      "expected": null
+    },
+    {
+      "name": "wake-ended-long-kitchen-neg",
+      "input": {
+        "isEnded": true,
+        "isRelaxed": false,
+        "op": "wake",
+        "soundSeconds": 1,
+        "text": "He's in the kitchen."
+      },
+      "expected": null
+    },
+    {
+      "name": "wake-ended-has-anything-neg",
+      "input": {
+        "isEnded": true,
+        "isRelaxed": false,
+        "op": "wake",
+        "soundSeconds": 0.5,
+        "text": "Has anything else?"
+      },
+      "expected": null
+    },
+    {
+      "name": "plain-hey-zen",
+      "input": {
+        "op": "isPlain",
+        "text": "Hey Zen."
+      },
+      "expected": true
+    },
+    {
+      "name": "plain-filler-hi-zen",
+      "input": {
+        "op": "isPlain",
+        "text": "Um, hi Zen, open Notes"
+      },
+      "expected": true
+    },
+    {
+      "name": "plain-okay-zen",
+      "input": {
+        "op": "isPlain",
+        "text": "Okay Zen"
+      },
+      "expected": true
+    },
+    {
+      "name": "plain-neg-hazen",
+      "input": {
+        "op": "isPlain",
+        "text": "Hazen."
+      },
+      "expected": false
+    },
+    {
+      "name": "plain-neg-hes-in",
+      "input": {
+        "op": "isPlain",
+        "text": "He's in."
+      },
+      "expected": false
+    },
+    {
+      "name": "plain-neg-hey-zan",
+      "input": {
+        "op": "isPlain",
+        "text": "Hey Zan."
+      },
+      "expected": false
+    },
+    {
+      "name": "plain-neg-a-zen",
+      "input": {
+        "op": "isPlain",
+        "text": "A Zen."
+      },
+      "expected": false
+    },
+    {
+      "name": "plain-neg-empty",
+      "input": {
+        "op": "isPlain",
+        "text": ""
+      },
+      "expected": false
+    },
+    {
+      "name": "within-after-period",
+      "input": {
+        "op": "within",
+        "words": [
+          "season.",
+          "Hey",
+          "Zen,",
+          "what",
+          "time",
+          "is",
+          "it?"
+        ]
+      },
+      "expected": {
+        "index": 1,
+        "rest": "what time is it?"
+      }
+    },
+    {
+      "name": "within-at-start",
+      "input": {
+        "op": "within",
+        "words": [
+          "Hey",
+          "Zen."
+        ]
+      },
+      "expected": {
+        "index": 0,
+        "rest": ""
+      }
+    },
+    {
+      "name": "within-after-period-filler",
+      "input": {
+        "op": "within",
+        "words": [
+          "the",
+          "storm",
+          "season.",
+          "Um,",
+          "hey",
+          "Zen."
+        ]
+      },
+      "expected": {
+        "index": 4,
+        "rest": ""
+      }
+    },
+    {
+      "name": "within-joined-after-period",
+      "input": {
+        "op": "within",
+        "words": [
+          "Good",
+          "evening.",
+          "Hazen,",
+          "open",
+          "Notes."
+        ]
+      },
+      "expected": {
+        "index": 2,
+        "rest": "open Notes."
+      }
+    },
+    {
+      "name": "within-after-bang-misheard",
+      "input": {
+        "op": "within",
+        "words": [
+          "Okay!",
+          "Hey",
+          "San,",
+          "what",
+          "time?"
+        ]
+      },
+      "expected": {
+        "index": 1,
+        "rest": "what time?"
+      }
+    },
+    {
+      "name": "within-after-comma-end",
+      "input": {
+        "op": "within",
+        "words": [
+          "Went",
+          "really",
+          "well",
+          "today,",
+          "hey",
+          "Zen."
+        ]
+      },
+      "expected": {
+        "index": 4,
+        "rest": ""
+      }
+    },
+    {
+      "name": "within-after-comma-pause",
+      "input": {
+        "op": "within",
+        "words": [
+          "That",
+          "later,",
+          "hey",
+          "Zen,",
+          "what",
+          "time?"
+        ]
+      },
+      "expected": {
+        "index": 2,
+        "rest": "what time?"
+      }
+    },
+    {
+      "name": "within-repeated-hey",
+      "input": {
+        "op": "within",
+        "words": [
+          "Hey,",
+          "hey",
+          "Zen,",
+          "open",
+          "my",
+          "notes."
+        ]
+      },
+      "expected": {
+        "index": 1,
+        "rest": "open my notes."
+      }
+    },
+    {
+      "name": "within-after-comma-trailing",
+      "input": {
+        "op": "within",
+        "words": [
+          "Okay,",
+          "I",
+          "will",
+          "check",
+          "that",
+          "later,",
+          "hey",
+          "Zen"
+        ]
+      },
+      "expected": {
+        "index": 6,
+        "rest": ""
+      }
+    },
+    {
+      "name": "within-neg-after-comma-no-pause",
+      "input": {
+        "op": "within",
+        "words": [
+          "So,",
+          "hey",
+          "Zen",
+          "is",
+          "a",
+          "funny",
+          "name."
+        ]
+      },
+      "expected": null
+    },
+    {
+      "name": "within-neg-mid-sentence",
+      "input": {
+        "op": "within",
+        "words": [
+          "So",
+          "I",
+          "said",
+          "hey",
+          "Zen",
+          "to",
+          "it."
+        ]
+      },
+      "expected": null
+    },
+    {
+      "name": "within-neg-no-punct",
+      "input": {
+        "op": "within",
+        "words": [
+          "the",
+          "storm",
+          "season",
+          "hey",
+          "Zen"
+        ]
+      },
+      "expected": null
+    },
+    {
+      "name": "within-neg-okay-san",
+      "input": {
+        "op": "within",
+        "words": [
+          "Fine.",
+          "Okay",
+          "San",
+          "Francisco."
+        ]
+      },
+      "expected": null
+    },
+    {
+      "name": "within-neg-hey-jen",
+      "input": {
+        "op": "within",
+        "words": [
+          "Hey",
+          "Jen,",
+          "how",
+          "are",
+          "you?"
+        ]
+      },
+      "expected": null
+    },
+    {
+      "name": "within-neg-empty",
+      "input": {
+        "op": "within",
+        "words": []
+      },
+      "expected": null
+    },
+    {
+      "name": "strip-hey-zen",
+      "input": {
+        "op": "strip",
+        "text": "Hey Zen, open Notes."
+      },
+      "expected": "open Notes."
+    },
+    {
+      "name": "strip-misheard-hey-then",
+      "input": {
+        "op": "strip",
+        "text": "Hey then, open Notes"
+      },
+      "expected": "open Notes"
+    },
+    {
+      "name": "strip-misheard-hi-jen",
+      "input": {
+        "op": "strip",
+        "text": "Hi Jen what's the time"
+      },
+      "expected": "what's the time"
+    },
+    {
+      "name": "strip-bare-zen-no-comma",
+      "input": {
+        "op": "strip",
+        "text": "Zen open notes"
+      },
+      "expected": "open notes"
+    },
+    {
+      "name": "strip-joined-hazen",
+      "input": {
+        "op": "strip",
+        "text": "Hazen open notes"
+      },
+      "expected": "open notes"
+    },
+    {
+      "name": "strip-misheard-hey-san",
+      "input": {
+        "op": "strip",
+        "text": "Hey San, what time is it?"
+      },
+      "expected": "what time is it?"
+    },
+    {
+      "name": "strip-edit-distance-1-zun",
+      "input": {
+        "op": "strip",
+        "text": "Hey Zun, open Notes"
+      },
+      "expected": "open Notes"
+    },
+    {
+      "name": "strip-not-the-name-can",
+      "input": {
+        "op": "strip",
+        "text": "Hey, can you open Notes"
+      },
+      "expected": "Hey, can you open Notes"
+    },
+    {
+      "name": "strip-lost-name-okay",
+      "input": {
+        "op": "strip",
+        "text": "Okay, open Safari"
+      },
+      "expected": "Okay, open Safari"
+    },
+    {
+      "name": "strip-hello-world",
+      "input": {
+        "op": "strip",
+        "text": "Hello world in Python"
+      },
+      "expected": "Hello world in Python"
+    },
+    {
+      "name": "strip-lone-hey",
+      "input": {
+        "op": "strip",
+        "text": "Hey."
+      },
+      "expected": ""
+    },
+    {
+      "name": "strip-hey-zen-only",
+      "input": {
+        "op": "strip",
+        "text": "Hey Zen"
+      },
+      "expected": ""
+    },
+    {
+      "name": "strip-already-clean",
+      "input": {
+        "op": "strip",
+        "text": "Open Notes"
+      },
+      "expected": "Open Notes"
+    },
+    {
+      "name": "strip-empty",
+      "input": {
+        "op": "strip",
+        "text": ""
+      },
+      "expected": ""
+    },
+    {
+      "name": "strip-fillers-only",
+      "input": {
+        "op": "strip",
+        "text": "Um, uh"
+      },
+      "expected": "Um, uh"
+    },
+    {
+      "name": "strip-after-talk-one-word-before",
+      "input": {
+        "op": "stripAfterTalk",
+        "text": "Later, hey Zen, what time is it?"
+      },
+      "expected": "what time is it?"
+    },
+    {
+      "name": "strip-after-talk-today",
+      "input": {
+        "op": "stripAfterTalk",
+        "text": "Today, hey Zen, open my notes."
+      },
+      "expected": "open my notes."
+    },
+    {
+      "name": "strip-after-talk-misheard",
+      "input": {
+        "op": "stripAfterTalk",
+        "text": "Hey then, open Notes"
+      },
+      "expected": "open Notes"
+    },
+    {
+      "name": "strip-after-talk-unrelated",
+      "input": {
+        "op": "stripAfterTalk",
+        "text": "Okay, I will check that"
+      },
+      "expected": "Okay, I will check that"
+    },
+    {
+      "name": "strip-after-talk-two-words-before-hazen",
+      "input": {
+        "op": "stripAfterTalk",
+        "text": "See you, Hazen, mute"
+      },
+      "expected": "mute"
+    },
+    {
+      "name": "strip-after-talk-too-far",
+      "input": {
+        "op": "stripAfterTalk",
+        "text": "One two three hey Zen mute"
+      },
+      "expected": "One two three hey Zen mute"
+    }
+  ]
+}

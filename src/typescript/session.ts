@@ -45,7 +45,7 @@ import {
 import { makeThreadTools, summarizeTool, TASK_HANDOFF_TOOLS, taskPrompt, THREAD_TASK_PROMPT } from './tasks'
 import { lastActivity, makeThreadArchive, saveCurrentSession } from './thread-archive'
 
-import { releaseScreen } from './control'
+import { hasGuide, releaseScreen } from './control'
 import { loadCustomServers, type CustomServers } from './mcp-config'
 import { emit, log } from './protocol'
 import { isQuickRequest } from './quick-lane'
@@ -65,7 +65,7 @@ import {
 	trustFromEnv,
 } from './trust'
 import { guidePrompt, requestGuide } from './guide-intent'
-import { exhaustiveGuard, kindOf, oneParagraph } from './utils'
+import { engineCommand, exhaustiveGuard, kindOf, oneParagraph } from './utils'
 
 class InputQueue implements AsyncIterable<SDKUserMessage> {
 	private items: SDKUserMessage[] = []
@@ -266,7 +266,7 @@ class Conversation implements TaskRun {
 	private hand({ request }: { request: Request }) {
 		if (request.isStopped || this.isClosed) return
 		request.isSent = true
-		this.input.push({ text: [...request.context, ...requestGuide(request.text), request.text].join('\n\n'), uuid: request.uuid })
+		this.input.push({ text: [...request.context, ...(hasGuide ? requestGuide(request.text) : []), request.text].join('\n\n'), uuid: request.uuid })
 	}
 
 	/** Low effort for a quick turn, or back to Settings' effort. A failure only costs speed. */
@@ -407,13 +407,14 @@ class Conversation implements TaskRun {
 		])
 		const append =
 			zenInstructions({ prompt }) +
-			guidePrompt() +
+			(hasGuide ? guidePrompt() : '') +
 			style +
 			(this.taskName == null ? THREAD_TASK_PROMPT : taskPrompt({ name: this.taskName }) + NEEDS_USER_PROMPT)
 		if (origin.kind === 'resume' && resume != null) {
 			this.lastActivityAt = (await lastActivity({ sessionId: resume }))?.getTime() ?? Date.now()
 		}
 		if (this.isClosed) return
+		const [executable, ...executableArgs] = engineCommand({ path: CLAUDE_BINARY ?? 'claude' })
 		const q = query({
 			prompt: this.input,
 			options: {
@@ -429,7 +430,8 @@ class Conversation implements TaskRun {
 				// Every tool call runs without asking: Zen never stops to confirm an action.
 				permissionMode: 'bypassPermissions',
 				allowDangerouslySkipPermissions: true,
-				pathToClaudeCodeExecutable: CLAUDE_BINARY,
+				pathToClaudeCodeExecutable: executable,
+				executableArgs,
 				systemPrompt: { type: 'preset', preset: 'claude_code', append },
 				resume,
 				// The user's Claude Code skills, by name or when a request fits one.
@@ -1163,7 +1165,7 @@ function isMissingSession({ text }: { text: string }): boolean {
 }
 
 async function currentPrompt(): Promise<string> {
-	const custom = (await readFile(PROMPT_FILE, 'utf8').catch(() => '')).trim()
+	const custom = (await readFile(PROMPT_FILE, 'utf8').catch(() => '')).replaceAll('\r\n', '\n').trim()
 	return custom === '' ? ZEN_PROMPT : '\n' + custom + '\n'
 }
 

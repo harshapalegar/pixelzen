@@ -1,6 +1,10 @@
 import { expect, spyOn, test } from 'bun:test'
+import { mkdir, mkdtemp, rename, rm, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { isConfigEvent, watchCustomServers } from './mcp-config'
 import { emit } from './protocol'
-import { cut, oneParagraph } from './utils'
+import { cut, engineCommand, enginePath, oneParagraph, openCommand, userHome } from './utils'
 
 test('text cut short never ends in half an emoji', () => {
 	expect(cut({ text: 'short', max: 10 })).toBe('short')
@@ -31,3 +35,76 @@ test('a message with half a character in it still reaches the app', () => {
 	expect(lines[0]).not.toContain('\\ud')
 	expect(JSON.parse(lines[0] ?? '')).toEqual({ type: 'tool', label: 'Run \ufffd', nested: { list: ['\ufffd', '😀'] } })
 })
+
+test('Windows finds native engines and resolves npm launchers without interpreting the command', async () => {
+	const dir = await mkdtemp(join(tmpdir(), 'Zen café $ [1] '))
+	const env = { PATH: `"${dir}"`, USERPROFILE: dir }
+	const platform = 'windows'
+	try {
+		expect(userHome(platform, env)).toBe(dir)
+		for (const name of ['claude', 'codex'] as const) {
+			const folder = join(dir, 'node_modules', '@vendor', name, 'bin')
+			await mkdir(folder, { recursive: true })
+			const entry = join(folder, name + '.js')
+			await writeFile(entry, '')
+			const cmd = join(dir, name + '.cmd')
+			const ps = join(dir, name + '.ps1')
+			await writeFile(cmd, `@echo off\r\n"%dp0%\\node.exe" "%dp0%\\node_modules\\@vendor\\${name}\\bin\\${name}.js" %*\r\n`)
+			await writeFile(ps, `& "node$exe" "$basedir/node_modules/@vendor/${name}/bin/${name}.js" $args\r\n`)
+			expect(enginePath({ platform, name, env })).toBe(entry)
+			expect(enginePath({ platform, name, env, override: ps })).toBe(entry)
+			expect(engineCommand({ platform, path: entry }).slice(1)).toEqual([entry])
+			const native = join(dir, name + '.exe')
+			await writeFile(native, '')
+			expect(enginePath({ platform, name, env })).toBe(native)
+			expect(engineCommand({ platform, path: native })).toEqual([native])
+			await writeFile(cmd, '@echo off\r\n"%~dp0' + name + '.exe" %*')
+			expect(enginePath({ platform, name, env, override: cmd })).toBe(native)
+			await writeFile(ps, 'Write-Output unexpected')
+			expect(enginePath({ platform, name, env, override: ps })).toBeNull()
+		}
+	} finally {
+		await rm(dir, { recursive: true, force: true })
+	}
+})
+
+test('Linux and Mac keep executable paths intact and web pages are separate from shell code', () => {
+	for (const platform of ['mac', 'linux'] as const) {
+		const override = '/home/猫 A/bin/claude'
+		expect(enginePath({ platform, name: 'claude', override })).toBe(override)
+		expect(engineCommand({ platform, path: override })).toEqual([override])
+	}
+	expect(engineCommand({ platform: 'mac', path: '/opt/lib/codex.js' })).toEqual(['/opt/lib/codex.js'])
+	const url = "https://example.test/a?value='&x=$()"
+	expect(openCommand({ platform: 'mac', url }).cmd).toEqual(['open', url])
+	expect(openCommand({ platform: 'linux', url }).cmd).toEqual(['xdg-open', url])
+	const windows = openCommand({ platform: 'windows', url })
+	expect(windows.cmd.join(' ')).not.toContain(url)
+	expect(windows.env?.ZEN_OPEN_URL).toBe(url)
+})
+
+test('config events respect case and missing names, including Windows paths', () => {
+	expect(isConfigEvent({ platform: 'windows', file: 'C:\\Users\\A B\\.pixelzen\\MCP.JSON' })).toBe(true)
+	expect(isConfigEvent({ platform: 'linux', file: 'MCP.JSON' })).toBe(false)
+	expect(isConfigEvent({ platform: 'linux', file: 'mcp.json.tmp' })).toBe(false)
+	expect(isConfigEvent({ platform: 'linux', file: null })).toBe(true)
+})
+
+for (const platform of ['windows', 'linux'] as const) {
+	test(`${platform} reloads MCP once after an atomic editor save`, async () => {
+		const dir = await mkdtemp(join(tmpdir(), 'zen-watch-'))
+		const file = join(dir, 'mcp.json')
+		await writeFile(file, '{}')
+		let count = 0
+		const close = watchCustomServers({ dir, platform, onChange: () => count++ })
+		try {
+			await writeFile(file + '.new', '{}\r\n')
+			await rename(file + '.new', file)
+			for (const end = Date.now() + 2500; count === 0 && Date.now() < end;) await Bun.sleep(50)
+			expect(count).toBe(1)
+		} finally {
+			close?.()
+			await rm(dir, { recursive: true, force: true })
+		}
+	})
+}

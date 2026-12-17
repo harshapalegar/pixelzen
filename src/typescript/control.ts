@@ -9,6 +9,7 @@ import { tool } from '@anthropic-ai/claude-agent-sdk'
 import { readFile, unlink } from 'node:fs/promises'
 import { z } from 'zod'
 import { approvals, checkedStep } from './approvals'
+import { PLATFORM, type Platform } from './platform'
 import { noteControlResult, rememberList } from './listed-controls'
 import { emit, log, type SentItem } from './protocol'
 import { CONVERSATION, ScreenLease } from './screen-lease'
@@ -173,7 +174,7 @@ export async function control({ action, job }: { action: Record<string, unknown>
 	const result = await new Promise<ControlResult>((resolve) => {
 		const timer = setTimeout(() => {
 			pendingControls.delete(id)
-			resolve({ text: 'The Mac did not respond in time.', isError: true, images: [] })
+			resolve({ text: PLATFORM === 'mac' ? 'The Mac did not respond in time.' : 'The computer did not respond in time.', isError: true, images: [] })
 		}, CONTROL_TIMEOUT_MS)
 		pendingControls.set(id, (r) => {
 			clearTimeout(timer)
@@ -235,9 +236,6 @@ function numbers({ count }: { count: number }) {
 const coordinate = numbers({ count: 2 }).describe('[x, y] in pixels of the latest screenshot (numbers)')
 const region = numbers({ count: 4 }).describe('[x0, y0, x1, y1] in pixels of the latest screenshot (numbers)')
 const sketchRegion = numbers({ count: 4 }).describe('[x, y, width, height] in pixels of the latest screenshot (numbers)')
-const modifiers = z.string().optional().describe('Modifier keys to hold during the click, e.g. "shift" or "cmd+shift"')
-const keys = z.string().describe('A key or combination, e.g. "return", "escape", "cmd+a", "ctrl+shift+tab"')
-
 const sketchTarget = z.object({
 	element: integer().positive().optional().describe('A control number from ui_elements or a marked screenshot'),
 	coordinate: coordinate.optional(),
@@ -370,7 +368,21 @@ function validateSketchShapes(raw: unknown): { shapes: Record<string, unknown>[]
 	return { shapes: normalized }
 }
 
-const clickShape = { coordinate, text: modifiers }
+export type ControlOptions = { job: string | null; platform?: Platform; capabilities?: string }
+
+/** The app lists its controls. A Mac predating that handshake supports the original set. */
+export function availableControls({ platform = PLATFORM, capabilities = process.env.ZEN_CAPABILITIES }: Omit<ControlOptions, 'job'> = {}) {
+	const listed = new Set(capabilities?.split(',').map((name) => name.trim()))
+	return (name: string) => {
+		if (platform !== 'mac' && ['point_at', 'sketch', 'guide_steps', 'mac_control'].includes(name)) return false
+		if (platform === 'linux' && name === 'open_settings_pane') return false
+		if (capabilities == null) return platform === 'mac'
+		return listed.has(name) || (name === 'computer_control' && listed.has('mac_control'))
+	}
+}
+
+const available = availableControls()
+export const hasGuide = ['point_at', 'guide_steps', 'open_settings_pane'].every(available)
 
 /** One step of computer_batch: the same actions and parameters as the single tools. */
 const batchStep = z.object({
@@ -418,7 +430,23 @@ function toAction({ action, start_coordinate, scroll_direction, scroll_amount, .
 }
 
 /** The screen-control tools for one conversation: `job` is the task they're for, or null. */
-export function makeControlTools({ job }: { job: string | null }) {
+export function makeControlTools({ job, platform = PLATFORM, capabilities }: ControlOptions) {
+	const has = availableControls({ platform, capabilities })
+	const isMac = platform === 'mac'
+	const desktopKey = platform === 'windows' ? 'win' : 'super'
+	const enter = isMac ? 'Return' : 'Enter'
+	const access = { mac: 'Accessibility', windows: 'UI Automation', linux: 'AT-SPI' }[platform]
+	const modifiers = z.string().optional().describe(
+		`Modifier keys to hold during the click, e.g. "shift" or "${isMac ? 'cmd' : 'ctrl'}+shift"`,
+	)
+	const clickShape = { coordinate, text: modifiers }
+	const keys = z.string().describe(isMac
+		? 'A key or combination, e.g. "return", "escape", "cmd+a", "ctrl+shift+tab"'
+		: `A key or combination, e.g. "enter", "escape", "ctrl+a", "alt+tab", "${desktopKey}"`)
+	const actions = batchStep.shape.action.options.filter(has)
+	const step = actions.length === batchStep.shape.action.options.length
+		? batchStep
+		: batchStep.extend({ action: z.enum(actions) })
 	const run = ({ action }: { action: Record<string, unknown> }) => control({ action, job })
 	const clickTool = ({ name, description }: { name: string; description: string }) =>
 		tool(name, description, clickShape, ({ coordinate, text }) => run({ action: { name, coordinate, text } }))
@@ -452,14 +480,18 @@ export function makeControlTools({ job }: { job: string | null }) {
 		),
 		tool(
 			'open_settings_pane',
-			"Open a named pane in macOS System Settings and list its numbered controls for point_at. " +
-				'Opening a pane leaves its settings as they are.',
-			{ pane: z.string().describe('The pane name, such as Wi-Fi, Displays, or FileVault') },
+			isMac
+				? "Open a named pane in macOS System Settings and list its numbered controls for point_at. " +
+					'Opening a pane leaves its settings as they are.'
+				: 'Open a Windows Settings page and list its controls without changing settings.',
+			{ pane: isMac
+				? z.string().describe('The pane name, such as Wi-Fi, Displays, or FileVault')
+				: z.string().regex(/^ms-settings:[a-z0-9-]*$/i).describe('A Settings URI, e.g. ms-settings:display or ms-settings:network-wifi') },
 			({ pane }) => run({ action: { name: 'open_settings_pane', pane } }),
 		),
 		tool(
 			'ui_elements',
-			"List the controls of an app's front window, numbered, read through Accessibility: an open dialog's first, then " +
+			"List the controls of an app's front window, numbered, read through " + access + ": an open dialog's first, then " +
 				"the page's (in a browser or a web app), then the app's own, with headings for context. Only what's in view is " +
 				'listed unless a filter finds more. Then press or type_into by number: no screenshot, no coordinates, any ' +
 				'display. Every list has new numbers; a number stands for the control it was listed with.',
@@ -552,7 +584,7 @@ export function makeControlTools({ job }: { job: string | null }) {
 		tool(
 			'type_into',
 			'Type text into a field from a list: Zen brings its app forward and focuses the field first, then ' +
-				'reports what the field reads. End with "\\n" to press Return (then you get the window\'s new list).',
+				'reports what the field reads. End with "\\n" to press ' + enter + ' (then you get the window\'s new list).',
 			{
 				element: integer().describe('Its number in the list'),
 				text: z.string().describe('What to type'),
@@ -561,7 +593,7 @@ export function makeControlTools({ job }: { job: string | null }) {
 		),
 		tool(
 			'read_text',
-			"Read the text in an app's front window through Accessibility (a web page, a document, an email) without a " +
+			"Read the text in an app's front window through " + access + " (a web page, a document, an email) without a " +
 				'screenshot.',
 			{ app: z.string().optional().describe('The app, by name; default: the frontmost app') },
 			({ app }) => run({ action: { name: 'read_text', app } }),
@@ -580,8 +612,8 @@ export function makeControlTools({ job }: { job: string | null }) {
 			({ path, section }) => run({ action: { name: 'read_document', path, section } }),
 		),
 		tool(
-			'mac_control',
-			'One-step Mac actions with no screenshot: the volume, music and video playback (any player), dark or light ' +
+			isMac ? 'mac_control' : 'computer_control',
+			`One-step ${isMac ? 'Mac' : 'computer'} actions with no screenshot: the volume, music and video playback (any player), dark or light ` +
 				'mode, opening a URL or an app.',
 			{
 				action: z.enum([
@@ -665,13 +697,15 @@ export function makeControlTools({ job }: { job: string | null }) {
 		),
 		tool(
 			'type',
-			'Type text into whatever has keyboard focus, as if on the keyboard. Newlines press Return. For shortcuts use key.',
+			'Type text into whatever has keyboard focus, as if on the keyboard. Newlines press ' + enter + '. For shortcuts use key.',
 			{ text: z.string() },
 			({ text }) => run({ action: { name: 'type', text } }),
 		),
 		tool(
 			'key',
-			'Press a key or key combination, including system shortcuts such as cmd+tab or cmd+q.',
+			isMac
+				? 'Press a key or key combination, including system shortcuts such as cmd+tab or cmd+q.'
+				: `Press a key or key combination, e.g. ctrl+c, alt+tab or ${desktopKey}.`,
 			{ text: keys, repeat: integer().optional().describe('How many times to press it (default 1)') },
 			({ text, repeat }) => run({ action: { name: 'key', text, repeat } }),
 		),
@@ -687,7 +721,7 @@ export function makeControlTools({ job }: { job: string | null }) {
 		tool(
 			'open_application',
 			'Open an app, or bring it to the front if it is already running.',
-			{ app: z.string().describe('The app name, e.g. "Notes", or its bundle identifier') },
+			{ app: z.string().describe(isMac ? 'The app name, e.g. "Notes", or its bundle identifier' : 'The app name') },
 			({ app }) => run({ action: { name: 'open_application', app } }),
 		),
 		tool(
@@ -710,7 +744,7 @@ export function makeControlTools({ job }: { job: string | null }) {
 		tool(
 			'computer_batch',
 			'Run several actions in one call, in order, stopping at the first that fails. Every separate tool call costs seconds, ' +
-				'so batch whenever you can predict the steps: click a field, type into it, press Return, take a screenshot.',
+				'so batch whenever you can predict the steps: click a field, type into it, press ' + enter + ', take a screenshot.',
 			{
 				// A model sometimes sends the list as JSON text.
 				actions: z.preprocess((value) => {
@@ -720,9 +754,9 @@ export function makeControlTools({ job }: { job: string | null }) {
 					} catch {
 						return value
 					}
-				}, z.array(batchStep).min(1)),
+				}, z.array(step).min(1)),
 			},
 			({ actions }) => run({ action: { name: 'computer_batch', actions: actions.map(toAction) } }),
 		),
-	]
+	].filter(({ name }) => has(name) && (name !== 'computer_batch' || actions.length > 0))
 }

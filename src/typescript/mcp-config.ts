@@ -14,9 +14,10 @@
 import type { McpServerConfig } from '@anthropic-ai/claude-agent-sdk'
 import { watch } from 'node:fs'
 import { readFile } from 'node:fs/promises'
-import { basename } from 'node:path'
+import { basename, win32 } from 'node:path'
 import { z } from 'zod'
 import { ZEN_DIR, MCP_FILE, RESERVED_MCP_NAMES } from './constants'
+import { PLATFORM, type Platform } from './platform'
 import { log } from './protocol'
 
 const common = {
@@ -68,7 +69,7 @@ export async function loadCustomServers(): Promise<CustomServers> {
 	}
 	let parsed: unknown
 	try {
-		parsed = JSON.parse(raw)
+		parsed = JSON.parse(raw.replace(/^\uFEFF/, ''))
 	} catch (e) {
 		result.problems.push({ name: 'mcp.json', error: `isn't valid JSON: ${(e as Error).message}` })
 		return result
@@ -99,17 +100,32 @@ export async function loadCustomServers(): Promise<CustomServers> {
 	return result
 }
 
-/** Calls `onChange` (debounced) whenever mcp.json is written, created or deleted. */
-export function watchCustomServers({ onChange }: { onChange: () => void }) {
-	let timer: ReturnType<typeof setTimeout> | null = null
+export function isConfigEvent({ file, platform = PLATFORM }: { file: string | null; platform?: Platform }) {
+	// Some backends omit the name or report a relative or absolute path. Windows also folds case.
+	if (!file) return true
+	return platform === 'windows' ? win32.basename(file).toLowerCase() === 'mcp.json' : basename(file) === 'mcp.json'
+}
+
+/** Watch the directory, since editors replace the file on save. Coalesce rename and write events. */
+export function watchCustomServers({ onChange, dir = ZEN_DIR, platform = PLATFORM }: {
+	onChange: () => void
+	dir?: string
+	platform?: Platform
+}) {
+	let timer: ReturnType<typeof setTimeout> | undefined
+	const failed = (error: unknown) => log({ msg: `can't watch ${MCP_FILE}: ${error}` })
 	try {
-		// The directory, not the file: editors replace files on save, which ends a watch on the file.
-		watch(ZEN_DIR, (_event, file) => {
-			if (file != null && file !== basename(MCP_FILE)) return
-			if (timer != null) clearTimeout(timer)
+		const watcher = watch(dir, (_event, file) => {
+			if (!isConfigEvent({ file, platform })) return
+			clearTimeout(timer)
 			timer = setTimeout(onChange, 300)
 		})
-	} catch (e) {
-		log({ msg: `can't watch ${MCP_FILE}: ${e}` })
+		watcher.on('error', failed)
+		return () => {
+			clearTimeout(timer)
+			watcher.close()
+		}
+	} catch (error) {
+		failed(error)
 	}
 }

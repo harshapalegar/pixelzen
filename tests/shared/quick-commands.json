@@ -1,0 +1,1781 @@
+{
+  "about": "Offline quick-command recognition, politeness stripping, near misses that must reach the AI, and OwnReply routing.",
+  "source": "src/swift/app/quick-commands.swift",
+  "cases": [
+    {
+      "name": "vol-increase-polite",
+      "input": {
+        "apps": {
+          "finder": "/System/Library/CoreServices/Finder.app",
+          "firefox": "/apps/Firefox.app",
+          "notes": "/System/Applications/Notes.app",
+          "safari": "/Applications/Safari.app",
+          "spotify": "/apps/Spotify.app"
+        },
+        "isAnswering": false,
+        "isHandsFree": false,
+        "op": "parse",
+        "text": "Zen, can you increase the volume a bit?"
+      },
+      "expected": {
+        "action": "up",
+        "kind": "volume"
+      }
+    },
+    {
+      "name": "vol-turn-up-please",
+      "input": {
+        "apps": {
+          "finder": "/System/Library/CoreServices/Finder.app",
+          "firefox": "/apps/Firefox.app",
+          "notes": "/System/Applications/Notes.app",
+          "safari": "/Applications/Safari.app",
+          "spotify": "/apps/Spotify.app"
+        },
+        "isAnswering": false,
+        "isHandsFree": false,
+        "op": "parse",
+        "text": "Turn the volume up please"
+      },
+      "expected": {
+        "action": "up",
+        "kind": "volume"
+      }
+    },
+    {
+      "name": "vol-louder",
+      "input": {
+        "apps": {
+          "finder": "/System/Library/CoreServices/Finder.app",
+          "firefox": "/apps/Firefox.app",
+          "notes": "/System/Applications/Notes.app",
+          "safari": "/Applications/Safari.app",
+          "spotify": "/apps/Spotify.app"
+        },
+        "isAnswering": false,
+        "isHandsFree": false,
+        "op": "parse",
+        "text": "louder"
+      },
+      "expected": {
+        "action": "up",
+        "kind": "volume"
+      }
+    },
+    {
+      "name": "vol-make-it-louder",
+      "input": {
+        "apps": {
+          "finder": "/System/Library/CoreServices/Finder.app",
+          "firefox": "/apps/Firefox.app",
+          "notes": "/System/Applications/Notes.app",
+          "safari": "/Applications/Safari.app",
+          "spotify": "/apps/Spotify.app"
+        },
+        "isAnswering": false,
+        "isHandsFree": false,
+        "op": "parse",
+        "text": "Make it louder"
+      },
+      "expected": {
+        "action": "up",
+        "kind": "volume"
+      }
+    },
+    {
+      "name": "vol-a-little-louder",
+      "note": "looks wrong: 'make it' and 'a little' are mutually exclusive in the volume regex, so 'Make it a little louder' misses even though both 'make it louder' and 'a little louder' match",
+      "input": {
+        "apps": {
+          "finder": "/System/Library/CoreServices/Finder.app",
+          "firefox": "/apps/Firefox.app",
+          "notes": "/System/Applications/Notes.app",
+          "safari": "/Applications/Safari.app",
+          "spotify": "/apps/Spotify.app"
+        },
+        "isAnswering": false,
+        "isHandsFree": false,
+        "op": "parse",
+        "text": "Make it a little louder please"
+      },
+      "expected": null
+    },
+    {
+      "name": "vol-crank-up-sound",
+      "input": {
+        "apps": {
+          "finder": "/System/Library/CoreServices/Finder.app",
+          "firefox": "/apps/Firefox.app",
+          "notes": "/System/Applications/Notes.app",
+          "safari": "/Applications/Safari.app",
+          "spotify": "/apps/Spotify.app"
+        },
+        "isAnswering": false,
+        "isHandsFree": false,
+        "op": "parse",
+        "text": "crank up the sound a notch"
+      },
+      "expected": {
+        "action": "up",
+        "kind": "volume"
+      }
+    },
+    {
+      "name": "vol-turn-it-down-multi-miss",
+      "input": {
+        "apps": {
+          "finder": "/System/Library/CoreServices/Finder.app",
+          "firefox": "/apps/Firefox.app",
+          "notes": "/System/Applications/Notes.app",
+          "safari": "/Applications/Safari.app",
+          "spotify": "/apps/Spotify.app"
+        },
+        "isAnswering": false,
+        "isHandsFree": false,
+        "op": "parse",
+        "text": "Turn it down. Volume down!"
+      },
+      "expected": null
+    },
+    {
+      "name": "vol-lower",
+      "input": {
+        "apps": {
+          "finder": "/System/Library/CoreServices/Finder.app",
+          "firefox": "/apps/Firefox.app",
+          "notes": "/System/Applications/Notes.app",
+          "safari": "/Applications/Safari.app",
+          "spotify": "/apps/Spotify.app"
+        },
+        "isAnswering": false,
+        "isHandsFree": false,
+        "op": "parse",
+        "text": "lower the volume"
+      },
+      "expected": {
+        "action": "down",
+        "kind": "volume"
+      }
+    },
+    {
+      "name": "vol-quieter",
+      "input": {
+        "apps": {
+          "finder": "/System/Library/CoreServices/Finder.app",
+          "firefox": "/apps/Firefox.app",
+          "notes": "/System/Applications/Notes.app",
+          "safari": "/Applications/Safari.app",
+          "spotify": "/apps/Spotify.app"
+        },
+        "isAnswering": false,
+        "isHandsFree": false,
+        "op": "parse",
+        "text": "make it quieter"
+      },
+      "expected": {
+        "action": "down",
+        "kind": "volume"
+      }
+    },
+    {
+      "name": "vol-softer",
+      "input": {
+        "apps": {
+          "finder": "/System/Library/CoreServices/Finder.app",
+          "firefox": "/apps/Firefox.app",
+          "notes": "/System/Applications/Notes.app",
+          "safari": "/Applications/Safari.app",
+          "spotify": "/apps/Spotify.app"
+        },
+        "isAnswering": false,
+        "isHandsFree": false,
+        "op": "parse",
+        "text": "a bit softer"
+      },
+      "expected": {
+        "action": "down",
+        "kind": "volume"
+      }
+    },
+    {
+      "name": "vol-set-30-percent",
+      "input": {
+        "apps": {
+          "finder": "/System/Library/CoreServices/Finder.app",
+          "firefox": "/apps/Firefox.app",
+          "notes": "/System/Applications/Notes.app",
+          "safari": "/Applications/Safari.app",
+          "spotify": "/apps/Spotify.app"
+        },
+        "isAnswering": false,
+        "isHandsFree": false,
+        "op": "parse",
+        "text": "Set the volume to 30 percent"
+      },
+      "expected": {
+        "action": "to",
+        "kind": "volume",
+        "level": 30
+      }
+    },
+    {
+      "name": "vol-set-50-percent-sign",
+      "input": {
+        "apps": {
+          "finder": "/System/Library/CoreServices/Finder.app",
+          "firefox": "/apps/Firefox.app",
+          "notes": "/System/Applications/Notes.app",
+          "safari": "/Applications/Safari.app",
+          "spotify": "/apps/Spotify.app"
+        },
+        "isAnswering": false,
+        "isHandsFree": false,
+        "op": "parse",
+        "text": "Set volume to 50%"
+      },
+      "expected": {
+        "action": "to",
+        "kind": "volume",
+        "level": 50
+      }
+    },
+    {
+      "name": "vol-set-0",
+      "input": {
+        "apps": {
+          "finder": "/System/Library/CoreServices/Finder.app",
+          "firefox": "/apps/Firefox.app",
+          "notes": "/System/Applications/Notes.app",
+          "safari": "/Applications/Safari.app",
+          "spotify": "/apps/Spotify.app"
+        },
+        "isAnswering": false,
+        "isHandsFree": false,
+        "op": "parse",
+        "text": "volume 0"
+      },
+      "expected": {
+        "action": "to",
+        "kind": "volume",
+        "level": 0
+      }
+    },
+    {
+      "name": "vol-clamp-150",
+      "input": {
+        "apps": {
+          "finder": "/System/Library/CoreServices/Finder.app",
+          "firefox": "/apps/Firefox.app",
+          "notes": "/System/Applications/Notes.app",
+          "safari": "/Applications/Safari.app",
+          "spotify": "/apps/Spotify.app"
+        },
+        "isAnswering": false,
+        "isHandsFree": false,
+        "op": "parse",
+        "text": "volume 150"
+      },
+      "expected": {
+        "action": "to",
+        "kind": "volume",
+        "level": 100
+      }
+    },
+    {
+      "name": "vol-4-digits-miss",
+      "input": {
+        "apps": {
+          "finder": "/System/Library/CoreServices/Finder.app",
+          "firefox": "/apps/Firefox.app",
+          "notes": "/System/Applications/Notes.app",
+          "safari": "/Applications/Safari.app",
+          "spotify": "/apps/Spotify.app"
+        },
+        "isAnswering": false,
+        "isHandsFree": false,
+        "op": "parse",
+        "text": "volume 1000"
+      },
+      "expected": null
+    },
+    {
+      "name": "vol-negative-dash-stripped",
+      "note": "looks wrong: core(of:) strips the minus sign before volume parsing, turning '-10' into volume 10",
+      "input": {
+        "apps": {
+          "finder": "/System/Library/CoreServices/Finder.app",
+          "firefox": "/apps/Firefox.app",
+          "notes": "/System/Applications/Notes.app",
+          "safari": "/Applications/Safari.app",
+          "spotify": "/apps/Spotify.app"
+        },
+        "isAnswering": false,
+        "isHandsFree": false,
+        "op": "parse",
+        "text": "set volume to -10"
+      },
+      "expected": {
+        "action": "to",
+        "kind": "volume",
+        "level": 10
+      }
+    },
+    {
+      "name": "vol-mute",
+      "input": {
+        "apps": {
+          "finder": "/System/Library/CoreServices/Finder.app",
+          "firefox": "/apps/Firefox.app",
+          "notes": "/System/Applications/Notes.app",
+          "safari": "/Applications/Safari.app",
+          "spotify": "/apps/Spotify.app"
+        },
+        "isAnswering": false,
+        "isHandsFree": false,
+        "op": "parse",
+        "text": "Mute"
+      },
+      "expected": {
+        "action": "mute",
+        "kind": "volume"
+      }
+    },
+    {
+      "name": "vol-mute-mac",
+      "platforms": [
+        "mac"
+      ],
+      "input": {
+        "apps": {
+          "finder": "/System/Library/CoreServices/Finder.app",
+          "firefox": "/apps/Firefox.app",
+          "notes": "/System/Applications/Notes.app",
+          "safari": "/Applications/Safari.app",
+          "spotify": "/apps/Spotify.app"
+        },
+        "isAnswering": false,
+        "isHandsFree": false,
+        "op": "parse",
+        "text": "mute my mac"
+      },
+      "expected": {
+        "action": "mute",
+        "kind": "volume"
+      }
+    },
+    {
+      "name": "vol-unmute-sound",
+      "input": {
+        "apps": {
+          "finder": "/System/Library/CoreServices/Finder.app",
+          "firefox": "/apps/Firefox.app",
+          "notes": "/System/Applications/Notes.app",
+          "safari": "/Applications/Safari.app",
+          "spotify": "/apps/Spotify.app"
+        },
+        "isAnswering": false,
+        "isHandsFree": false,
+        "op": "parse",
+        "text": "unmute the sound"
+      },
+      "expected": {
+        "action": "unmute",
+        "kind": "volume"
+      }
+    },
+    {
+      "name": "vol-mixed-case",
+      "input": {
+        "apps": {
+          "finder": "/System/Library/CoreServices/Finder.app",
+          "firefox": "/apps/Firefox.app",
+          "notes": "/System/Applications/Notes.app",
+          "safari": "/Applications/Safari.app",
+          "spotify": "/apps/Spotify.app"
+        },
+        "isAnswering": false,
+        "isHandsFree": false,
+        "op": "parse",
+        "text": "TuRn ThE VoLuMe DoWn"
+      },
+      "expected": {
+        "action": "down",
+        "kind": "volume"
+      }
+    },
+    {
+      "name": "media-pause-music",
+      "input": {
+        "apps": {
+          "finder": "/System/Library/CoreServices/Finder.app",
+          "firefox": "/apps/Firefox.app",
+          "notes": "/System/Applications/Notes.app",
+          "safari": "/Applications/Safari.app",
+          "spotify": "/apps/Spotify.app"
+        },
+        "isAnswering": false,
+        "isHandsFree": false,
+        "op": "parse",
+        "text": "Pause the music."
+      },
+      "expected": {
+        "action": "pause",
+        "kind": "media"
+      }
+    },
+    {
+      "name": "media-stop-music",
+      "input": {
+        "apps": {
+          "finder": "/System/Library/CoreServices/Finder.app",
+          "firefox": "/apps/Firefox.app",
+          "notes": "/System/Applications/Notes.app",
+          "safari": "/Applications/Safari.app",
+          "spotify": "/apps/Spotify.app"
+        },
+        "isAnswering": false,
+        "isHandsFree": false,
+        "op": "parse",
+        "text": "Stop the music"
+      },
+      "expected": {
+        "action": "pause",
+        "kind": "media"
+      }
+    },
+    {
+      "name": "media-play-bare",
+      "input": {
+        "apps": {
+          "finder": "/System/Library/CoreServices/Finder.app",
+          "firefox": "/apps/Firefox.app",
+          "notes": "/System/Applications/Notes.app",
+          "safari": "/Applications/Safari.app",
+          "spotify": "/apps/Spotify.app"
+        },
+        "isAnswering": false,
+        "isHandsFree": false,
+        "op": "parse",
+        "text": "play"
+      },
+      "expected": {
+        "action": "play",
+        "kind": "media"
+      }
+    },
+    {
+      "name": "media-resume-video",
+      "input": {
+        "apps": {
+          "finder": "/System/Library/CoreServices/Finder.app",
+          "firefox": "/apps/Firefox.app",
+          "notes": "/System/Applications/Notes.app",
+          "safari": "/Applications/Safari.app",
+          "spotify": "/apps/Spotify.app"
+        },
+        "isAnswering": false,
+        "isHandsFree": false,
+        "op": "parse",
+        "text": "Resume the video"
+      },
+      "expected": {
+        "action": "play",
+        "kind": "media"
+      }
+    },
+    {
+      "name": "media-play-pause",
+      "input": {
+        "apps": {
+          "finder": "/System/Library/CoreServices/Finder.app",
+          "firefox": "/apps/Firefox.app",
+          "notes": "/System/Applications/Notes.app",
+          "safari": "/Applications/Safari.app",
+          "spotify": "/apps/Spotify.app"
+        },
+        "isAnswering": false,
+        "isHandsFree": false,
+        "op": "parse",
+        "text": "play pause"
+      },
+      "expected": {
+        "action": "playPause",
+        "kind": "media"
+      }
+    },
+    {
+      "name": "media-next-song",
+      "input": {
+        "apps": {
+          "finder": "/System/Library/CoreServices/Finder.app",
+          "firefox": "/apps/Firefox.app",
+          "notes": "/System/Applications/Notes.app",
+          "safari": "/Applications/Safari.app",
+          "spotify": "/apps/Spotify.app"
+        },
+        "isAnswering": false,
+        "isHandsFree": false,
+        "op": "parse",
+        "text": "Next song"
+      },
+      "expected": {
+        "action": "next",
+        "kind": "media"
+      }
+    },
+    {
+      "name": "media-skip-track",
+      "input": {
+        "apps": {
+          "finder": "/System/Library/CoreServices/Finder.app",
+          "firefox": "/apps/Firefox.app",
+          "notes": "/System/Applications/Notes.app",
+          "safari": "/Applications/Safari.app",
+          "spotify": "/apps/Spotify.app"
+        },
+        "isAnswering": false,
+        "isHandsFree": false,
+        "op": "parse",
+        "text": "skip this track"
+      },
+      "expected": {
+        "action": "next",
+        "kind": "media"
+      }
+    },
+    {
+      "name": "media-next-one",
+      "input": {
+        "apps": {
+          "finder": "/System/Library/CoreServices/Finder.app",
+          "firefox": "/apps/Firefox.app",
+          "notes": "/System/Applications/Notes.app",
+          "safari": "/Applications/Safari.app",
+          "spotify": "/apps/Spotify.app"
+        },
+        "isAnswering": false,
+        "isHandsFree": false,
+        "op": "parse",
+        "text": "next one"
+      },
+      "expected": {
+        "action": "next",
+        "kind": "media"
+      }
+    },
+    {
+      "name": "media-previous-track",
+      "input": {
+        "apps": {
+          "finder": "/System/Library/CoreServices/Finder.app",
+          "firefox": "/apps/Firefox.app",
+          "notes": "/System/Applications/Notes.app",
+          "safari": "/Applications/Safari.app",
+          "spotify": "/apps/Spotify.app"
+        },
+        "isAnswering": false,
+        "isHandsFree": false,
+        "op": "parse",
+        "text": "previous track"
+      },
+      "expected": {
+        "action": "previous",
+        "kind": "media"
+      }
+    },
+    {
+      "name": "media-go-back-song",
+      "input": {
+        "apps": {
+          "finder": "/System/Library/CoreServices/Finder.app",
+          "firefox": "/apps/Firefox.app",
+          "notes": "/System/Applications/Notes.app",
+          "safari": "/Applications/Safari.app",
+          "spotify": "/apps/Spotify.app"
+        },
+        "isAnswering": false,
+        "isHandsFree": false,
+        "op": "parse",
+        "text": "go back a song"
+      },
+      "expected": {
+        "action": "previous",
+        "kind": "media"
+      }
+    },
+    {
+      "name": "media-last-song",
+      "input": {
+        "apps": {
+          "finder": "/System/Library/CoreServices/Finder.app",
+          "firefox": "/apps/Firefox.app",
+          "notes": "/System/Applications/Notes.app",
+          "safari": "/Applications/Safari.app",
+          "spotify": "/apps/Spotify.app"
+        },
+        "isAnswering": false,
+        "isHandsFree": false,
+        "op": "parse",
+        "text": "last song"
+      },
+      "expected": {
+        "action": "previous",
+        "kind": "media"
+      }
+    },
+    {
+      "name": "media-skip-bare",
+      "input": {
+        "apps": {
+          "finder": "/System/Library/CoreServices/Finder.app",
+          "firefox": "/apps/Firefox.app",
+          "notes": "/System/Applications/Notes.app",
+          "safari": "/Applications/Safari.app",
+          "spotify": "/apps/Spotify.app"
+        },
+        "isAnswering": false,
+        "isHandsFree": false,
+        "op": "parse",
+        "text": "skip"
+      },
+      "expected": {
+        "action": "next",
+        "kind": "media"
+      }
+    },
+    {
+      "name": "media-answering-skip-miss",
+      "input": {
+        "apps": {
+          "finder": "/System/Library/CoreServices/Finder.app",
+          "firefox": "/apps/Firefox.app",
+          "notes": "/System/Applications/Notes.app",
+          "safari": "/Applications/Safari.app",
+          "spotify": "/apps/Spotify.app"
+        },
+        "isAnswering": true,
+        "isHandsFree": false,
+        "op": "parse",
+        "text": "Skip"
+      },
+      "expected": null
+    },
+    {
+      "name": "media-answering-next-one-miss",
+      "input": {
+        "apps": {
+          "finder": "/System/Library/CoreServices/Finder.app",
+          "firefox": "/apps/Firefox.app",
+          "notes": "/System/Applications/Notes.app",
+          "safari": "/Applications/Safari.app",
+          "spotify": "/apps/Spotify.app"
+        },
+        "isAnswering": true,
+        "isHandsFree": false,
+        "op": "parse",
+        "text": "Next one"
+      },
+      "expected": null
+    },
+    {
+      "name": "media-answering-pause-miss",
+      "input": {
+        "apps": {
+          "finder": "/System/Library/CoreServices/Finder.app",
+          "firefox": "/apps/Firefox.app",
+          "notes": "/System/Applications/Notes.app",
+          "safari": "/Applications/Safari.app",
+          "spotify": "/apps/Spotify.app"
+        },
+        "isAnswering": true,
+        "isHandsFree": false,
+        "op": "parse",
+        "text": "Pause"
+      },
+      "expected": null
+    },
+    {
+      "name": "media-answering-play-pause-miss",
+      "input": {
+        "apps": {
+          "finder": "/System/Library/CoreServices/Finder.app",
+          "firefox": "/apps/Firefox.app",
+          "notes": "/System/Applications/Notes.app",
+          "safari": "/Applications/Safari.app",
+          "spotify": "/apps/Spotify.app"
+        },
+        "isAnswering": true,
+        "isHandsFree": false,
+        "op": "parse",
+        "text": "play pause"
+      },
+      "expected": null
+    },
+    {
+      "name": "media-answering-the-next-one-miss",
+      "input": {
+        "apps": {
+          "finder": "/System/Library/CoreServices/Finder.app",
+          "firefox": "/apps/Firefox.app",
+          "notes": "/System/Applications/Notes.app",
+          "safari": "/Applications/Safari.app",
+          "spotify": "/apps/Spotify.app"
+        },
+        "isAnswering": true,
+        "isHandsFree": false,
+        "op": "parse",
+        "text": "the next one"
+      },
+      "expected": null
+    },
+    {
+      "name": "media-answering-pause-music-hit",
+      "input": {
+        "apps": {
+          "finder": "/System/Library/CoreServices/Finder.app",
+          "firefox": "/apps/Firefox.app",
+          "notes": "/System/Applications/Notes.app",
+          "safari": "/Applications/Safari.app",
+          "spotify": "/apps/Spotify.app"
+        },
+        "isAnswering": true,
+        "isHandsFree": false,
+        "op": "parse",
+        "text": "Pause the music"
+      },
+      "expected": {
+        "action": "pause",
+        "kind": "media"
+      }
+    },
+    {
+      "name": "media-answering-next-song-hit",
+      "input": {
+        "apps": {
+          "finder": "/System/Library/CoreServices/Finder.app",
+          "firefox": "/apps/Firefox.app",
+          "notes": "/System/Applications/Notes.app",
+          "safari": "/Applications/Safari.app",
+          "spotify": "/apps/Spotify.app"
+        },
+        "isAnswering": true,
+        "isHandsFree": false,
+        "op": "parse",
+        "text": "next song"
+      },
+      "expected": {
+        "action": "next",
+        "kind": "media"
+      }
+    },
+    {
+      "name": "media-answering-previous-video-hit",
+      "input": {
+        "apps": {
+          "finder": "/System/Library/CoreServices/Finder.app",
+          "firefox": "/apps/Firefox.app",
+          "notes": "/System/Applications/Notes.app",
+          "safari": "/Applications/Safari.app",
+          "spotify": "/apps/Spotify.app"
+        },
+        "isAnswering": true,
+        "isHandsFree": false,
+        "op": "parse",
+        "text": "previous video"
+      },
+      "expected": {
+        "action": "previous",
+        "kind": "media"
+      }
+    },
+    {
+      "name": "media-answering-volume-still-hit",
+      "input": {
+        "apps": {
+          "finder": "/System/Library/CoreServices/Finder.app",
+          "firefox": "/apps/Firefox.app",
+          "notes": "/System/Applications/Notes.app",
+          "safari": "/Applications/Safari.app",
+          "spotify": "/apps/Spotify.app"
+        },
+        "isAnswering": true,
+        "isHandsFree": false,
+        "op": "parse",
+        "text": "Volume up"
+      },
+      "expected": {
+        "action": "up",
+        "kind": "volume"
+      }
+    },
+    {
+      "name": "media-handsfree-skip-miss",
+      "input": {
+        "apps": {
+          "finder": "/System/Library/CoreServices/Finder.app",
+          "firefox": "/apps/Firefox.app",
+          "notes": "/System/Applications/Notes.app",
+          "safari": "/Applications/Safari.app",
+          "spotify": "/apps/Spotify.app"
+        },
+        "isAnswering": false,
+        "isHandsFree": true,
+        "op": "parse",
+        "text": "Skip"
+      },
+      "expected": null
+    },
+    {
+      "name": "media-handsfree-play-the-next-miss",
+      "input": {
+        "apps": {
+          "finder": "/System/Library/CoreServices/Finder.app",
+          "firefox": "/apps/Firefox.app",
+          "notes": "/System/Applications/Notes.app",
+          "safari": "/Applications/Safari.app",
+          "spotify": "/apps/Spotify.app"
+        },
+        "isAnswering": false,
+        "isHandsFree": true,
+        "op": "parse",
+        "text": "play the next"
+      },
+      "expected": null
+    },
+    {
+      "name": "media-handsfree-skip-this-song-hit",
+      "input": {
+        "apps": {
+          "finder": "/System/Library/CoreServices/Finder.app",
+          "firefox": "/apps/Firefox.app",
+          "notes": "/System/Applications/Notes.app",
+          "safari": "/Applications/Safari.app",
+          "spotify": "/apps/Spotify.app"
+        },
+        "isAnswering": false,
+        "isHandsFree": true,
+        "op": "parse",
+        "text": "skip this song"
+      },
+      "expected": {
+        "action": "next",
+        "kind": "media"
+      }
+    },
+    {
+      "name": "media-handsfree-play-music-hit",
+      "input": {
+        "apps": {
+          "finder": "/System/Library/CoreServices/Finder.app",
+          "firefox": "/apps/Firefox.app",
+          "notes": "/System/Applications/Notes.app",
+          "safari": "/Applications/Safari.app",
+          "spotify": "/apps/Spotify.app"
+        },
+        "isAnswering": false,
+        "isHandsFree": true,
+        "op": "parse",
+        "text": "play the music"
+      },
+      "expected": {
+        "action": "play",
+        "kind": "media"
+      }
+    },
+    {
+      "name": "media-handsfree-previous-track-hit",
+      "input": {
+        "apps": {
+          "finder": "/System/Library/CoreServices/Finder.app",
+          "firefox": "/apps/Firefox.app",
+          "notes": "/System/Applications/Notes.app",
+          "safari": "/Applications/Safari.app",
+          "spotify": "/apps/Spotify.app"
+        },
+        "isAnswering": false,
+        "isHandsFree": true,
+        "op": "parse",
+        "text": "previous track"
+      },
+      "expected": {
+        "action": "previous",
+        "kind": "media"
+      }
+    },
+    {
+      "name": "miss-go-back",
+      "input": {
+        "apps": {
+          "finder": "/System/Library/CoreServices/Finder.app",
+          "firefox": "/apps/Firefox.app",
+          "notes": "/System/Applications/Notes.app",
+          "safari": "/Applications/Safari.app",
+          "spotify": "/apps/Spotify.app"
+        },
+        "isAnswering": false,
+        "isHandsFree": false,
+        "op": "parse",
+        "text": "Go back"
+      },
+      "expected": null
+    },
+    {
+      "name": "miss-last-one",
+      "input": {
+        "apps": {
+          "finder": "/System/Library/CoreServices/Finder.app",
+          "firefox": "/apps/Firefox.app",
+          "notes": "/System/Applications/Notes.app",
+          "safari": "/Applications/Safari.app",
+          "spotify": "/apps/Spotify.app"
+        },
+        "isAnswering": false,
+        "isHandsFree": false,
+        "op": "parse",
+        "text": "Last one"
+      },
+      "expected": null
+    },
+    {
+      "name": "miss-go-back-one",
+      "input": {
+        "apps": {
+          "finder": "/System/Library/CoreServices/Finder.app",
+          "firefox": "/apps/Firefox.app",
+          "notes": "/System/Applications/Notes.app",
+          "safari": "/Applications/Safari.app",
+          "spotify": "/apps/Spotify.app"
+        },
+        "isAnswering": false,
+        "isHandsFree": false,
+        "op": "parse",
+        "text": "go back one"
+      },
+      "expected": null
+    },
+    {
+      "name": "dark-mode-on",
+      "platforms": [
+        "mac"
+      ],
+      "input": {
+        "apps": {
+          "finder": "/System/Library/CoreServices/Finder.app",
+          "firefox": "/apps/Firefox.app",
+          "notes": "/System/Applications/Notes.app",
+          "safari": "/Applications/Safari.app",
+          "spotify": "/apps/Spotify.app"
+        },
+        "isAnswering": false,
+        "isHandsFree": false,
+        "op": "parse",
+        "text": "Turn on dark mode"
+      },
+      "expected": {
+        "enabled": true,
+        "kind": "darkMode"
+      }
+    },
+    {
+      "name": "dark-mode-off-light",
+      "platforms": [
+        "mac"
+      ],
+      "input": {
+        "apps": {
+          "finder": "/System/Library/CoreServices/Finder.app",
+          "firefox": "/apps/Firefox.app",
+          "notes": "/System/Applications/Notes.app",
+          "safari": "/Applications/Safari.app",
+          "spotify": "/apps/Spotify.app"
+        },
+        "isAnswering": false,
+        "isHandsFree": false,
+        "op": "parse",
+        "text": "switch to light mode"
+      },
+      "expected": {
+        "enabled": false,
+        "kind": "darkMode"
+      }
+    },
+    {
+      "name": "dark-mode-turn-off",
+      "platforms": [
+        "mac"
+      ],
+      "input": {
+        "apps": {
+          "finder": "/System/Library/CoreServices/Finder.app",
+          "firefox": "/apps/Firefox.app",
+          "notes": "/System/Applications/Notes.app",
+          "safari": "/Applications/Safari.app",
+          "spotify": "/apps/Spotify.app"
+        },
+        "isAnswering": false,
+        "isHandsFree": false,
+        "op": "parse",
+        "text": "turn dark mode off"
+      },
+      "expected": {
+        "enabled": false,
+        "kind": "darkMode"
+      }
+    },
+    {
+      "name": "time-what-time",
+      "input": {
+        "apps": {
+          "finder": "/System/Library/CoreServices/Finder.app",
+          "firefox": "/apps/Firefox.app",
+          "notes": "/System/Applications/Notes.app",
+          "safari": "/Applications/Safari.app",
+          "spotify": "/apps/Spotify.app"
+        },
+        "isAnswering": false,
+        "isHandsFree": false,
+        "op": "parse",
+        "text": "What time is it?"
+      },
+      "expected": {
+        "kind": "time"
+      }
+    },
+    {
+      "name": "time-curly-apostrophe",
+      "input": {
+        "apps": {
+          "finder": "/System/Library/CoreServices/Finder.app",
+          "firefox": "/apps/Firefox.app",
+          "notes": "/System/Applications/Notes.app",
+          "safari": "/Applications/Safari.app",
+          "spotify": "/apps/Spotify.app"
+        },
+        "isAnswering": false,
+        "isHandsFree": false,
+        "op": "parse",
+        "text": "What’s the time right now?"
+      },
+      "expected": {
+        "kind": "time"
+      }
+    },
+    {
+      "name": "date-whats-the-date",
+      "input": {
+        "apps": {
+          "finder": "/System/Library/CoreServices/Finder.app",
+          "firefox": "/apps/Firefox.app",
+          "notes": "/System/Applications/Notes.app",
+          "safari": "/Applications/Safari.app",
+          "spotify": "/apps/Spotify.app"
+        },
+        "isAnswering": false,
+        "isHandsFree": false,
+        "op": "parse",
+        "text": "what's the date today"
+      },
+      "expected": {
+        "kind": "date"
+      }
+    },
+    {
+      "name": "date-whats-the-day",
+      "input": {
+        "apps": {
+          "finder": "/System/Library/CoreServices/Finder.app",
+          "firefox": "/apps/Firefox.app",
+          "notes": "/System/Applications/Notes.app",
+          "safari": "/Applications/Safari.app",
+          "spotify": "/apps/Spotify.app"
+        },
+        "isAnswering": false,
+        "isHandsFree": false,
+        "op": "parse",
+        "text": "What's the day today?"
+      },
+      "expected": {
+        "kind": "date"
+      }
+    },
+    {
+      "name": "battery-how-much",
+      "input": {
+        "apps": {
+          "finder": "/System/Library/CoreServices/Finder.app",
+          "firefox": "/apps/Firefox.app",
+          "notes": "/System/Applications/Notes.app",
+          "safari": "/Applications/Safari.app",
+          "spotify": "/apps/Spotify.app"
+        },
+        "isAnswering": false,
+        "isHandsFree": false,
+        "op": "parse",
+        "text": "How much battery?"
+      },
+      "expected": {
+        "kind": "battery"
+      }
+    },
+    {
+      "name": "battery-do-i-have",
+      "input": {
+        "apps": {
+          "finder": "/System/Library/CoreServices/Finder.app",
+          "firefox": "/apps/Firefox.app",
+          "notes": "/System/Applications/Notes.app",
+          "safari": "/Applications/Safari.app",
+          "spotify": "/apps/Spotify.app"
+        },
+        "isAnswering": false,
+        "isHandsFree": false,
+        "op": "parse",
+        "text": "How much battery do I have?"
+      },
+      "expected": {
+        "kind": "battery"
+      }
+    },
+    {
+      "name": "battery-whats-my-at",
+      "input": {
+        "apps": {
+          "finder": "/System/Library/CoreServices/Finder.app",
+          "firefox": "/apps/Firefox.app",
+          "notes": "/System/Applications/Notes.app",
+          "safari": "/Applications/Safari.app",
+          "spotify": "/apps/Spotify.app"
+        },
+        "isAnswering": false,
+        "isHandsFree": false,
+        "op": "parse",
+        "text": "what's my battery at"
+      },
+      "expected": {
+        "kind": "battery"
+      }
+    },
+    {
+      "name": "lock-my-mac",
+      "platforms": [
+        "mac"
+      ],
+      "input": {
+        "apps": {
+          "finder": "/System/Library/CoreServices/Finder.app",
+          "firefox": "/apps/Firefox.app",
+          "notes": "/System/Applications/Notes.app",
+          "safari": "/Applications/Safari.app",
+          "spotify": "/apps/Spotify.app"
+        },
+        "isAnswering": false,
+        "isHandsFree": false,
+        "op": "parse",
+        "text": "lock my mac"
+      },
+      "expected": {
+        "kind": "lockScreen"
+      }
+    },
+    {
+      "name": "lock-the-screen",
+      "input": {
+        "apps": {
+          "finder": "/System/Library/CoreServices/Finder.app",
+          "firefox": "/apps/Firefox.app",
+          "notes": "/System/Applications/Notes.app",
+          "safari": "/Applications/Safari.app",
+          "spotify": "/apps/Spotify.app"
+        },
+        "isAnswering": false,
+        "isHandsFree": false,
+        "op": "parse",
+        "text": "lock the screen"
+      },
+      "expected": {
+        "kind": "lockScreen"
+      }
+    },
+    {
+      "name": "lock-my-computer",
+      "input": {
+        "apps": {
+          "finder": "/System/Library/CoreServices/Finder.app",
+          "firefox": "/apps/Firefox.app",
+          "notes": "/System/Applications/Notes.app",
+          "safari": "/Applications/Safari.app",
+          "spotify": "/apps/Spotify.app"
+        },
+        "isAnswering": false,
+        "isHandsFree": false,
+        "op": "parse",
+        "text": "Lock my computer please"
+      },
+      "expected": {
+        "kind": "lockScreen"
+      }
+    },
+    {
+      "name": "open-app-firefox",
+      "input": {
+        "apps": {
+          "finder": "/System/Library/CoreServices/Finder.app",
+          "firefox": "/apps/Firefox.app",
+          "notes": "/System/Applications/Notes.app",
+          "safari": "/Applications/Safari.app",
+          "spotify": "/apps/Spotify.app"
+        },
+        "isAnswering": false,
+        "isHandsFree": false,
+        "op": "parse",
+        "text": "Open Firefox"
+      },
+      "expected": {
+        "kind": "openApp",
+        "name": "Firefox",
+        "path": "/apps/Firefox.app"
+      }
+    },
+    {
+      "name": "open-app-spotify-suffix",
+      "input": {
+        "apps": {
+          "finder": "/System/Library/CoreServices/Finder.app",
+          "firefox": "/apps/Firefox.app",
+          "notes": "/System/Applications/Notes.app",
+          "safari": "/Applications/Safari.app",
+          "spotify": "/apps/Spotify.app"
+        },
+        "isAnswering": false,
+        "isHandsFree": false,
+        "op": "parse",
+        "text": "launch the spotify app"
+      },
+      "expected": {
+        "kind": "openApp",
+        "name": "Spotify",
+        "path": "/apps/Spotify.app"
+      }
+    },
+    {
+      "name": "open-app-safari-mac",
+      "platforms": [
+        "mac"
+      ],
+      "input": {
+        "apps": {
+          "finder": "/System/Library/CoreServices/Finder.app",
+          "firefox": "/apps/Firefox.app",
+          "notes": "/System/Applications/Notes.app",
+          "safari": "/Applications/Safari.app",
+          "spotify": "/apps/Spotify.app"
+        },
+        "isAnswering": false,
+        "isHandsFree": false,
+        "op": "parse",
+        "text": "launch the safari app"
+      },
+      "expected": {
+        "kind": "openApp",
+        "name": "Safari",
+        "path": "/Applications/Safari.app"
+      }
+    },
+    {
+      "name": "open-app-finder-mac",
+      "platforms": [
+        "mac"
+      ],
+      "input": {
+        "apps": {
+          "finder": "/System/Library/CoreServices/Finder.app",
+          "firefox": "/apps/Firefox.app",
+          "notes": "/System/Applications/Notes.app",
+          "safari": "/Applications/Safari.app",
+          "spotify": "/apps/Spotify.app"
+        },
+        "isAnswering": false,
+        "isHandsFree": false,
+        "op": "parse",
+        "text": "Open Finder"
+      },
+      "expected": {
+        "kind": "openApp",
+        "name": "Finder",
+        "path": "/System/Library/CoreServices/Finder.app"
+      }
+    },
+    {
+      "name": "open-app-notes-mac",
+      "platforms": [
+        "mac"
+      ],
+      "input": {
+        "apps": {
+          "finder": "/System/Library/CoreServices/Finder.app",
+          "firefox": "/apps/Firefox.app",
+          "notes": "/System/Applications/Notes.app",
+          "safari": "/Applications/Safari.app",
+          "spotify": "/apps/Spotify.app"
+        },
+        "isAnswering": false,
+        "isHandsFree": false,
+        "op": "parse",
+        "text": "Open Notes"
+      },
+      "expected": {
+        "kind": "openApp",
+        "name": "Notes",
+        "path": "/System/Applications/Notes.app"
+      }
+    },
+    {
+      "name": "open-site-youtube",
+      "input": {
+        "apps": {
+          "finder": "/System/Library/CoreServices/Finder.app",
+          "firefox": "/apps/Firefox.app",
+          "notes": "/System/Applications/Notes.app",
+          "safari": "/Applications/Safari.app",
+          "spotify": "/apps/Spotify.app"
+        },
+        "isAnswering": false,
+        "isHandsFree": false,
+        "op": "parse",
+        "text": "Open YouTube"
+      },
+      "expected": {
+        "kind": "openSite",
+        "name": "YouTube",
+        "url": "https://www.youtube.com"
+      }
+    },
+    {
+      "name": "open-site-github",
+      "input": {
+        "apps": {
+          "finder": "/System/Library/CoreServices/Finder.app",
+          "firefox": "/apps/Firefox.app",
+          "notes": "/System/Applications/Notes.app",
+          "safari": "/Applications/Safari.app",
+          "spotify": "/apps/Spotify.app"
+        },
+        "isAnswering": false,
+        "isHandsFree": false,
+        "op": "parse",
+        "text": "bring up github"
+      },
+      "expected": {
+        "kind": "openSite",
+        "name": "GitHub",
+        "url": "https://github.com"
+      }
+    },
+    {
+      "name": "open-site-twitter",
+      "input": {
+        "apps": {
+          "finder": "/System/Library/CoreServices/Finder.app",
+          "firefox": "/apps/Firefox.app",
+          "notes": "/System/Applications/Notes.app",
+          "safari": "/Applications/Safari.app",
+          "spotify": "/apps/Spotify.app"
+        },
+        "isAnswering": false,
+        "isHandsFree": false,
+        "op": "parse",
+        "text": "switch to twitter"
+      },
+      "expected": {
+        "kind": "openSite",
+        "name": "X",
+        "url": "https://x.com"
+      }
+    },
+    {
+      "name": "open-site-google-calendar",
+      "input": {
+        "apps": {
+          "finder": "/System/Library/CoreServices/Finder.app",
+          "firefox": "/apps/Firefox.app",
+          "notes": "/System/Applications/Notes.app",
+          "safari": "/Applications/Safari.app",
+          "spotify": "/apps/Spotify.app"
+        },
+        "isAnswering": false,
+        "isHandsFree": false,
+        "op": "parse",
+        "text": "open the google calendar app"
+      },
+      "expected": {
+        "kind": "openSite",
+        "name": "Google Calendar",
+        "url": "https://calendar.google.com"
+      }
+    },
+    {
+      "name": "miss-play-specific-song",
+      "input": {
+        "apps": {
+          "finder": "/System/Library/CoreServices/Finder.app",
+          "firefox": "/apps/Firefox.app",
+          "notes": "/System/Applications/Notes.app",
+          "safari": "/Applications/Safari.app",
+          "spotify": "/apps/Spotify.app"
+        },
+        "isAnswering": false,
+        "isHandsFree": false,
+        "op": "parse",
+        "text": "Play the F1 song from my YouTube history"
+      },
+      "expected": null
+    },
+    {
+      "name": "miss-open-downloads-pdf",
+      "input": {
+        "apps": {
+          "finder": "/System/Library/CoreServices/Finder.app",
+          "firefox": "/apps/Firefox.app",
+          "notes": "/System/Applications/Notes.app",
+          "safari": "/Applications/Safari.app",
+          "spotify": "/apps/Spotify.app"
+        },
+        "isAnswering": false,
+        "isHandsFree": false,
+        "op": "parse",
+        "text": "Open my last Downloads PDF"
+      },
+      "expected": null
+    },
+    {
+      "name": "miss-open-uninstalled-app",
+      "input": {
+        "apps": {
+          "finder": "/System/Library/CoreServices/Finder.app",
+          "firefox": "/apps/Firefox.app",
+          "notes": "/System/Applications/Notes.app",
+          "safari": "/Applications/Safari.app",
+          "spotify": "/apps/Spotify.app"
+        },
+        "isAnswering": false,
+        "isHandsFree": false,
+        "op": "parse",
+        "text": "Open Figma"
+      },
+      "expected": null
+    },
+    {
+      "name": "miss-play-jazz",
+      "input": {
+        "apps": {
+          "finder": "/System/Library/CoreServices/Finder.app",
+          "firefox": "/apps/Firefox.app",
+          "notes": "/System/Applications/Notes.app",
+          "safari": "/Applications/Safari.app",
+          "spotify": "/apps/Spotify.app"
+        },
+        "isAnswering": false,
+        "isHandsFree": false,
+        "op": "parse",
+        "text": "play some jazz"
+      },
+      "expected": null
+    },
+    {
+      "name": "miss-compound-command",
+      "input": {
+        "apps": {
+          "finder": "/System/Library/CoreServices/Finder.app",
+          "firefox": "/apps/Firefox.app",
+          "notes": "/System/Applications/Notes.app",
+          "safari": "/Applications/Safari.app",
+          "spotify": "/apps/Spotify.app"
+        },
+        "isAnswering": false,
+        "isHandsFree": false,
+        "op": "parse",
+        "text": "turn the volume up and message Alex"
+      },
+      "expected": null
+    },
+    {
+      "name": "miss-meeting-time",
+      "input": {
+        "apps": {
+          "finder": "/System/Library/CoreServices/Finder.app",
+          "firefox": "/apps/Firefox.app",
+          "notes": "/System/Applications/Notes.app",
+          "safari": "/Applications/Safari.app",
+          "spotify": "/apps/Spotify.app"
+        },
+        "isAnswering": false,
+        "isHandsFree": false,
+        "op": "parse",
+        "text": "What time is my meeting?"
+      },
+      "expected": null
+    },
+    {
+      "name": "miss-next-friday",
+      "input": {
+        "apps": {
+          "finder": "/System/Library/CoreServices/Finder.app",
+          "firefox": "/apps/Firefox.app",
+          "notes": "/System/Applications/Notes.app",
+          "safari": "/Applications/Safari.app",
+          "spotify": "/apps/Spotify.app"
+        },
+        "isAnswering": false,
+        "isHandsFree": false,
+        "op": "parse",
+        "text": "Next Friday find flights to Tokyo"
+      },
+      "expected": null
+    },
+    {
+      "name": "miss-pause-download",
+      "input": {
+        "apps": {
+          "finder": "/System/Library/CoreServices/Finder.app",
+          "firefox": "/apps/Firefox.app",
+          "notes": "/System/Applications/Notes.app",
+          "safari": "/Applications/Safari.app",
+          "spotify": "/apps/Spotify.app"
+        },
+        "isAnswering": false,
+        "isHandsFree": false,
+        "op": "parse",
+        "text": "pause the download"
+      },
+      "expected": null
+    },
+    {
+      "name": "miss-font-size",
+      "input": {
+        "apps": {
+          "finder": "/System/Library/CoreServices/Finder.app",
+          "firefox": "/apps/Firefox.app",
+          "notes": "/System/Applications/Notes.app",
+          "safari": "/Applications/Safari.app",
+          "spotify": "/apps/Spotify.app"
+        },
+        "isAnswering": false,
+        "isHandsFree": false,
+        "op": "parse",
+        "text": "Increase the font size"
+      },
+      "expected": null
+    },
+    {
+      "name": "miss-empty",
+      "input": {
+        "apps": {
+          "finder": "/System/Library/CoreServices/Finder.app",
+          "firefox": "/apps/Firefox.app",
+          "notes": "/System/Applications/Notes.app",
+          "safari": "/Applications/Safari.app",
+          "spotify": "/apps/Spotify.app"
+        },
+        "isAnswering": false,
+        "isHandsFree": false,
+        "op": "parse",
+        "text": ""
+      },
+      "expected": null
+    },
+    {
+      "name": "miss-punctuation-only",
+      "input": {
+        "apps": {
+          "finder": "/System/Library/CoreServices/Finder.app",
+          "firefox": "/apps/Firefox.app",
+          "notes": "/System/Applications/Notes.app",
+          "safari": "/Applications/Safari.app",
+          "spotify": "/apps/Spotify.app"
+        },
+        "isAnswering": false,
+        "isHandsFree": false,
+        "op": "parse",
+        "text": "?!.,—"
+      },
+      "expected": null
+    },
+    {
+      "name": "miss-other-alphabet",
+      "input": {
+        "apps": {
+          "finder": "/System/Library/CoreServices/Finder.app",
+          "firefox": "/apps/Firefox.app",
+          "notes": "/System/Applications/Notes.app",
+          "safari": "/Applications/Safari.app",
+          "spotify": "/apps/Spotify.app"
+        },
+        "isAnswering": false,
+        "isHandsFree": false,
+        "op": "parse",
+        "text": "громче пожалуйста"
+      },
+      "expected": null
+    },
+    {
+      "name": "miss-very-long",
+      "input": {
+        "apps": {
+          "finder": "/System/Library/CoreServices/Finder.app",
+          "firefox": "/apps/Firefox.app",
+          "notes": "/System/Applications/Notes.app",
+          "safari": "/Applications/Safari.app",
+          "spotify": "/apps/Spotify.app"
+        },
+        "isAnswering": false,
+        "isHandsFree": false,
+        "op": "parse",
+        "text": "turn the volume up and then do something else and then do something else and then do something else and then do something else and then do something else and then do something else and then do something else and then do something else and then do something else and then do something else and then do something else and then do something else and then do something else and then do something else and then do something else and then do something else and then do something else and then do something else and then do something else and then do something else "
+      },
+      "expected": null
+    },
+    {
+      "name": "core-polite-wrapper",
+      "input": {
+        "op": "core",
+        "text": "Hey Zen, could you please turn the volume up for me right now?"
+      },
+      "expected": "turn the volume up"
+    },
+    {
+      "name": "core-curly-and-punct",
+      "input": {
+        "op": "core",
+        "text": "What’s the time, Zen?!"
+      },
+      "expected": "whats the time"
+    },
+    {
+      "name": "core-empty",
+      "input": {
+        "op": "core",
+        "text": ""
+      },
+      "expected": ""
+    },
+    {
+      "name": "core-unicode",
+      "input": {
+        "op": "core",
+        "text": "Please open Café now"
+      },
+      "expected": "open café"
+    },
+    {
+      "name": "ownreply-stopped-ignores",
+      "input": {
+        "isFree": true,
+        "isMuted": false,
+        "isSilentMode": false,
+        "op": "ownReply",
+        "reply": "Volume's at 60.",
+        "wasStopped": true
+      },
+      "expected": {
+        "kind": "nothing"
+      }
+    },
+    {
+      "name": "ownreply-nil-asks-engine",
+      "input": {
+        "isFree": true,
+        "isMuted": false,
+        "isSilentMode": false,
+        "op": "ownReply",
+        "reply": null,
+        "wasStopped": false
+      },
+      "expected": {
+        "kind": "askEngine"
+      }
+    },
+    {
+      "name": "ownreply-empty-nothing",
+      "input": {
+        "isFree": true,
+        "isMuted": false,
+        "isSilentMode": false,
+        "op": "ownReply",
+        "reply": "",
+        "wasStopped": false
+      },
+      "expected": {
+        "kind": "nothing"
+      }
+    },
+    {
+      "name": "ownreply-say",
+      "input": {
+        "isFree": true,
+        "isMuted": false,
+        "isSilentMode": false,
+        "op": "ownReply",
+        "reply": "Volume's at 60.",
+        "wasStopped": false
+      },
+      "expected": {
+        "kind": "say",
+        "text": "Volume's at 60."
+      }
+    },
+    {
+      "name": "ownreply-silent-shows",
+      "input": {
+        "isFree": true,
+        "isMuted": false,
+        "isSilentMode": true,
+        "op": "ownReply",
+        "reply": "Volume's at 60.",
+        "wasStopped": false
+      },
+      "expected": {
+        "kind": "show",
+        "text": "Volume's at 60."
+      }
+    },
+    {
+      "name": "ownreply-busy-shows",
+      "input": {
+        "isFree": false,
+        "isMuted": false,
+        "isSilentMode": false,
+        "op": "ownReply",
+        "reply": "Volume's at 60.",
+        "wasStopped": false
+      },
+      "expected": {
+        "kind": "show",
+        "text": "Volume's at 60."
+      }
+    },
+    {
+      "name": "ownreply-muted",
+      "input": {
+        "isFree": true,
+        "isMuted": true,
+        "isSilentMode": false,
+        "op": "ownReply",
+        "reply": "Volume's at 60.",
+        "wasStopped": false
+      },
+      "expected": {
+        "kind": "muted",
+        "text": "Volume's at 60."
+      }
+    },
+    {
+      "name": "ownreply-note",
+      "input": {
+        "op": "ownReplyNote",
+        "reply": "Volume's at 60.",
+        "said": "louder"
+      },
+      "expected": "[Zen did this on its own, without you: the user said \"louder\" and Zen answered \"Volume's at 60.\".]"
+    }
+  ]
+}

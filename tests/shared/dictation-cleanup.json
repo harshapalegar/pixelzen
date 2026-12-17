@@ -1,0 +1,689 @@
+{
+  "about": "Dictation filler removal, spoken newlines, punctuation spacing, custom vocabulary, and auto-spacing.",
+  "source": "src/swift/dictation/dictation-cleanup.swift",
+  "cases": [
+    {
+      "name": "clean-leading-um-recapitalize",
+      "input": {
+        "customWords": [],
+        "isSmartCleanupEnabled": true,
+        "isTerminal": false,
+        "op": "clean",
+        "raw": "Um, send the report to Alex."
+      },
+      "expected": "Send the report to Alex."
+    },
+    {
+      "name": "clean-mid-uh",
+      "input": {
+        "customWords": [],
+        "isSmartCleanupEnabled": true,
+        "isTerminal": false,
+        "op": "clean",
+        "raw": "I think uh we should ship tomorrow."
+      },
+      "expected": "I think we should ship tomorrow."
+    },
+    {
+      "name": "clean-real-words-untouched",
+      "input": {
+        "customWords": [],
+        "isSmartCleanupEnabled": true,
+        "isTerminal": false,
+        "op": "clean",
+        "raw": "Bring an umbrella for the human summit."
+      },
+      "expected": "Bring an umbrella for the human summit."
+    },
+    {
+      "name": "clean-multiple-fillers",
+      "input": {
+        "customWords": [],
+        "isSmartCleanupEnabled": true,
+        "isTerminal": false,
+        "op": "clean",
+        "raw": "Umm... erm, let's do it."
+      },
+      "expected": "Let's do it."
+    },
+    {
+      "name": "clean-um-emdash",
+      "input": {
+        "customWords": [],
+        "isSmartCleanupEnabled": true,
+        "isTerminal": false,
+        "op": "clean",
+        "raw": "Um — let's go"
+      },
+      "expected": "Let's go"
+    },
+    {
+      "name": "clean-um-negative-number",
+      "input": {
+        "customWords": [],
+        "isSmartCleanupEnabled": true,
+        "isTerminal": false,
+        "op": "clean",
+        "raw": "Um, -5"
+      },
+      "expected": "-5"
+    },
+    {
+      "name": "clean-hmm-mid",
+      "input": {
+        "customWords": [],
+        "isSmartCleanupEnabled": true,
+        "isTerminal": false,
+        "op": "clean",
+        "raw": "Well hmm I guess so"
+      },
+      "expected": "Well I guess so"
+    },
+    {
+      "name": "clean-only-fillers",
+      "input": {
+        "customWords": [],
+        "isSmartCleanupEnabled": true,
+        "isTerminal": false,
+        "op": "clean",
+        "raw": "Um, uh, erm..."
+      },
+      "expected": ""
+    },
+    {
+      "name": "clean-trailing-um",
+      "input": {
+        "customWords": [],
+        "isSmartCleanupEnabled": true,
+        "isTerminal": false,
+        "op": "clean",
+        "raw": "I think so um"
+      },
+      "expected": "I think so"
+    },
+    {
+      "name": "clean-portuguese-um-mid",
+      "input": {
+        "customWords": [],
+        "isSmartCleanupEnabled": true,
+        "isTerminal": false,
+        "op": "clean",
+        "raw": "Eu tenho um carro vermelho"
+      },
+      "expected": "Eu tenho um carro vermelho"
+    },
+    {
+      "name": "clean-portuguese-um-start",
+      "input": {
+        "customWords": [],
+        "isSmartCleanupEnabled": true,
+        "isTerminal": false,
+        "op": "clean",
+        "raw": "Um amigo me disse"
+      },
+      "expected": "Um amigo me disse"
+    },
+    {
+      "name": "clean-english-so-um-comma",
+      "input": {
+        "customWords": [],
+        "isSmartCleanupEnabled": true,
+        "isTerminal": false,
+        "op": "clean",
+        "raw": "So um, I think so"
+      },
+      "expected": "So I think so"
+    },
+    {
+      "name": "clean-hyphenated-uh-oh",
+      "input": {
+        "customWords": [],
+        "isSmartCleanupEnabled": true,
+        "isTerminal": false,
+        "op": "clean",
+        "raw": "uh-oh"
+      },
+      "expected": "uh-oh"
+    },
+    {
+      "name": "clean-hyphenated-uh-huh",
+      "input": {
+        "customWords": [],
+        "isSmartCleanupEnabled": true,
+        "isTerminal": false,
+        "op": "clean",
+        "raw": "uh-huh"
+      },
+      "expected": "uh-huh"
+    },
+    {
+      "name": "clean-hyphenated-foo-um-bar",
+      "input": {
+        "customWords": [],
+        "isSmartCleanupEnabled": true,
+        "isTerminal": false,
+        "op": "clean",
+        "raw": "foo-um-bar"
+      },
+      "expected": "foo-um-bar"
+    },
+    {
+      "name": "clean-cli-flag-hm",
+      "input": {
+        "customWords": [],
+        "isSmartCleanupEnabled": true,
+        "isTerminal": false,
+        "op": "clean",
+        "raw": "ls --hm"
+      },
+      "expected": "ls --hm"
+    },
+    {
+      "name": "clean-new-line",
+      "input": {
+        "customWords": [],
+        "isSmartCleanupEnabled": true,
+        "isTerminal": false,
+        "op": "clean",
+        "raw": "First line new line second line"
+      },
+      "expected": "First line\nsecond line"
+    },
+    {
+      "name": "clean-new-paragraph",
+      "input": {
+        "customWords": [],
+        "isSmartCleanupEnabled": true,
+        "isTerminal": false,
+        "op": "clean",
+        "raw": "Hello team new paragraph let's review the build."
+      },
+      "expected": "Hello team\n\nLet's review the build."
+    },
+    {
+      "name": "clean-new-line-terminal-ignored",
+      "input": {
+        "customWords": [],
+        "isSmartCleanupEnabled": true,
+        "isTerminal": true,
+        "op": "clean",
+        "raw": "echo new line test"
+      },
+      "expected": "echo new line test"
+    },
+    {
+      "name": "clean-existing-newlines-terminal-kept",
+      "input": {
+        "customWords": [],
+        "isSmartCleanupEnabled": true,
+        "isTerminal": true,
+        "op": "clean",
+        "raw": "echo one\necho two"
+      },
+      "expected": "echo one\necho two"
+    },
+    {
+      "name": "clean-new-paragraph-punct-mixed-case",
+      "input": {
+        "customWords": [],
+        "isSmartCleanupEnabled": true,
+        "isTerminal": false,
+        "op": "clean",
+        "raw": "First. NEW PARAGRAPH, second."
+      },
+      "expected": "First.\n\nSecond."
+    },
+    {
+      "name": "clean-multiple-paragraphs",
+      "input": {
+        "customWords": [],
+        "isSmartCleanupEnabled": true,
+        "isTerminal": false,
+        "op": "clean",
+        "raw": "one new paragraph two new paragraph three"
+      },
+      "expected": "one\n\nTwo\n\nThree"
+    },
+    {
+      "name": "clean-spaces-before-punct",
+      "input": {
+        "customWords": [],
+        "isSmartCleanupEnabled": true,
+        "isTerminal": false,
+        "op": "clean",
+        "raw": "Hello ,  world !"
+      },
+      "expected": "Hello, world!"
+    },
+    {
+      "name": "clean-filler-between-commas",
+      "input": {
+        "customWords": [],
+        "isSmartCleanupEnabled": true,
+        "isTerminal": false,
+        "op": "clean",
+        "raw": "Wait , um , what ?"
+      },
+      "expected": "Wait, what?"
+    },
+    {
+      "name": "clean-negative-int",
+      "input": {
+        "customWords": [],
+        "isSmartCleanupEnabled": true,
+        "isTerminal": false,
+        "op": "clean",
+        "raw": "-5"
+      },
+      "expected": "-5"
+    },
+    {
+      "name": "clean-negative-float",
+      "input": {
+        "customWords": [],
+        "isSmartCleanupEnabled": true,
+        "isTerminal": false,
+        "op": "clean",
+        "raw": "-3.14"
+      },
+      "expected": "-3.14"
+    },
+    {
+      "name": "clean-cli-flag",
+      "input": {
+        "customWords": [],
+        "isSmartCleanupEnabled": true,
+        "isTerminal": false,
+        "op": "clean",
+        "raw": "--verbose"
+      },
+      "expected": "--verbose"
+    },
+    {
+      "name": "clean-bullet",
+      "input": {
+        "customWords": [],
+        "isSmartCleanupEnabled": true,
+        "isTerminal": false,
+        "op": "clean",
+        "raw": "- buy milk"
+      },
+      "expected": "- buy milk"
+    },
+    {
+      "name": "clean-vim-command",
+      "input": {
+        "customWords": [],
+        "isSmartCleanupEnabled": true,
+        "isTerminal": false,
+        "op": "clean",
+        "raw": ":wq"
+      },
+      "expected": ":wq"
+    },
+    {
+      "name": "clean-bang-code",
+      "input": {
+        "customWords": [],
+        "isSmartCleanupEnabled": true,
+        "isTerminal": false,
+        "op": "clean",
+        "raw": "if !isReady"
+      },
+      "expected": "if !isReady"
+    },
+    {
+      "name": "clean-leading-decimal",
+      "input": {
+        "customWords": [],
+        "isSmartCleanupEnabled": true,
+        "isTerminal": false,
+        "op": "clean",
+        "raw": "costs .50"
+      },
+      "expected": "costs .50"
+    },
+    {
+      "name": "clean-cd-dotdot",
+      "input": {
+        "customWords": [],
+        "isSmartCleanupEnabled": true,
+        "isTerminal": false,
+        "op": "clean",
+        "raw": "cd .."
+      },
+      "expected": "cd .."
+    },
+    {
+      "name": "clean-dotfile",
+      "input": {
+        "customWords": [],
+        "isSmartCleanupEnabled": true,
+        "isTerminal": false,
+        "op": "clean",
+        "raw": "open .env"
+      },
+      "expected": "open .env"
+    },
+    {
+      "name": "clean-dot-slash",
+      "input": {
+        "customWords": [],
+        "isSmartCleanupEnabled": true,
+        "isTerminal": false,
+        "op": "clean",
+        "raw": "run ./build.sh"
+      },
+      "expected": "run ./build.sh"
+    },
+    {
+      "name": "clean-git-add-dot-terminal",
+      "input": {
+        "customWords": [],
+        "isSmartCleanupEnabled": true,
+        "isTerminal": true,
+        "op": "clean",
+        "raw": "git add ."
+      },
+      "expected": "git add ."
+    },
+    {
+      "name": "clean-git-add-dot-non-terminal",
+      "input": {
+        "customWords": [],
+        "isSmartCleanupEnabled": true,
+        "isTerminal": false,
+        "op": "clean",
+        "raw": "git add ."
+      },
+      "expected": "git add."
+    },
+    {
+      "name": "clean-url-slug-um",
+      "input": {
+        "customWords": [],
+        "isSmartCleanupEnabled": true,
+        "isTerminal": false,
+        "op": "clean",
+        "raw": "https://example.com/um-test"
+      },
+      "expected": "https://example.com/um-test"
+    },
+    {
+      "name": "clean-custom-words",
+      "input": {
+        "customWords": [
+          "PixelZen",
+          "Wispr Flow",
+          "API"
+        ],
+        "isSmartCleanupEnabled": true,
+        "isTerminal": false,
+        "op": "clean",
+        "raw": "pixelzen works like wispr flow via api."
+      },
+      "expected": "PixelZen works like Wispr Flow via API."
+    },
+    {
+      "name": "clean-custom-words-whole-word-only",
+      "input": {
+        "customWords": [
+          "PixelZen",
+          "Wispr Flow",
+          "API"
+        ],
+        "isSmartCleanupEnabled": true,
+        "isTerminal": false,
+        "op": "clean",
+        "raw": "rapid api calls"
+      },
+      "expected": "rapid API calls"
+    },
+    {
+      "name": "clean-custom-words-skip-url",
+      "input": {
+        "customWords": [
+          "API"
+        ],
+        "isSmartCleanupEnabled": true,
+        "isTerminal": false,
+        "op": "clean",
+        "raw": "Check https://api.example.com/api for api docs"
+      },
+      "expected": "Check https://api.example.com/api for API docs"
+    },
+    {
+      "name": "clean-custom-words-longest-first",
+      "input": {
+        "customWords": [
+          "API",
+          "API Gateway"
+        ],
+        "isSmartCleanupEnabled": true,
+        "isTerminal": false,
+        "op": "clean",
+        "raw": "the api gateway and api"
+      },
+      "expected": "the API Gateway and API"
+    },
+    {
+      "name": "clean-custom-words-regex-chars",
+      "input": {
+        "customWords": [
+          "C++",
+          "Node.js"
+        ],
+        "isSmartCleanupEnabled": true,
+        "isTerminal": false,
+        "op": "clean",
+        "raw": "learning c++ and node.js today"
+      },
+      "expected": "learning C++ and Node.js today"
+    },
+    {
+      "name": "clean-smart-off-custom-still-on",
+      "input": {
+        "customWords": [
+          "PixelZen"
+        ],
+        "isSmartCleanupEnabled": false,
+        "isTerminal": false,
+        "op": "clean",
+        "raw": "Um, pixelzen new line test"
+      },
+      "expected": "Um, PixelZen new line test"
+    },
+    {
+      "name": "clean-empty",
+      "input": {
+        "customWords": [],
+        "isSmartCleanupEnabled": true,
+        "isTerminal": false,
+        "op": "clean",
+        "raw": ""
+      },
+      "expected": ""
+    },
+    {
+      "name": "clean-whitespace-only",
+      "input": {
+        "customWords": [],
+        "isSmartCleanupEnabled": true,
+        "isTerminal": false,
+        "op": "clean",
+        "raw": "   \t\n  "
+      },
+      "expected": ""
+    },
+    {
+      "name": "clean-punctuation-only",
+      "input": {
+        "customWords": [],
+        "isSmartCleanupEnabled": true,
+        "isTerminal": false,
+        "op": "clean",
+        "raw": "... !?"
+      },
+      "expected": "... !?"
+    },
+    {
+      "name": "clean-curly-apostrophe-unicode",
+      "input": {
+        "customWords": [],
+        "isSmartCleanupEnabled": true,
+        "isTerminal": false,
+        "op": "clean",
+        "raw": "Um, café’s résumé"
+      },
+      "expected": "Café’s résumé"
+    },
+    {
+      "name": "clean-other-alphabet-cyrillic",
+      "input": {
+        "customWords": [],
+        "isSmartCleanupEnabled": true,
+        "isTerminal": false,
+        "op": "clean",
+        "raw": "Привет мир"
+      },
+      "expected": "Привет мир"
+    },
+    {
+      "name": "clean-very-long",
+      "input": {
+        "customWords": [],
+        "isSmartCleanupEnabled": true,
+        "isTerminal": false,
+        "op": "clean",
+        "raw": "Um, word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word uh done."
+      },
+      "expected": "Word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word done."
+    },
+    {
+      "name": "autospace-after-period",
+      "input": {
+        "op": "withAutoSpace",
+        "precedingCharacter": ".",
+        "text": "How are you?"
+      },
+      "expected": " How are you?"
+    },
+    {
+      "name": "autospace-after-letter",
+      "input": {
+        "op": "withAutoSpace",
+        "precedingCharacter": "o",
+        "text": "world"
+      },
+      "expected": " world"
+    },
+    {
+      "name": "autospace-after-space",
+      "input": {
+        "op": "withAutoSpace",
+        "precedingCharacter": " ",
+        "text": "world"
+      },
+      "expected": "world"
+    },
+    {
+      "name": "autospace-after-newline",
+      "input": {
+        "op": "withAutoSpace",
+        "precedingCharacter": "\n",
+        "text": "world"
+      },
+      "expected": "world"
+    },
+    {
+      "name": "autospace-after-open-paren",
+      "input": {
+        "op": "withAutoSpace",
+        "precedingCharacter": "(",
+        "text": "world"
+      },
+      "expected": "world"
+    },
+    {
+      "name": "autospace-after-nil",
+      "input": {
+        "op": "withAutoSpace",
+        "precedingCharacter": null,
+        "text": "world"
+      },
+      "expected": "world"
+    },
+    {
+      "name": "autospace-before-comma",
+      "input": {
+        "op": "withAutoSpace",
+        "precedingCharacter": "o",
+        "text": ", indeed."
+      },
+      "expected": ", indeed."
+    },
+    {
+      "name": "autospace-before-ellipsis",
+      "input": {
+        "op": "withAutoSpace",
+        "precedingCharacter": "o",
+        "text": "…"
+      },
+      "expected": "…"
+    },
+    {
+      "name": "autospace-cjk-to-cjk",
+      "input": {
+        "op": "withAutoSpace",
+        "precedingCharacter": "好",
+        "text": "世界"
+      },
+      "expected": "世界"
+    },
+    {
+      "name": "autospace-cjk-to-latin",
+      "input": {
+        "op": "withAutoSpace",
+        "precedingCharacter": "好",
+        "text": "world"
+      },
+      "expected": " world"
+    },
+    {
+      "name": "autospace-latin-to-cjk",
+      "input": {
+        "op": "withAutoSpace",
+        "precedingCharacter": "o",
+        "text": "世界"
+      },
+      "expected": " 世界"
+    },
+    {
+      "name": "autospace-empty-text",
+      "input": {
+        "op": "withAutoSpace",
+        "precedingCharacter": "o",
+        "text": ""
+      },
+      "expected": ""
+    },
+    {
+      "name": "autospace-after-curly-open-quote",
+      "input": {
+        "op": "withAutoSpace",
+        "precedingCharacter": "“",
+        "text": "hello"
+      },
+      "expected": "hello"
+    },
+    {
+      "name": "autospace-before-curly-close-quote",
+      "input": {
+        "op": "withAutoSpace",
+        "precedingCharacter": "o",
+        "text": "”"
+      },
+      "expected": "”"
+    }
+  ]
+}

@@ -3,9 +3,10 @@
 import { expect, test } from 'bun:test'
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
-import { dirname, join } from 'node:path'
+import { join } from 'node:path'
 import { createInterface } from 'node:readline'
 import { Readable } from 'node:stream'
+import { testHome } from './fixtures/desktop'
 import { TOOLS_FINGERPRINT } from './codex'
 
 type Ask = { method: string; params: Record<string, unknown> }
@@ -15,7 +16,7 @@ type Card = { question: string; detail: string }
 async function run({ asks, trust, answer }: { asks: Ask[]; trust: string; answer: boolean }) {
 	const directory = await mkdtemp(join(tmpdir(), 'zen-approve-'))
 	const calls = join(directory, 'calls')
-	const codex = join(directory, 'codex')
+	const codex = join(directory, 'codex.ts')
 	await mkdir(join(directory, '.pixelzen', 'threads'), { recursive: true })
 	await writeFile(join(directory, '.pixelzen', 'session_id'), 'asking-thread')
 	const tools = JSON.stringify({ 'asking-thread': TOOLS_FINGERPRINT })
@@ -71,8 +72,7 @@ for await (const line of createInterface({input:process.stdin})) {
 	const brain = Bun.spawn([process.execPath, join(import.meta.dir, 'index.ts')], {
 		env: {
 			...process.env,
-			PATH: `${dirname(process.execPath)}:/usr/bin:/bin`, // bun runs the fake codex
-			HOME: directory,
+			...testHome(directory),
 			ZEN_ENGINE: 'chatgpt',
 			ZEN_TRUST: trust,
 			ZEN_CLAUDE_PATH: '/usr/bin/false',

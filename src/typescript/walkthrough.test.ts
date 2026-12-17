@@ -1,9 +1,10 @@
 import { expect, spyOn, test } from 'bun:test'
-import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, readFile, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
-import { dirname, join, resolve } from 'node:path'
+import { join, resolve } from 'node:path'
 import { createInterface } from 'node:readline'
 import { Readable } from 'node:stream'
+import { testHome } from './fixtures/desktop'
 import { dynamicToolsFor, TOOLS_FINGERPRINT, zenTools } from './codex'
 import { control, makeControlTools, releaseScreen, resolveControl, resumeControl, stopControl } from './control'
 import { taskDynamicTools } from './tasks'
@@ -32,14 +33,14 @@ test('6a.10 guide_steps accepts 1–20 caption and speech pairs', async () => {
 	}
 	for (const bad of [[], Array(21).fill(instruction), [{ caption: 'Only a caption' }], [{ caption: ' ', say: 'Word' }]]) {
 		expect(walkthroughSteps.safeParse(bad).success).toBe(false)
-		const tool = makeControlTools({ job: null }).find((candidate) => candidate.name === 'guide_steps')!
+		const tool = makeControlTools({ platform: 'mac', job: null }).find((candidate) => candidate.name === 'guide_steps')!
 		expect((await tool.handler({ steps: bad } as never, {})).isError).toBe(true)
 	}
 })
 
 test('6a.11 point_at with an absent or out-of-range plan errors before dispatch', async () => {
 	const job = 'walkthrough-range'
-	const make = () => makeControlTools({ job })
+	const make = () => makeControlTools({ platform: 'mac', job })
 	const point = (step: { index: number; total: number }) =>
 		make()
 			.find((tool) => tool.name === 'point_at')!
@@ -77,22 +78,22 @@ test('6a.11 point_at with an absent or out-of-range plan errors before dispatch'
 test('6a.12 scripted Claude follows three FileVault steps with fake Mac evidence', async () => {
 	const home = await mkdtemp(join(tmpdir(), 'zen-walkthrough-'))
 	const script = resolve(import.meta.dir, '../../Scripts/scripted-claude.ts')
-	const launcher = join(home, 'claude')
+
 	for (const folder of ['.pixelzen/threads', '.claude', 'tmp', 'files', 'scripted']) {
 		await mkdir(join(home, folder), { recursive: true })
 	}
-	await writeFile(launcher, `#!/bin/sh\nexec "${process.execPath}" "${script}" "$@"\n`, { mode: 0o755 })
+
 	const brain = Bun.spawn([process.execPath, join(import.meta.dir, 'index.ts')], {
 		env: {
-			PATH: process.env.PATH ?? '/usr/bin:/bin',
-			HOME: home,
+			...testHome(home),
 			TMPDIR: join(home, 'tmp'),
 			ZEN_CWD: join(home, 'tmp'),
 			ZEN_ENGINE: 'claude',
 			ZEN_TRUST: 'readOnly',
 			ZEN_SCREEN: 'auto',
+			ZEN_PLATFORM: 'mac',
 			ZEN_CHROME: '0',
-			ZEN_CLAUDE_PATH: launcher,
+			ZEN_CLAUDE_PATH: script,
 			ZEN_CODEX_PATH: '/nonexistent/codex',
 			CLAUDE_CONFIG_DIR: join(home, '.claude'),
 			ZEN_SCRIPTED_DIR: join(home, 'files'),
@@ -178,26 +179,25 @@ test('6a.12 scripted Claude follows three FileVault steps with fake Mac evidence
 test('6a.12 scripted Codex follows three FileVault steps with fake Mac evidence', async () => {
 	const home = await mkdtemp(join(tmpdir(), 'zen-walkthrough-codex-'))
 	const fake = join(import.meta.dir, 'fixtures', 'fake-codex.ts')
-	const launcher = join(home, 'codex')
+
 	const codexLog = join(home, 'codex.log')
 	for (const folder of ['.pixelzen/threads', '.codex', 'tmp']) {
 		await mkdir(join(home, folder), { recursive: true })
 	}
-	await writeFile(launcher, `#!/bin/sh\nexec "${process.execPath}" "${fake}" "$@"\n`, { mode: 0o755 })
+
 	const brain = Bun.spawn([process.execPath, join(import.meta.dir, 'index.ts')], {
 		env: {
 			...process.env,
-			PATH: `${dirname(process.execPath)}:/usr/bin:/bin`,
-			HOME: home,
+			...testHome(home),
 			TMPDIR: join(home, 'tmp'),
-			CODEX_HOME: join(home, '.codex'),
 			ZEN_CWD: join(home, 'tmp'),
 			ZEN_ENGINE: 'chatgpt',
 			ZEN_TRUST: 'readOnly',
 			ZEN_SCREEN: 'auto',
+			ZEN_PLATFORM: 'mac',
 			ZEN_CHROME: '0',
 			ZEN_CLAUDE_PATH: '/usr/bin/false',
-			ZEN_CODEX_PATH: launcher,
+			ZEN_CODEX_PATH: fake,
 			FAKE_CODEX_LOG: codexLog,
 		},
 		stdin: 'pipe',
@@ -278,7 +278,7 @@ test('6a.12 scripted Codex follows three FileVault steps with fake Mac evidence'
 }, 15_000)
 
 test('Codex advertises guide_steps in its dynamic tool list and fingerprint', () => {
-	const native = dynamicToolsFor({ tools: zenTools({ job: null }) })
+	const native = dynamicToolsFor({ tools: zenTools({ platform: 'mac', job: null }) })
 	const guide = native.find((tool) => tool.name === 'guide_steps')
 	expect(guide).toMatchObject({
 		type: 'function',
@@ -305,7 +305,7 @@ test('guide_steps and stepped point_at do not wait for the screen lease', async 
 		resolveControl({ id: click.id, text: 'Clicked.', isError: false, images: [] })
 		await pending
 
-		const tools = makeControlTools({ job: watcher })
+		const tools = makeControlTools({ platform: 'mac', job: watcher })
 		const guideCall = tools.find((tool) => tool.name === 'guide_steps')!.handler({ steps } as never, {})
 		const guideReq = events.find((event) => event.type === 'control' && event.job === watcher && event.action?.name === 'guide_steps')
 		expect(guideReq).toBeDefined()

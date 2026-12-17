@@ -3,9 +3,10 @@
 import { expect, test } from 'bun:test'
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
-import { dirname, join } from 'node:path'
+import { join } from 'node:path'
 import { createInterface } from 'node:readline'
 import { Readable } from 'node:stream'
+import { testHome } from './fixtures/desktop'
 import { friendlyError, needsSignIn } from './codex'
 
 /** A Codex whose login is a file, read once per process; a turn fails with 401 when the login says so. */
@@ -48,15 +49,14 @@ async function run({ first, then }: { first: string; then: string }) {
 	const directory = await mkdtemp(join(tmpdir(), 'zen-sign-in-'))
 	const calls = join(directory, 'calls')
 	const login = join(directory, 'login')
-	const codex = join(directory, 'codex')
+	const codex = join(directory, 'codex.ts')
 	await mkdir(join(directory, '.pixelzen', 'threads'), { recursive: true })
 	await writeFile(login, first)
 	await writeFile(codex, FAKE_CODEX, { mode: 0o755 })
 	const brain = Bun.spawn([process.execPath, join(import.meta.dir, 'index.ts')], {
 		env: {
 			...process.env,
-			PATH: `${dirname(process.execPath)}:/usr/bin:/bin`, // bun runs the fake codex
-			HOME: directory,
+			...testHome(directory),
 			ZEN_ENGINE: 'chatgpt',
 			ZEN_TRUST: 'askForRisky',
 			ZEN_CLAUDE_PATH: '/usr/bin/false',

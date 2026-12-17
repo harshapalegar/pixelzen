@@ -496,25 +496,25 @@ describe('summarizeTool', () => {
 		expect(summarizeTool({ name: 'mcp__zen__write_clipboard', input: { text: 'api-key-123' } })).toBe('')
 
 		// Shortcuts and named special keys are formatted cleanly.
-		expect(summarizeTool({ name: 'mcp__zen__key', input: { text: 'cmd+c' } })).toBe('⌘C')
-		expect(summarizeTool({ name: 'mcp__zen__key', input: { text: 'cmd+shift+s' } })).toBe('⇧⌘S')
-		expect(summarizeTool({ name: 'mcp__zen__key', input: { text: 'ctrl+tab' } })).toBe('⌃Tab')
-		expect(summarizeTool({ name: 'mcp__zen__key', input: { text: 'return' } })).toBe('Return')
-		expect(summarizeTool({ name: 'mcp__zen__key', input: { text: 'escape' } })).toBe('Esc')
-		expect(summarizeTool({ name: 'mcp__zen__hold_key', input: { text: 'cmd+delete', duration: 1 } })).toBe('⌘Delete')
+		expect(summarizeTool({ platform: 'mac', name: 'mcp__zen__key', input: { text: 'cmd+c' } })).toBe('⌘C')
+		expect(summarizeTool({ platform: 'mac', name: 'mcp__zen__key', input: { text: 'cmd+shift+s' } })).toBe('⇧⌘S')
+		expect(summarizeTool({ platform: 'mac', name: 'mcp__zen__key', input: { text: 'ctrl+tab' } })).toBe('⌃Tab')
+		expect(summarizeTool({ platform: 'mac', name: 'mcp__zen__key', input: { text: 'return' } })).toBe('Return')
+		expect(summarizeTool({ platform: 'mac', name: 'mcp__zen__key', input: { text: 'escape' } })).toBe('Esc')
+		expect(summarizeTool({ platform: 'mac', name: 'mcp__zen__hold_key', input: { text: 'cmd+delete', duration: 1 } })).toBe('⌘Delete')
 
 		// Plain characters, shift+letter, and arbitrary text are never echoed.
-		expect(summarizeTool({ name: 'mcp__zen__key', input: { text: 'a' } })).toBe('')
-		expect(summarizeTool({ name: 'mcp__zen__key', input: { text: 'shift+a' } })).toBe('')
-		expect(summarizeTool({ name: 'mcp__zen__key', input: { text: '7' } })).toBe('')
-		expect(summarizeTool({ name: 'mcp__zen__key', input: { text: 'hunter2' } })).toBe('')
-		expect(summarizeTool({ name: 'mcp__zen__hold_key', input: { text: 'p', duration: 1 } })).toBe('')
+		expect(summarizeTool({ platform: 'mac', name: 'mcp__zen__key', input: { text: 'a' } })).toBe('')
+		expect(summarizeTool({ platform: 'mac', name: 'mcp__zen__key', input: { text: 'shift+a' } })).toBe('')
+		expect(summarizeTool({ platform: 'mac', name: 'mcp__zen__key', input: { text: '7' } })).toBe('')
+		expect(summarizeTool({ platform: 'mac', name: 'mcp__zen__key', input: { text: 'hunter2' } })).toBe('')
+		expect(summarizeTool({ platform: 'mac', name: 'mcp__zen__hold_key', input: { text: 'p', duration: 1 } })).toBe('')
 
 		// While a password field is focused, even shortcuts / Return return empty.
 		noteControlResult({ action: { name: 'ui_elements' }, text: sampleList, isError: false })
 		noteControlResult({ action: { name: 'type_into', element: 13, text: 'hunter2' }, text: 'Typed.', isError: false })
-		expect(summarizeTool({ name: 'mcp__zen__key', input: { text: 'return' } })).toBe('')
-		expect(summarizeTool({ name: 'mcp__zen__key', input: { text: 'cmd+v' } })).toBe('')
+		expect(summarizeTool({ platform: 'mac', name: 'mcp__zen__key', input: { text: 'return' } })).toBe('')
+		expect(summarizeTool({ platform: 'mac', name: 'mcp__zen__key', input: { text: 'cmd+v' } })).toBe('')
 	})
 
 	test('summarizes screen reading, pointing, settings, mac_control, and batch actions safely', () => {
@@ -567,9 +567,9 @@ describe('summarizeTool', () => {
 			{ action: 'type', text: 'hunter2-never-shown' },
 			{ action: 'key', text: 'return' },
 		]
-		expect(summarizeTool({ name: 'mcp__zen__computer_batch', input: { actions: batchActions } })).toBe('Click, type, Return')
+		expect(summarizeTool({ platform: 'mac', name: 'mcp__zen__computer_batch', input: { actions: batchActions } })).toBe('Click, type, Return')
 		expect(
-			summarizeTool({ name: 'mcp__zen__computer_batch', input: { actions: JSON.stringify(batchActions) } }),
+			summarizeTool({ platform: 'mac', name: 'mcp__zen__computer_batch', input: { actions: JSON.stringify(batchActions) } }),
 		).toBe('Click, type, Return')
 		expect(
 			summarizeTool({
@@ -585,3 +585,14 @@ describe('summarizeTool', () => {
 		).toBe('Open Notes, clipboard, press key')
 	})
 })
+
+for (const platform of ['windows', 'linux'] as const) {
+	test(`${platform} task cards use desktop shortcuts and computer controls`, () => {
+		const chord = (text: string) => summarizeTool({ platform, name: 'mcp__zen__key', input: { text } })
+		expect(chord('ctrl+c')).toBe('Ctrl+C')
+		expect(chord('super+e')).toBe(platform === 'windows' ? 'Win+E' : 'Super+E')
+		expect(chord('return')).toBe('Enter')
+		expect(chord('shift+a')).toBe('')
+		expect(summarizeTool({ platform, name: 'mcp__zen__computer_control', input: { action: 'mute' } })).toBe('Muting audio')
+	})
+}

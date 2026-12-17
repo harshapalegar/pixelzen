@@ -1,0 +1,468 @@
+{
+  "about": "Reply Markdown display formatting, paragraph/block splitting, plain text rendering, and safe link filtering.",
+  "source": "src/swift/hud/reply-format.swift",
+  "cases": [
+    {
+      "name": "display-paragraphs-and-lists",
+      "input": {
+        "op": "display",
+        "text": "Done, restart Zen to pick it up.\n\n\n- **What changed:** no more prompts.\n* What I deleted: the checker.\n  - nested\n1) Open Settings"
+      },
+      "expected": "Done, restart Zen to pick it up.\n\n•  **What changed:** no more prompts.\n•  What I deleted: the checker.\n    •  nested\n1.  Open Settings"
+    },
+    {
+      "name": "display-block-syntax",
+      "input": {
+        "op": "display",
+        "text": "## Tests\n> quoted\n---\n| a | b |\n|---|---|\n| 1 | 2 |\nSee [the docs](https://example.com) and __this__."
+      },
+      "expected": "**Tests**\nquoted\n\na  ·  b\n\n1  ·  2\nSee the docs and **this**."
+    },
+    {
+      "name": "display-fenced-code",
+      "input": {
+        "op": "display",
+        "text": "Run:\n```sh\nls -la\n```"
+      },
+      "expected": "Run:\n`ls -la`"
+    },
+    {
+      "name": "display-tilde-code-with-backtick",
+      "input": {
+        "op": "display",
+        "text": "Code:\n~~~\necho `hi`\n\tindented\n~~~"
+      },
+      "expected": "Code:\necho `hi`\n`  indented`"
+    },
+    {
+      "name": "display-empty",
+      "input": {
+        "op": "display",
+        "text": ""
+      },
+      "expected": ""
+    },
+    {
+      "name": "display-whitespace-only",
+      "input": {
+        "op": "display",
+        "text": "   \n\n  \t  "
+      },
+      "expected": ""
+    },
+    {
+      "name": "display-crlf-normalized",
+      "input": {
+        "op": "display",
+        "text": "Line one\r\n\r\nLine two\r\n- item"
+      },
+      "expected": "Line one\n\nLine two\n•  item"
+    },
+    {
+      "name": "display-task-boxes",
+      "input": {
+        "op": "display",
+        "text": "- [ ] todo\n- [x] done\n+ [X] ALSO DONE"
+      },
+      "expected": "•  todo\n•  done\n•  ALSO DONE"
+    },
+    {
+      "name": "display-deep-nesting-capped",
+      "input": {
+        "op": "display",
+        "text": "- l0\n  - l1\n    - l2\n      - l3\n        - l4"
+      },
+      "expected": "•  l0\n    •  l1\n        •  l2\n            •  l3\n            •  l4"
+    },
+    {
+      "name": "display-numbered-formats",
+      "input": {
+        "op": "display",
+        "text": "1. first\n2) second\n999. max\n1000. too-many-digits"
+      },
+      "expected": "1.  first\n2.  second\n999.  max\n1000. too-many-digits"
+    },
+    {
+      "name": "display-headings-strip-bold-and-hashes",
+      "note": "looks wrong: format(line:) trims trailing whitespace before matching ^#{1,6}\\s+, so an empty heading '##   ' stays as literal '##'",
+      "input": {
+        "op": "display",
+        "text": "### **Title** ###\n##   \n# Plain"
+      },
+      "expected": "**Title**\n##\n**Plain**"
+    },
+    {
+      "name": "display-nested-blockquote",
+      "input": {
+        "op": "display",
+        "text": ">> deeply quoted"
+      },
+      "expected": "deeply quoted"
+    },
+    {
+      "name": "display-hr-variants",
+      "input": {
+        "op": "display",
+        "text": "Above\n***\n___\n- - -\nBelow"
+      },
+      "expected": "Above\n\nBelow"
+    },
+    {
+      "name": "display-inline-image-autolink-strike",
+      "input": {
+        "op": "display",
+        "text": "Look ![icon](img.png), <https://example.com>, ~~old~~, snake__case, __bold__."
+      },
+      "expected": "Look icon, https://example.com, old, snake__case, **bold**."
+    },
+    {
+      "name": "display-multiple-spaces-collapsed",
+      "input": {
+        "op": "display",
+        "text": "Hello   world    today"
+      },
+      "expected": "Hello world today"
+    },
+    {
+      "name": "display-unicode-and-curly",
+      "input": {
+        "op": "display",
+        "text": "## Café’s Menu\n- 日本語\n- Привет"
+      },
+      "expected": "**Café’s Menu**\n•  日本語\n•  Привет"
+    },
+    {
+      "name": "display-table-empty-cells",
+      "input": {
+        "op": "display",
+        "text": "| A |  | C |\n|:---:|:---:|:---:|\n| 1 | 2 | 3 |"
+      },
+      "expected": "A  ·  C\n\n1  ·  2  ·  3"
+    },
+    {
+      "name": "display-unclosed-code-fence",
+      "input": {
+        "op": "display",
+        "text": "```swift\nlet x = 1\n"
+      },
+      "expected": "`let x = 1`"
+    },
+    {
+      "name": "display-very-long-line",
+      "input": {
+        "op": "display",
+        "text": "word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word end"
+      },
+      "expected": "word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word end"
+    },
+    {
+      "name": "paragraphs-two",
+      "input": {
+        "display": "First\n\nSecond",
+        "op": "paragraphs"
+      },
+      "expected": [
+        "First",
+        "Second"
+      ]
+    },
+    {
+      "name": "paragraphs-empty",
+      "input": {
+        "display": "",
+        "op": "paragraphs"
+      },
+      "expected": []
+    },
+    {
+      "name": "paragraphs-blank-filtered",
+      "input": {
+        "display": "\n\nFirst\n\n   \n\nSecond\n\n",
+        "op": "paragraphs"
+      },
+      "expected": [
+        "First",
+        "Second"
+      ]
+    },
+    {
+      "name": "paragraphs-single-newline-kept-together",
+      "input": {
+        "display": "Line 1\nLine 2\n\nPara 2",
+        "op": "paragraphs"
+      },
+      "expected": [
+        "Line 1\nLine 2",
+        "Para 2"
+      ]
+    },
+    {
+      "name": "blocks-mixed-intro-and-items",
+      "input": {
+        "op": "blocks",
+        "paragraph": "Intro\n•  one\n    •  two\n12.  three"
+      },
+      "expected": [
+        {
+          "kind": "text",
+          "text": "Intro"
+        },
+        {
+          "kind": "item",
+          "level": 0,
+          "marker": "•",
+          "text": "one"
+        },
+        {
+          "kind": "item",
+          "level": 1,
+          "marker": "•",
+          "text": "two"
+        },
+        {
+          "kind": "item",
+          "level": 0,
+          "marker": "12.",
+          "text": "three"
+        }
+      ]
+    },
+    {
+      "name": "blocks-only-text",
+      "input": {
+        "op": "blocks",
+        "paragraph": "Line 1\nLine 2"
+      },
+      "expected": [
+        {
+          "kind": "text",
+          "text": "Line 1\nLine 2"
+        }
+      ]
+    },
+    {
+      "name": "blocks-empty",
+      "input": {
+        "op": "blocks",
+        "paragraph": ""
+      },
+      "expected": [
+        {
+          "kind": "text",
+          "text": ""
+        }
+      ]
+    },
+    {
+      "name": "blocks-text-between-items",
+      "input": {
+        "op": "blocks",
+        "paragraph": "•  a\nmiddle line\n1.  b"
+      },
+      "expected": [
+        {
+          "kind": "item",
+          "level": 0,
+          "marker": "•",
+          "text": "a"
+        },
+        {
+          "kind": "text",
+          "text": "middle line"
+        },
+        {
+          "kind": "item",
+          "level": 0,
+          "marker": "1.",
+          "text": "b"
+        }
+      ]
+    },
+    {
+      "name": "blocks-single-space-not-item",
+      "input": {
+        "op": "blocks",
+        "paragraph": "• single space\n1. single space"
+      },
+      "expected": [
+        {
+          "kind": "text",
+          "text": "• single space\n1. single space"
+        }
+      ]
+    },
+    {
+      "name": "blocks-deep-indent-division",
+      "input": {
+        "op": "blocks",
+        "paragraph": "        •  level two\n      •  indent six"
+      },
+      "expected": [
+        {
+          "kind": "item",
+          "level": 2,
+          "marker": "•",
+          "text": "level two"
+        },
+        {
+          "kind": "item",
+          "level": 1,
+          "marker": "•",
+          "text": "indent six"
+        }
+      ]
+    },
+    {
+      "name": "plain-bold-and-code",
+      "input": {
+        "op": "plain",
+        "text": "- **Bold** and `code`\n\nNext"
+      },
+      "expected": "•  Bold and code\n\nNext"
+    },
+    {
+      "name": "plain-heading-and-link",
+      "input": {
+        "op": "plain",
+        "text": "## **Summary**\nSee [guide](https://example.com) and *italic*."
+      },
+      "expected": "Summary\nSee guide and italic."
+    },
+    {
+      "name": "plain-empty",
+      "input": {
+        "op": "plain",
+        "text": ""
+      },
+      "expected": ""
+    },
+    {
+      "name": "plain-punctuation-only",
+      "input": {
+        "op": "plain",
+        "text": "!?.,"
+      },
+      "expected": "!?.,"
+    },
+    {
+      "name": "plain-curly-apostrophe-unicode",
+      "input": {
+        "op": "plain",
+        "text": "**Café’s** *naïve* résumé"
+      },
+      "expected": "Café’s naïve résumé"
+    },
+    {
+      "name": "links-https",
+      "input": {
+        "op": "links",
+        "paragraph": "See [the guide](https://example.com) now"
+      },
+      "expected": [
+        "https://example.com"
+      ]
+    },
+    {
+      "name": "links-http",
+      "input": {
+        "op": "links",
+        "paragraph": "See [the guide](http://example.com) now"
+      },
+      "expected": [
+        "http://example.com"
+      ]
+    },
+    {
+      "name": "links-mailto",
+      "input": {
+        "op": "links",
+        "paragraph": "See [mail](mailto:user@example.com) now"
+      },
+      "expected": [
+        "mailto:user@example.com"
+      ]
+    },
+    {
+      "name": "links-uppercase-https",
+      "input": {
+        "op": "links",
+        "paragraph": "See [the guide](HTTPS://example.com) now"
+      },
+      "expected": [
+        "HTTPS://example.com"
+      ]
+    },
+    {
+      "name": "links-blocked-file",
+      "input": {
+        "op": "links",
+        "paragraph": "See [invoice](file:///Users/alex/Downloads/invoice.command) now"
+      },
+      "expected": []
+    },
+    {
+      "name": "links-blocked-shortcuts",
+      "platforms": [
+        "mac"
+      ],
+      "input": {
+        "op": "links",
+        "paragraph": "See [run](shortcuts://run-shortcut?name=x) now"
+      },
+      "expected": []
+    },
+    {
+      "name": "links-blocked-sysprefs",
+      "platforms": [
+        "mac"
+      ],
+      "input": {
+        "op": "links",
+        "paragraph": "See [settings](x-apple.systempreferences:com.apple.preference) now"
+      },
+      "expected": []
+    },
+    {
+      "name": "links-blocked-pixelzen",
+      "input": {
+        "op": "links",
+        "paragraph": "See [open](pixelzen://activate?key=x) now"
+      },
+      "expected": []
+    },
+    {
+      "name": "links-blocked-relative",
+      "input": {
+        "op": "links",
+        "paragraph": "See [local](/etc/passwd) now"
+      },
+      "expected": []
+    },
+    {
+      "name": "links-blocked-ssh",
+      "input": {
+        "op": "links",
+        "paragraph": "See <ssh://host> now"
+      },
+      "expected": []
+    },
+    {
+      "name": "links-blocked-javascript",
+      "input": {
+        "op": "links",
+        "paragraph": "See [click](javascript:alert(1)) now"
+      },
+      "expected": []
+    },
+    {
+      "name": "links-mixed-safe-and-unsafe",
+      "input": {
+        "op": "links",
+        "paragraph": "[ok](https://example.com) and [bad](file:///tmp/a)"
+      },
+      "expected": [
+        "https://example.com"
+      ]
+    }
+  ]
+}

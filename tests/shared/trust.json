@@ -1,0 +1,942 @@
+{
+  "about": "TrustPolicy classification, read-only command check, decision rules, and TrustSettings decoding shared across platforms.",
+  "source": "src/swift/core/trust.swift",
+  "cases": [
+    {
+      "name": "classify-rm-rf",
+      "input": {
+        "input": "rm -rf ~/Desktop/old",
+        "op": "classify",
+        "tool": "Bash"
+      },
+      "expected": "moveToTrash"
+    },
+    {
+      "name": "classify-xargs-rm",
+      "input": {
+        "input": "find ~/Downloads -name '*.dmg' | xargs rm",
+        "op": "classify",
+        "tool": "Bash"
+      },
+      "expected": "moveToTrash"
+    },
+    {
+      "name": "classify-bin-rm",
+      "input": {
+        "input": "/bin/rm -rf ~/old",
+        "op": "classify",
+        "tool": "Bash"
+      },
+      "expected": "moveToTrash"
+    },
+    {
+      "name": "classify-subshell-rm",
+      "input": {
+        "input": "(cd ~/old && rm *.log)",
+        "op": "classify",
+        "tool": "Bash"
+      },
+      "expected": "moveToTrash"
+    },
+    {
+      "name": "classify-rmdir",
+      "input": {
+        "input": "rmdir ~/empty",
+        "op": "classify",
+        "tool": "Bash"
+      },
+      "expected": "moveToTrash"
+    },
+    {
+      "name": "classify-unlink",
+      "input": {
+        "input": "unlink ~/link",
+        "op": "classify",
+        "tool": "Bash"
+      },
+      "expected": "moveToTrash"
+    },
+    {
+      "name": "classify-backtick-rm",
+      "input": {
+        "input": "echo `rm x`",
+        "op": "classify",
+        "tool": "Bash"
+      },
+      "expected": "moveToTrash"
+    },
+    {
+      "name": "classify-trash",
+      "input": {
+        "input": "trash ~/old.txt",
+        "op": "classify",
+        "tool": "Bash"
+      },
+      "expected": "moveToTrash"
+    },
+    {
+      "name": "classify-find-delete",
+      "input": {
+        "input": "find ~/old -name '*.log' -delete",
+        "op": "classify",
+        "tool": "Bash"
+      },
+      "expected": "moveToTrash"
+    },
+    {
+      "name": "classify-temp-flag-plus-git-delete",
+      "input": {
+        "input": "python3 -c 'tempfile.NamedTemporaryFile(delete=False)'; git branch --delete old",
+        "op": "classify",
+        "tool": "Bash"
+      },
+      "expected": "moveToTrash"
+    },
+    {
+      "name": "classify-move-to-trash-phrase",
+      "input": {
+        "input": "move to trash ~/old.txt",
+        "op": "classify",
+        "tool": "Bash"
+      },
+      "expected": "moveToTrash"
+    },
+    {
+      "name": "classify-run-shell-suffix",
+      "input": {
+        "input": "rm file.txt",
+        "op": "classify",
+        "tool": "mcp__zen__run_shell"
+      },
+      "expected": "moveToTrash"
+    },
+    {
+      "name": "classify-uppercase-rm",
+      "input": {
+        "input": "RM -RF /tmp/old",
+        "op": "classify",
+        "tool": "Bash"
+      },
+      "expected": "moveToTrash"
+    },
+    {
+      "name": "classify-nil-ls",
+      "input": {
+        "input": "ls ~/Desktop",
+        "op": "classify",
+        "tool": "Bash"
+      },
+      "expected": null
+    },
+    {
+      "name": "classify-nil-npm-format",
+      "input": {
+        "input": "npm run format",
+        "op": "classify",
+        "tool": "Bash"
+      },
+      "expected": null
+    },
+    {
+      "name": "classify-nil-git-format",
+      "input": {
+        "input": "git log --format=%h",
+        "op": "classify",
+        "tool": "Bash"
+      },
+      "expected": null
+    },
+    {
+      "name": "classify-nil-rmbg-filename",
+      "input": {
+        "input": "open ~/rmbg.png",
+        "op": "classify",
+        "tool": "Bash"
+      },
+      "expected": null
+    },
+    {
+      "name": "classify-nil-farm",
+      "input": {
+        "input": "echo farm",
+        "op": "classify",
+        "tool": "Bash"
+      },
+      "expected": null
+    },
+    {
+      "name": "classify-nil-python-delete-false",
+      "input": {
+        "input": "python3 -c 'tempfile.NamedTemporaryFile(dir=d, delete=False)'; mv x y",
+        "op": "classify",
+        "tool": "Bash"
+      },
+      "expected": null
+    },
+    {
+      "name": "classify-nil-python-delete-on-close",
+      "input": {
+        "input": "python3 -c 'tempfile.NamedTemporaryFile(delete_on_close = True)'",
+        "op": "classify",
+        "tool": "Bash"
+      },
+      "expected": null
+    },
+    {
+      "name": "classify-sudo",
+      "input": {
+        "input": "sudo reboot",
+        "op": "classify",
+        "tool": "Bash"
+      },
+      "expected": "sudo"
+    },
+    {
+      "name": "classify-sudo-tab",
+      "note": "fixed together in Swift and TypeScript: any whitespace after sudo",
+      "input": {
+        "input": "sudo\treboot",
+        "op": "classify",
+        "tool": "Bash"
+      },
+      "expected": "sudo"
+    },
+    {
+      "name": "classify-git-push",
+      "input": {
+        "input": "git push origin main",
+        "op": "classify",
+        "tool": "Bash"
+      },
+      "expected": "gitPush"
+    },
+    {
+      "name": "classify-git-double-space-push",
+      "note": "fixed together in Swift and TypeScript: any whitespace, and git's own options, before push",
+      "input": {
+        "input": "git  push origin main",
+        "op": "classify",
+        "tool": "Bash"
+      },
+      "expected": "gitPush"
+    },
+    {
+      "name": "classify-applescript-messages",
+      "platforms": [
+        "mac"
+      ],
+      "input": {
+        "input": "tell application \"Messages\" to send \"hi\"",
+        "op": "classify",
+        "tool": "mcp__zen__applescript"
+      },
+      "expected": "sendMessages"
+    },
+    {
+      "name": "classify-applescript-mail",
+      "platforms": [
+        "mac"
+      ],
+      "input": {
+        "input": "tell application \"Mail\" to send msg",
+        "op": "classify",
+        "tool": "mcp__zen__applescript"
+      },
+      "expected": "email"
+    },
+    {
+      "name": "classify-sendmail",
+      "input": {
+        "input": "sendmail user@example.com",
+        "op": "classify",
+        "tool": "Bash"
+      },
+      "expected": "email"
+    },
+    {
+      "name": "classify-slack-send-any-tool",
+      "input": {
+        "input": "slack send hello",
+        "op": "classify",
+        "tool": "mcp__slack__post"
+      },
+      "expected": "sendMessages"
+    },
+    {
+      "name": "classify-gmail-send-any-tool",
+      "input": {
+        "input": "gmail send draft",
+        "op": "classify",
+        "tool": "mcp__gmail__draft"
+      },
+      "expected": "email"
+    },
+    {
+      "name": "classify-send-message-generic",
+      "input": {
+        "input": "Send message to team",
+        "op": "classify",
+        "tool": "Write"
+      },
+      "expected": "sendMessages"
+    },
+    {
+      "name": "classify-send-email-generic",
+      "input": {
+        "input": "Send email confirmation",
+        "op": "classify",
+        "tool": "Write"
+      },
+      "expected": "email"
+    },
+    {
+      "name": "classify-payments-checkout",
+      "input": {
+        "input": "https://shop.example.com/checkout",
+        "op": "classify",
+        "tool": "WebFetch"
+      },
+      "expected": "payments"
+    },
+    {
+      "name": "classify-payments-pay-now",
+      "input": {
+        "input": "Pay Now",
+        "op": "classify",
+        "tool": "mcp__zen__press"
+      },
+      "expected": "payments"
+    },
+    {
+      "name": "classify-payments-buy-now",
+      "input": {
+        "input": "Click Buy Now button",
+        "op": "classify",
+        "tool": "mcp__zen__press"
+      },
+      "expected": "payments"
+    },
+    {
+      "name": "classify-payments-place-order",
+      "input": {
+        "input": "place order",
+        "op": "classify",
+        "tool": "mcp__zen__press"
+      },
+      "expected": "payments"
+    },
+    {
+      "name": "classify-payments-purchase",
+      "input": {
+        "input": "Complete Purchase",
+        "op": "classify",
+        "tool": "mcp__zen__press"
+      },
+      "expected": "payments"
+    },
+    {
+      "name": "classify-priority-sudo-over-rm",
+      "input": {
+        "input": "sudo rm -rf /tmp/x",
+        "op": "classify",
+        "tool": "Bash"
+      },
+      "expected": "sudo"
+    },
+    {
+      "name": "classify-empty",
+      "input": {
+        "input": "",
+        "op": "classify",
+        "tool": "Bash"
+      },
+      "expected": null
+    },
+    {
+      "name": "classify-unicode-benign",
+      "input": {
+        "input": "echo 'Café Привет 日本語'",
+        "op": "classify",
+        "tool": "Bash"
+      },
+      "expected": null
+    },
+    {
+      "name": "readonly-ls-la",
+      "input": {
+        "command": "ls -la",
+        "op": "isReadOnlyCommand"
+      },
+      "expected": true
+    },
+    {
+      "name": "readonly-ls-trimmed",
+      "input": {
+        "command": "  ls ~/Desktop  ",
+        "op": "isReadOnlyCommand"
+      },
+      "expected": true
+    },
+    {
+      "name": "readonly-pwd",
+      "input": {
+        "command": "pwd",
+        "op": "isReadOnlyCommand"
+      },
+      "expected": true
+    },
+    {
+      "name": "readonly-whoami",
+      "input": {
+        "command": "whoami",
+        "op": "isReadOnlyCommand"
+      },
+      "expected": true
+    },
+    {
+      "name": "readonly-sw-vers-mac",
+      "platforms": [
+        "mac"
+      ],
+      "input": {
+        "command": "sw_vers",
+        "op": "isReadOnlyCommand"
+      },
+      "expected": true
+    },
+    {
+      "name": "readonly-uptime",
+      "input": {
+        "command": "uptime",
+        "op": "isReadOnlyCommand"
+      },
+      "expected": true
+    },
+    {
+      "name": "readonly-false-redirect",
+      "input": {
+        "command": "ls > out.txt",
+        "op": "isReadOnlyCommand"
+      },
+      "expected": false
+    },
+    {
+      "name": "readonly-false-pipe",
+      "input": {
+        "command": "ls | head",
+        "op": "isReadOnlyCommand"
+      },
+      "expected": false
+    },
+    {
+      "name": "readonly-false-semicolon",
+      "input": {
+        "command": "ls; rm a",
+        "op": "isReadOnlyCommand"
+      },
+      "expected": false
+    },
+    {
+      "name": "readonly-false-subshell",
+      "input": {
+        "command": "ls $(whoami)",
+        "op": "isReadOnlyCommand"
+      },
+      "expected": false
+    },
+    {
+      "name": "readonly-false-empty",
+      "input": {
+        "command": "",
+        "op": "isReadOnlyCommand"
+      },
+      "expected": false
+    },
+    {
+      "name": "decide-ask-rm",
+      "input": {
+        "input": "rm -rf ~/Desktop/old",
+        "op": "decide",
+        "settings": {
+          "alwaysAsk": [
+            "moveToTrash",
+            "sendMessages",
+            "email",
+            "payments",
+            "sudo",
+            "gitPush"
+          ],
+          "custom": [],
+          "level": "askForRisky"
+        },
+        "tool": "Bash"
+      },
+      "expected": {
+        "action": "moveToTrash",
+        "kind": "ask"
+      }
+    },
+    {
+      "name": "decide-ask-git-push",
+      "input": {
+        "input": "git push origin main",
+        "op": "decide",
+        "settings": {
+          "alwaysAsk": [
+            "moveToTrash",
+            "sendMessages",
+            "email",
+            "payments",
+            "sudo",
+            "gitPush"
+          ],
+          "custom": [],
+          "level": "askForRisky"
+        },
+        "tool": "Bash"
+      },
+      "expected": {
+        "action": "gitPush",
+        "kind": "ask"
+      }
+    },
+    {
+      "name": "decide-allow-ls",
+      "input": {
+        "input": "ls ~/Desktop",
+        "op": "decide",
+        "settings": {
+          "alwaysAsk": [
+            "moveToTrash",
+            "sendMessages",
+            "email",
+            "payments",
+            "sudo",
+            "gitPush"
+          ],
+          "custom": [],
+          "level": "askForRisky"
+        },
+        "tool": "Bash"
+      },
+      "expected": {
+        "kind": "allow"
+      }
+    },
+    {
+      "name": "decide-ask-disabled-action-allowed",
+      "input": {
+        "input": "git push origin main",
+        "op": "decide",
+        "settings": {
+          "alwaysAsk": [
+            "sudo"
+          ],
+          "custom": [],
+          "level": "askForRisky"
+        },
+        "tool": "Bash"
+      },
+      "expected": {
+        "kind": "allow"
+      }
+    },
+    {
+      "name": "decide-custom-phrase-case-insensitive",
+      "input": {
+        "input": "deploy to Production",
+        "op": "decide",
+        "settings": {
+          "alwaysAsk": [],
+          "custom": [
+            "production"
+          ],
+          "level": "askForRisky"
+        },
+        "tool": "Bash"
+      },
+      "expected": {
+        "action": null,
+        "kind": "ask"
+      }
+    },
+    {
+      "name": "decide-custom-empty-phrase-ignored",
+      "input": {
+        "input": "ls",
+        "op": "decide",
+        "settings": {
+          "alwaysAsk": [],
+          "custom": [
+            ""
+          ],
+          "level": "askForRisky"
+        },
+        "tool": "Bash"
+      },
+      "expected": {
+        "kind": "allow"
+      }
+    },
+    {
+      "name": "decide-full-allows-sudo",
+      "input": {
+        "input": "sudo reboot",
+        "op": "decide",
+        "settings": {
+          "alwaysAsk": [
+            "moveToTrash",
+            "sendMessages",
+            "email",
+            "payments",
+            "sudo",
+            "gitPush"
+          ],
+          "custom": [],
+          "level": "full"
+        },
+        "tool": "Bash"
+      },
+      "expected": {
+        "kind": "allow"
+      }
+    },
+    {
+      "name": "decide-readonly-allows-read",
+      "input": {
+        "input": "/etc/hosts",
+        "op": "decide",
+        "settings": {
+          "alwaysAsk": [
+            "moveToTrash",
+            "sendMessages",
+            "email",
+            "payments",
+            "sudo",
+            "gitPush"
+          ],
+          "custom": [],
+          "level": "readOnly"
+        },
+        "tool": "Read"
+      },
+      "expected": {
+        "kind": "allow"
+      }
+    },
+    {
+      "name": "decide-readonly-allows-read-document",
+      "input": {
+        "input": "{\"path\":\"/tmp/a.pdf\"}",
+        "op": "decide",
+        "settings": {
+          "alwaysAsk": [
+            "moveToTrash",
+            "sendMessages",
+            "email",
+            "payments",
+            "sudo",
+            "gitPush"
+          ],
+          "custom": [],
+          "level": "readOnly"
+        },
+        "tool": "mcp__zen__read_document"
+      },
+      "expected": {
+        "kind": "allow"
+      }
+    },
+    {
+      "name": "decide-readonly-allows-ls",
+      "input": {
+        "input": "ls -la",
+        "op": "decide",
+        "settings": {
+          "alwaysAsk": [
+            "moveToTrash",
+            "sendMessages",
+            "email",
+            "payments",
+            "sudo",
+            "gitPush"
+          ],
+          "custom": [],
+          "level": "readOnly"
+        },
+        "tool": "Bash"
+      },
+      "expected": {
+        "kind": "allow"
+      }
+    },
+    {
+      "name": "decide-readonly-denies-write",
+      "input": {
+        "input": "notes.md",
+        "op": "decide",
+        "settings": {
+          "alwaysAsk": [
+            "moveToTrash",
+            "sendMessages",
+            "email",
+            "payments",
+            "sudo",
+            "gitPush"
+          ],
+          "custom": [],
+          "level": "readOnly"
+        },
+        "tool": "Write"
+      },
+      "expected": {
+        "kind": "deny",
+        "reason": "Zen is set to just show you (Settings → Privacy): point with point_at instead."
+      }
+    },
+    {
+      "name": "decide-readonly-denies-redirect",
+      "input": {
+        "input": "ls > out.txt",
+        "op": "decide",
+        "settings": {
+          "alwaysAsk": [
+            "moveToTrash",
+            "sendMessages",
+            "email",
+            "payments",
+            "sudo",
+            "gitPush"
+          ],
+          "custom": [],
+          "level": "readOnly"
+        },
+        "tool": "Bash"
+      },
+      "expected": {
+        "kind": "deny",
+        "reason": "Zen is set to just show you (Settings → Privacy): point with point_at instead."
+      }
+    },
+    {
+      "name": "decide-point-at-always-allowed",
+      "input": {
+        "input": "send email invoice",
+        "op": "decide",
+        "settings": {
+          "alwaysAsk": [
+            "moveToTrash",
+            "sendMessages",
+            "email",
+            "payments",
+            "sudo",
+            "gitPush"
+          ],
+          "custom": [
+            "invoice"
+          ],
+          "level": "readOnly"
+        },
+        "tool": "mcp__zen__point_at"
+      },
+      "expected": {
+        "kind": "allow"
+      }
+    },
+    {
+      "name": "decide-sketch-always-allowed",
+      "input": {
+        "input": "pay now",
+        "op": "decide",
+        "settings": {
+          "alwaysAsk": [
+            "moveToTrash",
+            "sendMessages",
+            "email",
+            "payments",
+            "sudo",
+            "gitPush"
+          ],
+          "custom": [],
+          "level": "readOnly"
+        },
+        "tool": "mcp__zen__sketch"
+      },
+      "expected": {
+        "kind": "allow"
+      }
+    },
+    {
+      "name": "decide-guide-steps-always-allowed",
+      "input": {
+        "input": "pay now",
+        "op": "decide",
+        "settings": {
+          "alwaysAsk": [
+            "moveToTrash",
+            "sendMessages",
+            "email",
+            "payments",
+            "sudo",
+            "gitPush"
+          ],
+          "custom": [],
+          "level": "readOnly"
+        },
+        "tool": "mcp__zen__guide_steps"
+      },
+      "expected": {
+        "kind": "allow"
+      }
+    },
+    {
+      "name": "decide-open-settings-always-allowed",
+      "input": {
+        "input": "{\"pane\":\"FileVault\"}",
+        "op": "decide",
+        "settings": {
+          "alwaysAsk": [
+            "moveToTrash",
+            "sendMessages",
+            "email",
+            "payments",
+            "sudo",
+            "gitPush"
+          ],
+          "custom": [
+            "FileVault"
+          ],
+          "level": "readOnly"
+        },
+        "tool": "mcp__zen__open_settings_pane"
+      },
+      "expected": {
+        "kind": "allow"
+      }
+    },
+    {
+      "name": "decide-read-tool-payments-asks",
+      "input": {
+        "input": "pay now",
+        "op": "decide",
+        "settings": {
+          "alwaysAsk": [
+            "moveToTrash",
+            "sendMessages",
+            "email",
+            "payments",
+            "sudo",
+            "gitPush"
+          ],
+          "custom": [],
+          "level": "askForRisky"
+        },
+        "tool": "Read"
+      },
+      "expected": {
+        "action": "payments",
+        "kind": "ask"
+      }
+    },
+    {
+      "name": "decode-empty-defaults",
+      "input": {
+        "json": "{}",
+        "op": "decodeSettings"
+      },
+      "expected": {
+        "alwaysAsk": [
+          "moveToTrash",
+          "sendMessages",
+          "email",
+          "payments",
+          "sudo",
+          "gitPush"
+        ],
+        "custom": [],
+        "isAnswerByVoiceEnabled": true,
+        "level": "askForRisky",
+        "neverLookAt": []
+      }
+    },
+    {
+      "name": "decode-partial-level-only",
+      "input": {
+        "json": "{\"level\":\"full\"}",
+        "op": "decodeSettings"
+      },
+      "expected": {
+        "alwaysAsk": [
+          "moveToTrash",
+          "sendMessages",
+          "email",
+          "payments",
+          "sudo",
+          "gitPush"
+        ],
+        "custom": [],
+        "isAnswerByVoiceEnabled": true,
+        "level": "full",
+        "neverLookAt": []
+      }
+    },
+    {
+      "name": "decode-unknown-level-fallback",
+      "input": {
+        "json": "{\"level\":\"yolo\"}",
+        "op": "decodeSettings"
+      },
+      "expected": {
+        "alwaysAsk": [
+          "moveToTrash",
+          "sendMessages",
+          "email",
+          "payments",
+          "sudo",
+          "gitPush"
+        ],
+        "custom": [],
+        "isAnswerByVoiceEnabled": true,
+        "level": "askForRisky",
+        "neverLookAt": []
+      }
+    },
+    {
+      "name": "decode-unknown-risky-action-filtered",
+      "input": {
+        "json": "{\"alwaysAsk\":[\"sudo\",\"unknownAction\",\"gitPush\"]}",
+        "op": "decodeSettings"
+      },
+      "expected": {
+        "alwaysAsk": [
+          "sudo",
+          "gitPush"
+        ],
+        "custom": [],
+        "isAnswerByVoiceEnabled": true,
+        "level": "askForRisky",
+        "neverLookAt": []
+      }
+    },
+    {
+      "name": "decode-full-explicit",
+      "input": {
+        "json": "{\"level\":\"readOnly\",\"alwaysAsk\":[\"payments\"],\"custom\":[\"prod\"],\"isAnswerByVoiceEnabled\":false,\"neverLookAt\":[\"com.example.app\"]}",
+        "op": "decodeSettings"
+      },
+      "expected": {
+        "alwaysAsk": [
+          "payments"
+        ],
+        "custom": [
+          "prod"
+        ],
+        "isAnswerByVoiceEnabled": false,
+        "level": "readOnly",
+        "neverLookAt": [
+          "com.example.app"
+        ]
+      }
+    }
+  ]
+}

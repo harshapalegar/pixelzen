@@ -1,0 +1,48 @@
+# The brain (src/typescript) on the systems the Mac's ./test.sh can't cover. docs/zen/CROSS-PLATFORM-PLAN.md §8.
+name: Brain
+on:
+  push:
+    branches: ['zen/desktop**']
+    paths: ['src/typescript/**', 'tests/shared/**', 'Scripts/brain-smoke.ts', 'Scripts/scripted-*.ts', 'package.json', 'bun.lock', 'tsconfig.json', '.github/workflows/brain.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: brain-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-24.04, target: linux-x64 }
+          - { os: windows-2025, target: windows-x64 }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.3.13
+      - run: bun install --frozen-lockfile
+      - name: Types
+        run: ./node_modules/.bin/tsc --noEmit -p .
+      - name: Tests
+        run: bun test ./src/typescript 2>&1 | tee brain-tests.log
+      - name: Compile
+        if: always()
+        run: bun build src/typescript/index.ts --compile --minify --target=bun-${{ matrix.target }} --outfile out/zen-brain
+      - name: Talk to the compiled brain and close stdin
+        if: always()
+        run: bun Scripts/brain-smoke.ts 2>&1 | tee brain-smoke.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: brain-${{ matrix.target }}
+          path: brain-*.log

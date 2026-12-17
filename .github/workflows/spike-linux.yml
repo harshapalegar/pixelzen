@@ -1,0 +1,60 @@
+name: Linux control spike
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ['zen/desktop**']
+    paths:
+      - 'desktop/spikes/linux/**'
+      - '.github/workflows/spike-linux.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: linux-control-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  desktop:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        desktop: [x11, gnome, kde]
+    defaults:
+      run:
+        working-directory: desktop/spikes/linux
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build the probes
+        run: |
+          mkdir out
+          sudo apt-get update
+          sudo apt-get install -y libpipewire-0.3-dev libclang-dev
+          rustup update stable
+          cargo +stable test --locked
+          cargo +stable clippy --locked --all-targets --features pipewire -- -D warnings
+          cargo +stable build --locked --features pipewire --bin selftest
+      - name: Xvfb and Openbox
+        if: matrix.desktop == 'x11'
+        run: |
+          sudo apt-get install -y xvfb openbox dbus-x11 python3-gi gir1.2-gtk-4.0 at-spi2-core \
+            pipewire pipewire-pulse wireplumber pulseaudio-utils python3-pyqt6
+          export PATH=/usr/bin:$PATH
+          bash session.sh x11 2>&1 | tee out/session.log
+      - name: Wayland with software rendering
+        if: matrix.desktop != 'x11'
+        run: |
+          docker run --rm --shm-size=1g -v "$PWD:/lab:ro" -v "$PWD/out:/results" \
+            -w /lab fedora:44 bash container.sh "${{ matrix.desktop }}" "$(id -u)" 2>&1 | tee out/session.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: linux-control-${{ matrix.desktop }}
+          path: desktop/spikes/linux/out/
+          if-no-files-found: warn

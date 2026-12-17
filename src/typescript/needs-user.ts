@@ -3,6 +3,7 @@
 
 import { tool } from '@anthropic-ai/claude-agent-sdk'
 import { z } from 'zod'
+import { PLATFORM, type Platform } from './platform'
 import { needsUser } from './task-board'
 
 const DESCRIPTION =
@@ -38,7 +39,16 @@ export function makeNeedsUserTool({ job }: { job: string }) {
 }
 
 /** What a task's prompt says of it, on either engine. */
-export const NEEDS_USER_PROMPT = `
+export function needsUserPrompt(platform: Platform = PLATFORM) {
+	const permission = {
+		mac: 'a system permission',
+		windows: 'a system permission (including an administrator prompt)',
+		linux: 'a system permission (including a desktop portal or pkexec prompt)',
+	}
+	return `
 # When only the user can do it
-If you meet a sign-in, a verification or 2FA code, a CAPTCHA, a payment, or a system permission you can't give yourself, call needs_user with what they must do and open: where they do it (the page; the browser you opened it in, if you did; or the app). Wait for their answer; then check it worked and carry on. Never type a password or code you weren't given, never pay, and never guess your way past a sign-in.
+If you meet a sign-in, a verification or 2FA code, a CAPTCHA, a payment, or ${permission[platform]} you can't give yourself, call needs_user with what they must do and open: where they do it (the page; the browser you opened it in, if you did; or the app). Wait for their answer; then check it worked and carry on. Never type a password or code you weren't given, never pay, and never guess your way past a sign-in.
 `
+}
+
+export const NEEDS_USER_PROMPT = needsUserPrompt()

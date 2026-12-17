@@ -41,6 +41,10 @@ import { resolveConfirm } from './trust'
 import { exhaustiveGuard } from './utils'
 import { applyWalkthroughEvent, forgetWalkthrough, walkthroughNote } from './walkthrough'
 
+if (CLAUDE_BINARY == null && ENGINE === 'claude') {
+	throw new Error('Claude Code is not installed (set ZEN_CLAUDE_PATH or put `claude` on PATH)')
+}
+
 /** When this brain began: resume folders made before then were left by one that's gone. */
 const STARTED_AT = Date.now()
 await Promise.all([MEMORY_DIR, THREADS_DIR, WORKSPACE_DIR].map((dir) => mkdir(dir, { recursive: true })))
@@ -96,7 +100,7 @@ async function forgetCodexThread({ threadId }: { threadId: string }) {
 // Loading Claude's session module is exclusive to the Claude engine.
 const claude = codex == null ? await import('./session') : null
 
-const rl = createInterface({ input: process.stdin })
+const rl = createInterface({ input: process.stdin, crlfDelay: Infinity })
 
 rl.on('line', async (line) => {
 	let cmd: Command
@@ -213,16 +217,21 @@ async function close() {
 		process.exit(0)
 	}
 }
-rl.on('close', () => void close())
-process.on('SIGTERM', () => void close())
+// Closing stdin is the normal quit on every system, including Windows where there is no SIGTERM.
+rl.once('close', close)
+process.stdin.once('end', close)
+process.stdin.once('error', close)
+if (process.platform !== 'win32') process.on('SIGTERM', close)
 // The app went without a word: its output can't be written any more (`onAppGone`), or it crashed or was killed and
 // launchd (1) took the brain over, perhaps before the brain had even started. Either way the brain goes too, rather
 // than run on with nobody to answer.
 onAppGone(() => void close())
 const parent = process.ppid
-setInterval(() => {
-	if (process.ppid === 1 || process.ppid !== parent) void close()
-}, 5_000).unref()
+if (process.platform !== 'win32') {
+	setInterval(() => {
+		if (process.ppid === 1 || process.ppid !== parent) void close()
+	}, 5_000).unref()
+}
 // Brains that earlier quits left running, perhaps spinning a core (up to 1.0.18: installing the update that fixed it
 // was one such quit) are stopped.
 void stopLeftoverBrains().then((pids) => {

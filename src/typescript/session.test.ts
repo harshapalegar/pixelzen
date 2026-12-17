@@ -5,6 +5,7 @@ import { describe, expect, test } from 'bun:test'
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { testHome } from './fixtures/desktop'
 
 const HARNESS = join(import.meta.dir, 'fixtures', 'fake-claude.ts')
 const EFFORT = 'high'
@@ -23,18 +24,13 @@ async function run({
 }): Promise<Record<string, any>> {
 	const home = await mkdtemp(join(tmpdir(), 'zen-session-'))
 	try {
-		// Stands in for /usr/bin/open: records what it was asked to open.
-		const bin = join(home, 'bin')
-		await mkdir(bin)
-		await writeFile(join(bin, 'open'), `#!/bin/sh\nprintf '%s\\n' "$*" >> "${join(home, 'opened')}"\n`, { mode: 0o755 })
 		await mkdir(join(home, '.pixelzen'), { recursive: true })
 		const lines = [TASK, ...tasks].map((line) => JSON.stringify(line) + '\n')
 		await writeFile(join(home, '.pixelzen', 'tasks.jsonl'), lines.join(''))
-		const child = Bun.spawn([process.execPath, HARNESS, scenario], {
+		const child = Bun.spawn([process.execPath, '--preload', join(import.meta.dir, 'fixtures', 'record-open.ts'), HARNESS, scenario], {
 			env: {
 				...process.env,
-				HOME: home,
-				PATH: `${bin}:${process.env.PATH}`,
+				...testHome(home),
 				ZEN_FAKE_CLAUDE_HOME: home,
 				ZEN_EFFORT: EFFORT,
 				ZEN_CWD: home,

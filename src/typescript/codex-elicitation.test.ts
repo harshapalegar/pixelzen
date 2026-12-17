@@ -3,20 +3,18 @@
 import { expect, test } from 'bun:test'
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
-import { dirname, join } from 'node:path'
+import { join } from 'node:path'
 import { createInterface } from 'node:readline'
 import { Readable } from 'node:stream'
+import { testHome } from './fixtures/desktop'
 import { TOOLS_FINGERPRINT } from './codex'
 
 test('a URL a tool asks Zen to open is opened only when it is a web page', async () => {
 	const directory = await mkdtemp(join(tmpdir(), 'zen-elicit-'))
 	const calls = join(directory, 'calls')
 	const opened = join(directory, 'opened')
-	const codex = join(directory, 'codex')
-	const bin = join(directory, 'bin')
-	await mkdir(bin)
-	// Stands in for /usr/bin/open: records what it was asked to open.
-	await writeFile(join(bin, 'open'), `#!/bin/sh\nprintf '%s\\n' "$*" >> "${opened}"\n`, { mode: 0o755 })
+	const codex = join(directory, 'codex.ts')
+
 	await mkdir(join(directory, '.pixelzen', 'threads'), { recursive: true })
 	await writeFile(join(directory, '.pixelzen', 'session_id'), 'sign-in-thread')
 	const tools = JSON.stringify({ 'sign-in-thread': TOOLS_FINGERPRINT })
@@ -77,11 +75,10 @@ for await (const line of createInterface({input:process.stdin})) {
 `,
 		{ mode: 0o755 },
 	)
-	const brain = Bun.spawn([process.execPath, join(import.meta.dir, 'index.ts')], {
+	const brain = Bun.spawn([process.execPath, '--preload', join(import.meta.dir, 'fixtures', 'record-open.ts'), join(import.meta.dir, 'index.ts')], {
 		env: {
 			...process.env,
-			PATH: `${bin}:${dirname(process.execPath)}:/usr/bin:/bin`, // bun runs the fake codex
-			HOME: directory,
+			...testHome(directory),
 			ZEN_ENGINE: 'chatgpt',
 			ZEN_TRUST: 'full',
 			ZEN_CLAUDE_PATH: '/usr/bin/false',

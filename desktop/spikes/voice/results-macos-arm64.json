@@ -1,0 +1,693 @@
+{
+  "schema_version": 1,
+  "machine": {
+    "os": "macos",
+    "arch": "aarch64",
+    "cpu_brand": "Apple M4",
+    "physical_cores": 10,
+    "logical_cores": 10,
+    "total_memory_mb": 16384
+  },
+  "models": [
+    {
+      "attribution": "NVIDIA Parakeet TDT 0.6B v3 (https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3), exported by k2-fsa/sherpa-onnx",
+      "filename": "sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8.tar.bz2",
+      "id": "parakeet-tdt-0.6b-v3-int8",
+      "install_rel": "sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8",
+      "kind": "TarBz2",
+      "license": "CC-BY-4.0 (model weights by NVIDIA); Apache-2.0 (sherpa-onnx export scripts)",
+      "name": "NVIDIA Parakeet TDT 0.6B v3 (int8, sherpa-onnx)",
+      "sha256": "a2bc508667e1016024d4a335627c1f3d866a0b9e70a2279fed299b18e756e3d1",
+      "size_bytes": 488251891,
+      "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8.tar.bz2"
+    },
+    {
+      "attribution": "hexgrad/Kokoro-82M (Apache-2.0), packaged by k2-fsa/sherpa-onnx",
+      "filename": "kokoro-int8-multi-lang-v1_0.tar.bz2",
+      "id": "kokoro-int8-multi-lang-v1_0",
+      "install_rel": "kokoro-int8-multi-lang-v1_0",
+      "kind": "TarBz2",
+      "license": "Apache-2.0 (Kokoro-82M weights and sherpa-onnx export)",
+      "name": "Kokoro-82M v1.0 Multilingual (int8, sherpa-onnx)",
+      "sha256": "72c347230107ef8a31098ec4d468a605244beef5f1ed00db97efa13518800653",
+      "size_bytes": 132353410,
+      "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/kokoro-int8-multi-lang-v1_0.tar.bz2"
+    },
+    {
+      "attribution": "Silero Team (https://github.com/snakers4/silero-vad, MIT), mirrored by k2-fsa/sherpa-onnx",
+      "filename": "silero_vad.onnx",
+      "id": "silero-vad",
+      "install_rel": "silero_vad.onnx",
+      "kind": "SingleFile",
+      "license": "MIT",
+      "name": "Silero VAD (sherpa-onnx)",
+      "sha256": "9e2449e1087496d8d4caba907f23e0bd3f78d91fa552479bb9c23ac09cbb1fd6",
+      "size_bytes": 643854,
+      "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/silero_vad.onnx"
+    }
+  ],
+  "load_times_ms": {
+    "kokoro_ms": 1160.394458,
+    "parakeet_default_ms": 1455.67775,
+    "silero_vad_ms": 10.999584
+  },
+  "memory_mb": {
+    "rss_baseline_mb": 15.625,
+    "rss_after_kokoro_mb": 408.953125,
+    "rss_after_parakeet_mb": 1133.875,
+    "rss_after_vad_mb": 870.9375,
+    "rss_peak_mb": 1265.15625
+  },
+  "tts_three_sentences": {
+    "voice_id": "af_heart",
+    "sid": 3,
+    "sample_rate": 24000,
+    "sentences": 2,
+    "time_to_first_sound_ms": 4040.012417,
+    "total_synth_ms": 14176.4,
+    "audio_duration_secs": 8.20775,
+    "rtf": 1.727196856629405,
+    "per_sentence_ms": [
+      4040.0114580000004,
+      10136.383833
+    ]
+  },
+  "stt_thread_sweep": [
+    {
+      "threads": 2,
+      "parakeet_load_ms": 1710.7602499999998,
+      "clips": [
+        {
+          "clip_id": "kokoro-2s",
+          "label": "Kokoro synthetic ~2 s",
+          "source": "kokoro-int8-multi-lang-v1_0 (af_heart)",
+          "accent": "en-US (synthetic)",
+          "license": "Apache-2.0",
+          "audio_secs": 1.575375,
+          "threads": 2,
+          "runs": 20,
+          "p50_ms": 428.73229200000003,
+          "p90_ms": 442.58075,
+          "mean_ms": 429.58602705000004,
+          "min_ms": 402.551916,
+          "max_ms": 442.92274999999995,
+          "rtf_p50": 0.2721461823375387,
+          "rtf_p90": 0.2809367610886297,
+          "reference": "Turn on dark mode right now.",
+          "transcript": "Turn on dark mode right now.",
+          "wer": {
+            "wer": 0.0,
+            "substitutions": 0,
+            "deletions": 0,
+            "insertions": 0,
+            "reference_words": 6,
+            "hypothesis_words": 6
+          }
+        },
+        {
+          "clip_id": "kokoro-5s",
+          "label": "Kokoro synthetic ~5 s",
+          "source": "kokoro-int8-multi-lang-v1_0 (af_heart)",
+          "accent": "en-US (synthetic)",
+          "license": "Apache-2.0",
+          "audio_secs": 4.4024375,
+          "threads": 2,
+          "runs": 20,
+          "p50_ms": 1172.001833,
+          "p90_ms": 1289.075834,
+          "mean_ms": 1208.6394667,
+          "min_ms": 1112.180834,
+          "max_ms": 1375.1864999999998,
+          "rtf_p50": 0.2662165750223598,
+          "rtf_p90": 0.29280957060719204,
+          "reference": "Open my last document and summarize the key budget numbers for the fourth quarter.",
+          "transcript": "Open my last document and summarize the key budget numbers for the fourth quarter.",
+          "wer": {
+            "wer": 0.0,
+            "substitutions": 0,
+            "deletions": 0,
+            "insertions": 0,
+            "reference_words": 14,
+            "hypothesis_words": 14
+          }
+        },
+        {
+          "clip_id": "kokoro-15s",
+          "label": "Kokoro synthetic ~15 s",
+          "source": "kokoro-int8-multi-lang-v1_0 (af_heart)",
+          "accent": "en-US (synthetic)",
+          "license": "Apache-2.0",
+          "audio_secs": 16.0786875,
+          "threads": 2,
+          "runs": 20,
+          "p50_ms": 4201.684458,
+          "p90_ms": 4318.670666,
+          "mean_ms": 4213.038318700001,
+          "min_ms": 4106.968333,
+          "max_ms": 4529.627041999999,
+          "rtf_p50": 0.26132011446829845,
+          "rtf_p90": 0.2685959700379773,
+          "reference": "Move all images on my desktop into a new folder called Archive, then check my calendar for tomorrow morning. Find direct flights to Bangalore next Friday in Chrome, and remember that I prefer window seats whenever they are available. Finally, reply to the team email saying I will be there at six.",
+          "transcript": "Move all images on my desktop into a new folder called Archive, then check my calendar for tomorrow morning. Find direct flights to Bangalore next Friday in Chrome. And remember that I prefer Windows seats whenever they are available. Finally, reply to the team email saying I will be there at 6.",
+          "wer": {
+            "wer": 0.038461538461538464,
+            "substitutions": 2,
+            "deletions": 0,
+            "insertions": 0,
+            "reference_words": 52,
+            "hypothesis_words": 52
+          }
+        }
+      ]
+    },
+    {
+      "threads": 4,
+      "parakeet_load_ms": 1455.67775,
+      "clips": [
+        {
+          "clip_id": "kokoro-2s",
+          "label": "Kokoro synthetic ~2 s",
+          "source": "kokoro-int8-multi-lang-v1_0 (af_heart)",
+          "accent": "en-US (synthetic)",
+          "license": "Apache-2.0",
+          "audio_secs": 1.575375,
+          "threads": 4,
+          "runs": 20,
+          "p50_ms": 273.04175000000004,
+          "p90_ms": 306.38020900000004,
+          "mean_ms": 276.92403955000003,
+          "min_ms": 244.91987500000002,
+          "max_ms": 325.239,
+          "rtf_p50": 0.17331857494247405,
+          "rtf_p90": 0.19448081187018965,
+          "reference": "Turn on dark mode right now.",
+          "transcript": "Turn on dark mode right now.",
+          "wer": {
+            "wer": 0.0,
+            "substitutions": 0,
+            "deletions": 0,
+            "insertions": 0,
+            "reference_words": 6,
+            "hypothesis_words": 6
+          }
+        },
+        {
+          "clip_id": "kokoro-5s",
+          "label": "Kokoro synthetic ~5 s",
+          "source": "kokoro-int8-multi-lang-v1_0 (af_heart)",
+          "accent": "en-US (synthetic)",
+          "license": "Apache-2.0",
+          "audio_secs": 4.4024375,
+          "threads": 4,
+          "runs": 20,
+          "p50_ms": 725.158792,
+          "p90_ms": 769.682375,
+          "mean_ms": 721.52398755,
+          "min_ms": 670.300458,
+          "max_ms": 810.759709,
+          "rtf_p50": 0.1647175665753347,
+          "rtf_p90": 0.1748309601215236,
+          "reference": "Open my last document and summarize the key budget numbers for the fourth quarter.",
+          "transcript": "Open my last document and summarize the key budget numbers for the fourth quarter.",
+          "wer": {
+            "wer": 0.0,
+            "substitutions": 0,
+            "deletions": 0,
+            "insertions": 0,
+            "reference_words": 14,
+            "hypothesis_words": 14
+          }
+        },
+        {
+          "clip_id": "kokoro-15s",
+          "label": "Kokoro synthetic ~15 s",
+          "source": "kokoro-int8-multi-lang-v1_0 (af_heart)",
+          "accent": "en-US (synthetic)",
+          "license": "Apache-2.0",
+          "audio_secs": 16.0786875,
+          "threads": 4,
+          "runs": 20,
+          "p50_ms": 2483.906375,
+          "p90_ms": 2683.74925,
+          "mean_ms": 2530.36697505,
+          "min_ms": 2393.29325,
+          "max_ms": 2924.1212920000003,
+          "rtf_p50": 0.15448439899090022,
+          "rtf_p90": 0.16691345297929322,
+          "reference": "Move all images on my desktop into a new folder called Archive, then check my calendar for tomorrow morning. Find direct flights to Bangalore next Friday in Chrome, and remember that I prefer window seats whenever they are available. Finally, reply to the team email saying I will be there at six.",
+          "transcript": "Move all images on my desktop into a new folder called Archive, then check my calendar for tomorrow morning. Find direct flights to Bangalore next Friday in Chrome. And remember that I prefer Windows seats whenever they are available. Finally, reply to the team email saying I will be there at 6.",
+          "wer": {
+            "wer": 0.038461538461538464,
+            "substitutions": 2,
+            "deletions": 0,
+            "insertions": 0,
+            "reference_words": 52,
+            "hypothesis_words": 52
+          }
+        }
+      ]
+    },
+    {
+      "threads": 10,
+      "parakeet_load_ms": 1614.2173340000002,
+      "clips": [
+        {
+          "clip_id": "kokoro-2s",
+          "label": "Kokoro synthetic ~2 s",
+          "source": "kokoro-int8-multi-lang-v1_0 (af_heart)",
+          "accent": "en-US (synthetic)",
+          "license": "Apache-2.0",
+          "audio_secs": 1.575375,
+          "threads": 10,
+          "runs": 20,
+          "p50_ms": 971.1878750000001,
+          "p90_ms": 1191.524292,
+          "mean_ms": 985.4123499499999,
+          "min_ms": 651.9045,
+          "max_ms": 1455.92625,
+          "rtf_p50": 0.616480441164802,
+          "rtf_p90": 0.7563432782670793,
+          "reference": "Turn on dark mode right now.",
+          "transcript": "Turn on dark mode right now.",
+          "wer": {
+            "wer": 0.0,
+            "substitutions": 0,
+            "deletions": 0,
+            "insertions": 0,
+            "reference_words": 6,
+            "hypothesis_words": 6
+          }
+        },
+        {
+          "clip_id": "kokoro-5s",
+          "label": "Kokoro synthetic ~5 s",
+          "source": "kokoro-int8-multi-lang-v1_0 (af_heart)",
+          "accent": "en-US (synthetic)",
+          "license": "Apache-2.0",
+          "audio_secs": 4.4024375,
+          "threads": 10,
+          "runs": 20,
+          "p50_ms": 1366.265375,
+          "p90_ms": 2235.9686659999998,
+          "mean_ms": 1550.4644750499997,
+          "min_ms": 769.554167,
+          "max_ms": 2976.82725,
+          "rtf_p50": 0.31034293502179194,
+          "rtf_p90": 0.507893335453371,
+          "reference": "Open my last document and summarize the key budget numbers for the fourth quarter.",
+          "transcript": "Open my last document and summarize the key budget numbers for the fourth quarter.",
+          "wer": {
+            "wer": 0.0,
+            "substitutions": 0,
+            "deletions": 0,
+            "insertions": 0,
+            "reference_words": 14,
+            "hypothesis_words": 14
+          }
+        },
+        {
+          "clip_id": "kokoro-15s",
+          "label": "Kokoro synthetic ~15 s",
+          "source": "kokoro-int8-multi-lang-v1_0 (af_heart)",
+          "accent": "en-US (synthetic)",
+          "license": "Apache-2.0",
+          "audio_secs": 16.0786875,
+          "threads": 10,
+          "runs": 20,
+          "p50_ms": 3322.838333,
+          "p90_ms": 4472.940708,
+          "mean_ms": 3425.2482104,
+          "min_ms": 2591.2177500000003,
+          "max_ms": 4587.294667,
+          "rtf_p50": 0.20666104325990536,
+          "rtf_p90": 0.2781906612713258,
+          "reference": "Move all images on my desktop into a new folder called Archive, then check my calendar for tomorrow morning. Find direct flights to Bangalore next Friday in Chrome, and remember that I prefer window seats whenever they are available. Finally, reply to the team email saying I will be there at six.",
+          "transcript": "Move all images on my desktop into a new folder called Archive, then check my calendar for tomorrow morning. Find direct flights to Bangalore next Friday in Chrome. And remember that I prefer Windows seats whenever they are available. Finally, reply to the team email saying I will be there at 6.",
+          "wer": {
+            "wer": 0.038461538461538464,
+            "substitutions": 2,
+            "deletions": 0,
+            "insertions": 0,
+            "reference_words": 52,
+            "hypothesis_words": 52
+          }
+        }
+      ]
+    }
+  ],
+  "stt_public_clips": [
+    {
+      "clip_id": "librispeech-0",
+      "label": "LibriSpeech test-clean sample 0 (16 kHz)",
+      "source": "LibriSpeech ASR corpus (Panayotov et al., OpenSLR SLR12, CC-BY-4.0), mirrored in csukuangfj/sherpa-onnx-whisper-tiny.en",
+      "accent": "en-US (LibriSpeech)",
+      "license": "CC-BY-4.0",
+      "audio_secs": 6.625,
+      "threads": 4,
+      "runs": 20,
+      "p50_ms": 710.296084,
+      "p90_ms": 1080.905125,
+      "mean_ms": 777.765473,
+      "min_ms": 688.304542,
+      "max_ms": 1175.0530829999998,
+      "rtf_p50": 0.10721450324528302,
+      "rtf_p90": 0.16315549056603773,
+      "reference": "AFTER EARLY NIGHTFALL THE YELLOW LAMPS WOULD LIGHT UP HERE AND THERE THE SQUALID QUARTER OF THE BROTHELS",
+      "transcript": "After early nightfall the yellow lamps would light up here and there the squalid quarter of the brothels.",
+      "wer": {
+        "wer": 0.0,
+        "substitutions": 0,
+        "deletions": 0,
+        "insertions": 0,
+        "reference_words": 18,
+        "hypothesis_words": 18
+      }
+    },
+    {
+      "clip_id": "librispeech-1",
+      "label": "LibriSpeech test-clean sample 1 (16 kHz, long)",
+      "source": "LibriSpeech ASR corpus (Panayotov et al., OpenSLR SLR12, CC-BY-4.0), mirrored in csukuangfj/sherpa-onnx-whisper-tiny.en",
+      "accent": "en-US (LibriSpeech)",
+      "license": "CC-BY-4.0",
+      "audio_secs": 16.715,
+      "threads": 4,
+      "runs": 20,
+      "p50_ms": 1789.119125,
+      "p90_ms": 1852.277,
+      "mean_ms": 1806.56444995,
+      "min_ms": 1692.344125,
+      "max_ms": 2080.8647499999997,
+      "rtf_p50": 0.1070367409512414,
+      "rtf_p90": 0.11081525575830092,
+      "reference": "GOD AS A DIRECT CONSEQUENCE OF THE SIN WHICH MAN THUS PUNISHED HAD GIVEN HER A LOVELY CHILD WHOSE PLACE WAS ON THAT SAME DISHONOURED BOSOM TO CONNECT HER PARENT FOR EVER WITH THE RACE AND DESCENT OF MORTALS AND TO BE FINALLY A BLESSED SOUL IN HEAVEN",
+      "transcript": "God, as a direct consequence of the sin which man thus punished, had given her a lovely child, whose place was on that same dishonored bosom to connect her parent for ever with the race and descent of mortals, and to be finally a blessed soul in heaven.",
+      "wer": {
+        "wer": 0.020833333333333332,
+        "substitutions": 1,
+        "deletions": 0,
+        "insertions": 0,
+        "reference_words": 48,
+        "hypothesis_words": 48
+      }
+    },
+    {
+      "clip_id": "librispeech-8k",
+      "label": "LibriSpeech test-clean sample (8 kHz resampled)",
+      "source": "LibriSpeech ASR corpus (Panayotov et al., OpenSLR SLR12, CC-BY-4.0), mirrored in csukuangfj/sherpa-onnx-whisper-tiny.en",
+      "accent": "en-US (LibriSpeech 8 kHz)",
+      "license": "CC-BY-4.0",
+      "audio_secs": 4.825,
+      "threads": 4,
+      "runs": 20,
+      "p50_ms": 708.53125,
+      "p90_ms": 843.9978339999999,
+      "mean_ms": 716.3478292000001,
+      "min_ms": 590.9371669999999,
+      "max_ms": 849.468083,
+      "rtf_p50": 0.14684585492227978,
+      "rtf_p90": 0.174921830880829,
+      "reference": "YET THESE THOUGHTS AFFECTED HESTER PRYNNE LESS WITH HOPE THAN APPREHENSION",
+      "transcript": "Yet these thoughts affected Hester Prynne less with hope than apprehension.",
+      "wer": {
+        "wer": 0.0,
+        "substitutions": 0,
+        "deletions": 0,
+        "insertions": 0,
+        "reference_words": 11,
+        "hypothesis_words": 11
+      }
+    },
+    {
+      "clip_id": "indian-en-1",
+      "label": "Lingua Libre Indian English phrase 1",
+      "source": "Wikimedia Commons / Lingua Libre (Indian English pronunciation, CC0-1.0)",
+      "accent": "en-IN (Indian English)",
+      "license": "CC0-1.0",
+      "audio_secs": 2.632,
+      "threads": 4,
+      "runs": 20,
+      "p50_ms": 367.406667,
+      "p90_ms": 447.589541,
+      "mean_ms": 382.58229374999996,
+      "min_ms": 333.74575,
+      "max_ms": 476.37066599999997,
+      "rtf_p50": 0.1395921987082067,
+      "rtf_p90": 0.1700568164893617,
+      "reference": "adaptation to global warming",
+      "transcript": "Adaptation to global warming.",
+      "wer": {
+        "wer": 0.0,
+        "substitutions": 0,
+        "deletions": 0,
+        "insertions": 0,
+        "reference_words": 4,
+        "hypothesis_words": 4
+      }
+    },
+    {
+      "clip_id": "indian-en-2",
+      "label": "Lingua Libre Indian English phrase 2",
+      "source": "Wikimedia Commons / Lingua Libre (Indian English pronunciation, CC0-1.0)",
+      "accent": "en-IN (Indian English)",
+      "license": "CC0-1.0",
+      "audio_secs": 2.5413125,
+      "threads": 4,
+      "runs": 20,
+      "p50_ms": 366.78420900000003,
+      "p90_ms": 420.947208,
+      "mean_ms": 372.4255354500001,
+      "min_ms": 309.382333,
+      "max_ms": 494.749375,
+      "rtf_p50": 0.1443286526155284,
+      "rtf_p90": 0.16564165485354515,
+      "reference": "HDFC Bank Tellapur branch",
+      "transcript": "H. D F Bank Tallapur Branch.",
+      "wer": {
+        "wer": 1.0,
+        "substitutions": 2,
+        "deletions": 0,
+        "insertions": 2,
+        "reference_words": 4,
+        "hypothesis_words": 6
+      }
+    }
+  ],
+  "live_words_sweep": [
+    {
+      "clip_id": "kokoro-5s",
+      "threads": 4,
+      "report": {
+        "interval_ms": 400,
+        "stretch_secs": 10.0,
+        "audio_secs": 4.4024375,
+        "num_ticks": 11,
+        "num_stretch_cuts": 0,
+        "total_compute_ms": 4435.1293749999995,
+        "cpu_duty_cycle": 1.0074258578344384,
+        "tick_p50_ms": 405.487583,
+        "tick_p90_ms": 602.704875,
+        "tick_max_ms": 923.6905840000001,
+        "final_live_text": "Open my last document and summarize the key budget numbers for the fourth quarter."
+      },
+      "live_wer": {
+        "wer": 0.0,
+        "substitutions": 0,
+        "deletions": 0,
+        "insertions": 0,
+        "reference_words": 14,
+        "hypothesis_words": 14
+      }
+    },
+    {
+      "clip_id": "kokoro-5s",
+      "threads": 4,
+      "report": {
+        "interval_ms": 600,
+        "stretch_secs": 10.0,
+        "audio_secs": 4.4024375,
+        "num_ticks": 7,
+        "num_stretch_cuts": 0,
+        "total_compute_ms": 2808.874875,
+        "cpu_duty_cycle": 0.6380272008404435,
+        "tick_p50_ms": 445.706042,
+        "tick_p90_ms": 571.739583,
+        "tick_max_ms": 571.739583,
+        "final_live_text": "Open my last document and summarize the key budget numbers for the fourth quarter."
+      },
+      "live_wer": {
+        "wer": 0.0,
+        "substitutions": 0,
+        "deletions": 0,
+        "insertions": 0,
+        "reference_words": 14,
+        "hypothesis_words": 14
+      }
+    },
+    {
+      "clip_id": "kokoro-5s",
+      "threads": 4,
+      "report": {
+        "interval_ms": 800,
+        "stretch_secs": 10.0,
+        "audio_secs": 4.4024375,
+        "num_ticks": 5,
+        "num_stretch_cuts": 0,
+        "total_compute_ms": 2311.099668,
+        "cpu_duty_cycle": 0.5249591091298854,
+        "tick_p50_ms": 502.150334,
+        "tick_p90_ms": 715.4365,
+        "tick_max_ms": 715.4365,
+        "final_live_text": "Open my last document and summarize the key budget numbers for the fourth quarter."
+      },
+      "live_wer": {
+        "wer": 0.0,
+        "substitutions": 0,
+        "deletions": 0,
+        "insertions": 0,
+        "reference_words": 14,
+        "hypothesis_words": 14
+      }
+    },
+    {
+      "clip_id": "kokoro-5s",
+      "threads": 4,
+      "report": {
+        "interval_ms": 1000,
+        "stretch_secs": 10.0,
+        "audio_secs": 4.4024375,
+        "num_ticks": 4,
+        "num_stretch_cuts": 0,
+        "total_compute_ms": 1519.0967090000001,
+        "cpu_duty_cycle": 0.34505809770155743,
+        "tick_p50_ms": 329.064083,
+        "tick_p90_ms": 559.2519169999999,
+        "tick_max_ms": 559.2519169999999,
+        "final_live_text": "Open my last document and summarize the key budget numbers for the fourth quarter."
+      },
+      "live_wer": {
+        "wer": 0.0,
+        "substitutions": 0,
+        "deletions": 0,
+        "insertions": 0,
+        "reference_words": 14,
+        "hypothesis_words": 14
+      }
+    },
+    {
+      "clip_id": "kokoro-15s",
+      "threads": 4,
+      "report": {
+        "interval_ms": 400,
+        "stretch_secs": 10.0,
+        "audio_secs": 16.0786875,
+        "num_ticks": 40,
+        "num_stretch_cuts": 2,
+        "total_compute_ms": 39145.759713,
+        "cpu_duty_cycle": 2.4346365157603813,
+        "tick_p50_ms": 1051.1725000000001,
+        "tick_p90_ms": 1494.233333,
+        "tick_max_ms": 1808.649959,
+        "final_live_text": "Move all images on my desktop into a new folder called Archive. Then check my calendar for tomorrow morning. Find direct flights to Bangalore next Friday in Chrome, and remember that I prefer window seats whenever they are available. Finally, reply to the team email saying I will be there at 6."
+      },
+      "live_wer": {
+        "wer": 0.019230769230769232,
+        "substitutions": 1,
+        "deletions": 0,
+        "insertions": 0,
+        "reference_words": 52,
+        "hypothesis_words": 52
+      }
+    },
+    {
+      "clip_id": "kokoro-15s",
+      "threads": 4,
+      "report": {
+        "interval_ms": 600,
+        "stretch_secs": 10.0,
+        "audio_secs": 16.0786875,
+        "num_ticks": 26,
+        "num_stretch_cuts": 2,
+        "total_compute_ms": 26201.525580999998,
+        "cpu_duty_cycle": 1.6295811197897836,
+        "tick_p50_ms": 1086.270166,
+        "tick_p90_ms": 1566.1239999999998,
+        "tick_max_ms": 1656.4488339999998,
+        "final_live_text": "Move all images on my desktop into a new folder called Archive. Then check my calendar for tomorrow morning. Find direct flights to Bangalore next Friday in Chrome, and remember that I prefer window seats whenever they are available. Finally, reply to the team email saying I will be there at Sunday."
+      },
+      "live_wer": {
+        "wer": 0.019230769230769232,
+        "substitutions": 1,
+        "deletions": 0,
+        "insertions": 0,
+        "reference_words": 52,
+        "hypothesis_words": 52
+      }
+    },
+    {
+      "clip_id": "kokoro-15s",
+      "threads": 4,
+      "report": {
+        "interval_ms": 800,
+        "stretch_secs": 10.0,
+        "audio_secs": 16.0786875,
+        "num_ticks": 20,
+        "num_stretch_cuts": 2,
+        "total_compute_ms": 19139.069249,
+        "cpu_duty_cycle": 1.1903377840386535,
+        "tick_p50_ms": 964.216,
+        "tick_p90_ms": 1433.184,
+        "tick_max_ms": 1653.709292,
+        "final_live_text": "Move all images on my desktop into a new folder called Archive. Then check my calendar for tomorrow morning. Find direct flights to Bangalore next Friday in Chrome, and remember that I prefer window seats whenever they are available. Finally, reply to the team email saying I will be there at 6."
+      },
+      "live_wer": {
+        "wer": 0.019230769230769232,
+        "substitutions": 1,
+        "deletions": 0,
+        "insertions": 0,
+        "reference_words": 52,
+        "hypothesis_words": 52
+      }
+    },
+    {
+      "clip_id": "kokoro-15s",
+      "threads": 4,
+      "report": {
+        "interval_ms": 1000,
+        "stretch_secs": 10.0,
+        "audio_secs": 16.0786875,
+        "num_ticks": 16,
+        "num_stretch_cuts": 2,
+        "total_compute_ms": 16252.383209000001,
+        "cpu_duty_cycle": 1.0108028537155163,
+        "tick_p50_ms": 1089.7281249999999,
+        "tick_p90_ms": 1546.883292,
+        "tick_max_ms": 1601.1913749999999,
+        "final_live_text": "Move all images on my desktop into a new folder called Archive. Then check my calendar for tomorrow morning. Find direct flights to Bangalore next Friday in Chrome, and remember that I prefer window seats whenever they are available. Finally, reply to the team email saying I will be there at 6."
+      },
+      "live_wer": {
+        "wer": 0.019230769230769232,
+        "substitutions": 1,
+        "deletions": 0,
+        "insertions": 0,
+        "reference_words": 52,
+        "hypothesis_words": 52
+      }
+    }
+  ],
+  "vad_bench": {
+    "chunks_processed": 294,
+    "chunk_window_samples": 512,
+    "mean_chunk_us": 141.01406802721093,
+    "p90_chunk_us": 143.584,
+    "segments_detected": 2,
+    "expected_segments": 2,
+    "detected_speech_secs": 5.984,
+    "end_of_speech_triggered": true
+  },
+  "fake_pipeline_check": {
+    "passed": true,
+    "captured_16k_samples": 25206,
+    "transcript": "Turn on dark mode right now.",
+    "played_48k_samples": 40544
+  }
+}

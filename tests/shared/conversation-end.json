@@ -1,0 +1,1224 @@
+{
+  "about": "Conversation closer recognition, wrapped requests, reply selection, alphabet/noise checks, and follow-up listening.",
+  "source": "src/swift/app/conversation-end.swift",
+  "cases": [
+    {
+      "name": "read-incredible-thanks",
+      "input": {
+        "isAnswering": false,
+        "op": "read",
+        "text": "That's incredible. Thank you."
+      },
+      "expected": {
+        "kind": "closer",
+        "parts": [
+          "praise",
+          "thanks"
+        ],
+        "said": "thats incredible thank you"
+      }
+    },
+    {
+      "name": "read-oh-thats-great-thanks",
+      "input": {
+        "isAnswering": false,
+        "op": "read",
+        "text": "Oh, that's great. Thank you."
+      },
+      "expected": {
+        "kind": "closer",
+        "parts": [
+          "praise",
+          "thanks"
+        ],
+        "said": "oh thats great thank you"
+      }
+    },
+    {
+      "name": "read-nothing-else-now",
+      "input": {
+        "isAnswering": false,
+        "op": "read",
+        "text": "Nothing else now."
+      },
+      "expected": {
+        "kind": "closer",
+        "parts": [
+          "done"
+        ],
+        "said": "nothing else now"
+      }
+    },
+    {
+      "name": "read-thank-you",
+      "input": {
+        "isAnswering": false,
+        "op": "read",
+        "text": "Thank you."
+      },
+      "expected": {
+        "kind": "closer",
+        "parts": [
+          "thanks"
+        ],
+        "said": "thank you"
+      }
+    },
+    {
+      "name": "read-oh-thats-great",
+      "input": {
+        "isAnswering": false,
+        "op": "read",
+        "text": "Oh, that's great."
+      },
+      "expected": {
+        "kind": "closer",
+        "parts": [
+          "praise"
+        ],
+        "said": "oh thats great"
+      }
+    },
+    {
+      "name": "read-disfluency-dismiss-thanks",
+      "input": {
+        "isAnswering": false,
+        "op": "read",
+        "text": "Sure, I will uh um call you if I need anything. Thank you. You can take a rest."
+      },
+      "expected": {
+        "kind": "closer",
+        "parts": [
+          "dismiss",
+          "thanks"
+        ],
+        "said": "sure ill call you if i need anything thank you you can take a rest"
+      }
+    },
+    {
+      "name": "read-thats-good-thanks",
+      "input": {
+        "isAnswering": false,
+        "op": "read",
+        "text": "That's good, thank you."
+      },
+      "expected": {
+        "kind": "closer",
+        "parts": [
+          "praise",
+          "thanks"
+        ],
+        "said": "thats good thank you"
+      }
+    },
+    {
+      "name": "read-sure-thank-you",
+      "input": {
+        "isAnswering": false,
+        "op": "read",
+        "text": "Sure, thank you."
+      },
+      "expected": {
+        "kind": "closer",
+        "parts": [
+          "thanks"
+        ],
+        "said": "sure thank you"
+      }
+    },
+    {
+      "name": "read-thanks-thats-all-for-now",
+      "input": {
+        "isAnswering": false,
+        "op": "read",
+        "text": "Thanks, that's all for now."
+      },
+      "expected": {
+        "kind": "closer",
+        "parts": [
+          "done",
+          "thanks"
+        ],
+        "said": "thanks thats all for now"
+      }
+    },
+    {
+      "name": "read-okay-thank-you-go",
+      "input": {
+        "isAnswering": false,
+        "op": "read",
+        "text": "Okay, thank you, you can go."
+      },
+      "expected": {
+        "kind": "closer",
+        "parts": [
+          "ack",
+          "dismiss",
+          "thanks"
+        ],
+        "said": "okay thank you you can go"
+      }
+    },
+    {
+      "name": "read-take-rest-no-article",
+      "input": {
+        "isAnswering": false,
+        "op": "read",
+        "text": "Thank you, Zen. You can take rest."
+      },
+      "expected": {
+        "kind": "closer",
+        "parts": [
+          "dismiss",
+          "thanks"
+        ],
+        "said": "thank you zen you can take rest"
+      }
+    },
+    {
+      "name": "read-rude-leave",
+      "input": {
+        "isAnswering": false,
+        "op": "read",
+        "text": "Shut the fuck up and leave."
+      },
+      "expected": {
+        "kind": "closer",
+        "parts": [
+          "dismiss",
+          "rude"
+        ],
+        "said": "shut the fuck up and leave"
+      }
+    },
+    {
+      "name": "read-thanks-so-much",
+      "input": {
+        "isAnswering": false,
+        "op": "read",
+        "text": "thank you so much"
+      },
+      "expected": {
+        "kind": "closer",
+        "parts": [
+          "thanks"
+        ],
+        "said": "thank you so much"
+      }
+    },
+    {
+      "name": "read-thanks-a-lot-zen",
+      "input": {
+        "isAnswering": false,
+        "op": "read",
+        "text": "Thanks a lot, Zen!"
+      },
+      "expected": {
+        "kind": "closer",
+        "parts": [
+          "thanks"
+        ],
+        "said": "thanks a lot zen"
+      }
+    },
+    {
+      "name": "read-cheers",
+      "input": {
+        "isAnswering": false,
+        "op": "read",
+        "text": "Cheers."
+      },
+      "expected": {
+        "kind": "closer",
+        "parts": [
+          "thanks"
+        ],
+        "said": "cheers"
+      }
+    },
+    {
+      "name": "read-appreciate-it",
+      "input": {
+        "isAnswering": false,
+        "op": "read",
+        "text": "Appreciate it."
+      },
+      "expected": {
+        "kind": "closer",
+        "parts": [
+          "thanks"
+        ],
+        "said": "appreciate it"
+      }
+    },
+    {
+      "name": "read-thanks-for-asking",
+      "input": {
+        "isAnswering": false,
+        "op": "read",
+        "text": "Thank you for asking."
+      },
+      "expected": {
+        "kind": "closer",
+        "parts": [
+          "thanks"
+        ],
+        "said": "thank you for asking"
+      }
+    },
+    {
+      "name": "read-thats-all-curly",
+      "input": {
+        "isAnswering": false,
+        "op": "read",
+        "text": "That’s all for now."
+      },
+      "expected": {
+        "kind": "closer",
+        "parts": [
+          "done"
+        ],
+        "said": "thats all for now"
+      }
+    },
+    {
+      "name": "read-im-done",
+      "input": {
+        "isAnswering": false,
+        "op": "read",
+        "text": "I'm done."
+      },
+      "expected": {
+        "kind": "closer",
+        "parts": [
+          "done"
+        ],
+        "said": "im done"
+      }
+    },
+    {
+      "name": "read-were-all-set",
+      "input": {
+        "isAnswering": false,
+        "op": "read",
+        "text": "We're all set"
+      },
+      "expected": {
+        "kind": "closer",
+        "parts": [
+          "done"
+        ],
+        "said": "were all set"
+      }
+    },
+    {
+      "name": "read-dont-need-anything-else",
+      "input": {
+        "isAnswering": false,
+        "op": "read",
+        "text": "I don't need anything else"
+      },
+      "expected": {
+        "kind": "closer",
+        "parts": [
+          "done"
+        ],
+        "said": "i dont need anything else"
+      }
+    },
+    {
+      "name": "read-no-thanks",
+      "input": {
+        "isAnswering": false,
+        "op": "read",
+        "text": "No thanks"
+      },
+      "expected": {
+        "kind": "closer",
+        "parts": [
+          "decline",
+          "done",
+          "thanks"
+        ],
+        "said": "no thanks"
+      }
+    },
+    {
+      "name": "read-go-to-sleep",
+      "input": {
+        "isAnswering": false,
+        "op": "read",
+        "text": "Go to sleep"
+      },
+      "expected": {
+        "kind": "closer",
+        "parts": [
+          "dismiss"
+        ],
+        "said": "go to sleep"
+      }
+    },
+    {
+      "name": "read-good-night-zen",
+      "input": {
+        "isAnswering": false,
+        "op": "read",
+        "text": "Good night, Zen"
+      },
+      "expected": {
+        "kind": "closer",
+        "parts": [
+          "farewell"
+        ],
+        "said": "goodnight zen"
+      }
+    },
+    {
+      "name": "read-bye-bye",
+      "input": {
+        "isAnswering": false,
+        "op": "read",
+        "text": "Bye bye"
+      },
+      "expected": {
+        "kind": "closer",
+        "parts": [
+          "farewell"
+        ],
+        "said": "bye"
+      }
+    },
+    {
+      "name": "read-see-you-tomorrow",
+      "input": {
+        "isAnswering": false,
+        "op": "read",
+        "text": "See you tomorrow"
+      },
+      "expected": {
+        "kind": "closer",
+        "parts": [
+          "farewell"
+        ],
+        "said": "see you tomorrow"
+      }
+    },
+    {
+      "name": "read-leave-me-alone",
+      "input": {
+        "isAnswering": false,
+        "op": "read",
+        "text": "Leave me alone"
+      },
+      "expected": {
+        "kind": "closer",
+        "parts": [
+          "rude"
+        ],
+        "said": "leave me alone"
+      }
+    },
+    {
+      "name": "read-great-job",
+      "input": {
+        "isAnswering": false,
+        "op": "read",
+        "text": "Great job"
+      },
+      "expected": {
+        "kind": "closer",
+        "parts": [
+          "praise"
+        ],
+        "said": "great job"
+      }
+    },
+    {
+      "name": "read-perfect-exactly-wanted",
+      "input": {
+        "isAnswering": false,
+        "op": "read",
+        "text": "Perfect, that's exactly what I wanted"
+      },
+      "expected": {
+        "kind": "closer",
+        "parts": [
+          "ack",
+          "praise"
+        ],
+        "said": "perfect thats exactly what i wanted"
+      }
+    },
+    {
+      "name": "read-okay-not-answering",
+      "input": {
+        "isAnswering": false,
+        "op": "read",
+        "text": "Okay."
+      },
+      "expected": {
+        "kind": "closer",
+        "parts": [
+          "ack"
+        ],
+        "said": "okay"
+      }
+    },
+    {
+      "name": "read-okay-answering",
+      "input": {
+        "isAnswering": true,
+        "op": "read",
+        "text": "Okay."
+      },
+      "expected": null
+    },
+    {
+      "name": "read-no-not-answering",
+      "input": {
+        "isAnswering": false,
+        "op": "read",
+        "text": "No."
+      },
+      "expected": {
+        "kind": "closer",
+        "parts": [
+          "decline"
+        ],
+        "said": "no"
+      }
+    },
+    {
+      "name": "read-no-answering",
+      "input": {
+        "isAnswering": true,
+        "op": "read",
+        "text": "No."
+      },
+      "expected": null
+    },
+    {
+      "name": "read-got-it-answering",
+      "input": {
+        "isAnswering": true,
+        "op": "read",
+        "text": "Got it"
+      },
+      "expected": null
+    },
+    {
+      "name": "read-sounds-good-not-answering",
+      "input": {
+        "isAnswering": false,
+        "op": "read",
+        "text": "Sounds good"
+      },
+      "expected": {
+        "kind": "closer",
+        "parts": [
+          "ack"
+        ],
+        "said": "sounds good"
+      }
+    },
+    {
+      "name": "read-no-thanks-answering",
+      "input": {
+        "isAnswering": true,
+        "op": "read",
+        "text": "No thanks"
+      },
+      "expected": {
+        "kind": "closer",
+        "parts": [
+          "decline",
+          "done",
+          "thanks"
+        ],
+        "said": "no thanks"
+      }
+    },
+    {
+      "name": "read-thats-all-answering",
+      "input": {
+        "isAnswering": true,
+        "op": "read",
+        "text": "That's all"
+      },
+      "expected": {
+        "kind": "closer",
+        "parts": [
+          "done"
+        ],
+        "said": "thats all"
+      }
+    },
+    {
+      "name": "read-thank-you-bye-answering",
+      "input": {
+        "isAnswering": true,
+        "op": "read",
+        "text": "Thank you, bye"
+      },
+      "expected": {
+        "kind": "closer",
+        "parts": [
+          "farewell",
+          "thanks"
+        ],
+        "said": "thank you bye"
+      }
+    },
+    {
+      "name": "read-not-now-answering",
+      "input": {
+        "isAnswering": true,
+        "op": "read",
+        "text": "Not now"
+      },
+      "expected": {
+        "kind": "closer",
+        "parts": [
+          "done"
+        ],
+        "said": "not now"
+      }
+    },
+    {
+      "name": "read-wrapped-lead-thanks",
+      "input": {
+        "isAnswering": false,
+        "op": "read",
+        "text": "Thanks. Now open Safari."
+      },
+      "expected": {
+        "endsConversation": false,
+        "kind": "request",
+        "text": "Now open Safari."
+      }
+    },
+    {
+      "name": "read-wrapped-lead-leaving",
+      "input": {
+        "isAnswering": false,
+        "op": "read",
+        "text": "Sure, thank you. You can leave now. Uh can you increase the volume a bit.?"
+      },
+      "expected": {
+        "endsConversation": true,
+        "kind": "request",
+        "text": "Uh can you increase the volume a bit.?"
+      }
+    },
+    {
+      "name": "read-wrapped-trail-thats-all",
+      "input": {
+        "isAnswering": false,
+        "op": "read",
+        "text": "Play some jazz, that's all."
+      },
+      "expected": {
+        "endsConversation": true,
+        "kind": "request",
+        "text": "Play some jazz"
+      }
+    },
+    {
+      "name": "read-wrapped-trail-you-can-go",
+      "input": {
+        "isAnswering": false,
+        "op": "read",
+        "text": "Open example.com, then you can go."
+      },
+      "expected": {
+        "endsConversation": true,
+        "kind": "request",
+        "text": "Open example.com"
+      }
+    },
+    {
+      "name": "read-trail-thanks-keeps-text",
+      "input": {
+        "isAnswering": false,
+        "op": "read",
+        "text": "Open Notes, thanks."
+      },
+      "expected": {
+        "endsConversation": true,
+        "kind": "request",
+        "text": "Open Notes, thanks."
+      }
+    },
+    {
+      "name": "read-trail-thank-you-message",
+      "input": {
+        "isAnswering": false,
+        "op": "read",
+        "text": "Reply to Alex, thank you."
+      },
+      "expected": {
+        "endsConversation": true,
+        "kind": "request",
+        "text": "Reply to Alex, thank you."
+      }
+    },
+    {
+      "name": "read-no-correction-before-request",
+      "input": {
+        "isAnswering": false,
+        "op": "read",
+        "text": "No, open the other one."
+      },
+      "expected": null
+    },
+    {
+      "name": "read-misheard-short-thank-you",
+      "input": {
+        "isAnswering": false,
+        "op": "read",
+        "text": "Short thank you."
+      },
+      "expected": {
+        "kind": "closer",
+        "parts": [
+          "thanks"
+        ],
+        "said": "short thank you"
+      }
+    },
+    {
+      "name": "read-misheard-hello-friend-thanks",
+      "input": {
+        "isAnswering": false,
+        "op": "read",
+        "text": "Hello, friend. Ah, thank you."
+      },
+      "expected": {
+        "kind": "closer",
+        "parts": [
+          "thanks"
+        ],
+        "said": "hello friend thank you"
+      }
+    },
+    {
+      "name": "read-misheard-cyrillic-sharp-tenkyu",
+      "input": {
+        "isAnswering": false,
+        "op": "read",
+        "text": "Шарп тэнкю."
+      },
+      "expected": {
+        "kind": "closer",
+        "parts": [
+          "thanks"
+        ],
+        "said": "sure thank you"
+      }
+    },
+    {
+      "name": "read-misheard-cyrillic-shar-tangi",
+      "input": {
+        "isAnswering": false,
+        "op": "read",
+        "text": "Шар танги."
+      },
+      "expected": {
+        "kind": "closer",
+        "parts": [
+          "thanks"
+        ],
+        "said": "sure thank you"
+      }
+    },
+    {
+      "name": "read-tuesday-thanks-not-answering",
+      "input": {
+        "isAnswering": false,
+        "op": "read",
+        "text": "Tuesday, thank you."
+      },
+      "expected": {
+        "kind": "closer",
+        "parts": [
+          "thanks"
+        ],
+        "said": "tuesday thank you"
+      }
+    },
+    {
+      "name": "read-tuesday-thanks-answering",
+      "input": {
+        "isAnswering": true,
+        "op": "read",
+        "text": "Tuesday, thank you."
+      },
+      "expected": {
+        "endsConversation": true,
+        "kind": "request",
+        "text": "Tuesday, thank you."
+      }
+    },
+    {
+      "name": "read-req-open-netflix",
+      "input": {
+        "isAnswering": false,
+        "op": "read",
+        "text": "Open Netflix"
+      },
+      "expected": null
+    },
+    {
+      "name": "read-req-what-time",
+      "input": {
+        "isAnswering": false,
+        "op": "read",
+        "text": "What time is it?"
+      },
+      "expected": null
+    },
+    {
+      "name": "read-req-send-message-thank-you",
+      "input": {
+        "isAnswering": false,
+        "op": "read",
+        "text": "Send a message to Alex saying thank you"
+      },
+      "expected": {
+        "endsConversation": true,
+        "kind": "request",
+        "text": "Send a message to Alex saying thank you"
+      }
+    },
+    {
+      "name": "read-req-good-night-mode",
+      "input": {
+        "isAnswering": false,
+        "op": "read",
+        "text": "Good night mode on"
+      },
+      "expected": null
+    },
+    {
+      "name": "read-req-leave-meeting",
+      "input": {
+        "isAnswering": false,
+        "op": "read",
+        "text": "Leave the meeting"
+      },
+      "expected": null
+    },
+    {
+      "name": "read-req-doing-well-thanks",
+      "input": {
+        "isAnswering": false,
+        "op": "read",
+        "text": "I am doing well. Thank you for asking."
+      },
+      "expected": {
+        "endsConversation": true,
+        "kind": "request",
+        "text": "I am doing well. Thank you for asking."
+      }
+    },
+    {
+      "name": "read-req-filler-only-yes",
+      "input": {
+        "isAnswering": false,
+        "op": "read",
+        "text": "yes"
+      },
+      "expected": null
+    },
+    {
+      "name": "read-req-filler-only-sure",
+      "input": {
+        "isAnswering": false,
+        "op": "read",
+        "text": "sure"
+      },
+      "expected": null
+    },
+    {
+      "name": "read-req-nothing-alone",
+      "input": {
+        "isAnswering": false,
+        "op": "read",
+        "text": "Nothing"
+      },
+      "expected": null
+    },
+    {
+      "name": "read-req-empty",
+      "input": {
+        "isAnswering": false,
+        "op": "read",
+        "text": ""
+      },
+      "expected": null
+    },
+    {
+      "name": "read-req-punct-only",
+      "input": {
+        "isAnswering": false,
+        "op": "read",
+        "text": "...?!"
+      },
+      "expected": null
+    },
+    {
+      "name": "read-req-over-30-words",
+      "input": {
+        "isAnswering": false,
+        "op": "read",
+        "text": "thanks thanks thanks thanks thanks thanks thanks thanks thanks thanks thanks thanks thanks thanks thanks thanks thanks thanks thanks thanks thanks thanks thanks thanks thanks thanks thanks thanks thanks thanks thanks"
+      },
+      "expected": null
+    },
+    {
+      "name": "read-closer-exact-30-words",
+      "input": {
+        "isAnswering": false,
+        "op": "read",
+        "text": "thanks thanks thanks thanks thanks thanks thanks thanks thanks thanks thanks thanks thanks thanks thanks thanks thanks thanks thanks thanks thanks thanks thanks thanks thanks thanks thanks thanks thanks thanks"
+      },
+      "expected": {
+        "kind": "closer",
+        "parts": [
+          "thanks"
+        ],
+        "said": "thanks thanks thanks thanks thanks thanks thanks thanks thanks thanks thanks thanks thanks thanks thanks thanks thanks thanks thanks thanks thanks thanks thanks thanks thanks thanks thanks thanks thanks thanks"
+      }
+    },
+    {
+      "name": "read-req-mute-thank-you",
+      "input": {
+        "isAnswering": false,
+        "op": "read",
+        "text": "Mute, thank you."
+      },
+      "expected": {
+        "endsConversation": true,
+        "kind": "request",
+        "text": "Mute, thank you."
+      }
+    },
+    {
+      "name": "read-req-battery-thank-you",
+      "input": {
+        "isAnswering": false,
+        "op": "read",
+        "text": "Battery, thank you."
+      },
+      "expected": {
+        "endsConversation": true,
+        "kind": "request",
+        "text": "Battery, thank you."
+      }
+    },
+    {
+      "name": "reply-thanks-v0",
+      "input": {
+        "isWorking": false,
+        "op": "reply",
+        "parts": [
+          "thanks"
+        ],
+        "said": "thank you",
+        "variant": 0
+      },
+      "expected": "Anytime."
+    },
+    {
+      "name": "reply-thanks-done-v1",
+      "input": {
+        "isWorking": false,
+        "op": "reply",
+        "parts": [
+          "done",
+          "thanks"
+        ],
+        "said": "thanks thats all",
+        "variant": 1
+      },
+      "expected": "You're welcome."
+    },
+    {
+      "name": "reply-thanks-negative-variant",
+      "input": {
+        "isWorking": false,
+        "op": "reply",
+        "parts": [
+          "thanks"
+        ],
+        "said": "thanks",
+        "variant": -2
+      },
+      "expected": "Happy to help."
+    },
+    {
+      "name": "reply-thanks-working",
+      "input": {
+        "isWorking": true,
+        "op": "reply",
+        "parts": [
+          "thanks"
+        ],
+        "said": "thanks",
+        "variant": 0
+      },
+      "expected": "Anytime. I'll tell you when it's done."
+    },
+    {
+      "name": "reply-no-thanks",
+      "input": {
+        "isWorking": false,
+        "op": "reply",
+        "parts": [
+          "decline",
+          "thanks"
+        ],
+        "said": "no thanks",
+        "variant": 0
+      },
+      "expected": "Okay."
+    },
+    {
+      "name": "reply-good-night",
+      "input": {
+        "isWorking": false,
+        "op": "reply",
+        "parts": [
+          "farewell"
+        ],
+        "said": "goodnight",
+        "variant": 0
+      },
+      "expected": "Good night."
+    },
+    {
+      "name": "reply-bye-v0",
+      "input": {
+        "isWorking": false,
+        "op": "reply",
+        "parts": [
+          "farewell"
+        ],
+        "said": "bye",
+        "variant": 0
+      },
+      "expected": "Bye for now."
+    },
+    {
+      "name": "reply-praise-v0",
+      "input": {
+        "isWorking": false,
+        "op": "reply",
+        "parts": [
+          "praise"
+        ],
+        "said": "great job",
+        "variant": 0
+      },
+      "expected": "Glad it helped."
+    },
+    {
+      "name": "reply-dismiss-silent",
+      "input": {
+        "isWorking": false,
+        "op": "reply",
+        "parts": [
+          "dismiss"
+        ],
+        "said": "you can go now",
+        "variant": 0
+      },
+      "expected": null
+    },
+    {
+      "name": "reply-rude-silent",
+      "input": {
+        "isWorking": true,
+        "op": "reply",
+        "parts": [
+          "rude",
+          "thanks"
+        ],
+        "said": "thanks shut up",
+        "variant": 0
+      },
+      "expected": null
+    },
+    {
+      "name": "reply-ack-silent",
+      "input": {
+        "isWorking": false,
+        "op": "reply",
+        "parts": [
+          "ack"
+        ],
+        "said": "okay",
+        "variant": 0
+      },
+      "expected": null
+    },
+    {
+      "name": "other-alphabet-cyrillic",
+      "input": {
+        "op": "isOtherAlphabet",
+        "text": "Шарп тэнкю."
+      },
+      "expected": true
+    },
+    {
+      "name": "other-alphabet-latin",
+      "input": {
+        "op": "isOtherAlphabet",
+        "text": "Open Safari."
+      },
+      "expected": false
+    },
+    {
+      "name": "other-alphabet-french",
+      "input": {
+        "op": "isOtherAlphabet",
+        "text": "Café, s'il vous plaît."
+      },
+      "expected": false
+    },
+    {
+      "name": "other-alphabet-punct",
+      "input": {
+        "op": "isOtherAlphabet",
+        "text": "..."
+      },
+      "expected": false
+    },
+    {
+      "name": "other-alphabet-mixed-false",
+      "input": {
+        "op": "isOtherAlphabet",
+        "text": "Open the новый file"
+      },
+      "expected": false
+    },
+    {
+      "name": "has-other-alphabet-mixed",
+      "input": {
+        "op": "hasOtherAlphabet",
+        "text": "Open the новый file"
+      },
+      "expected": true
+    },
+    {
+      "name": "has-other-alphabet-latin-symbols",
+      "input": {
+        "op": "hasOtherAlphabet",
+        "text": "Café № 5, s'il vous plaît: 20 ºC, ½ ™"
+      },
+      "expected": false
+    },
+    {
+      "name": "has-other-alphabet-devanagari",
+      "input": {
+        "op": "hasOtherAlphabet",
+        "text": "Hello नमस्ते"
+      },
+      "expected": true
+    },
+    {
+      "name": "noise-uh",
+      "input": {
+        "op": "isNoise",
+        "text": "Uh."
+      },
+      "expected": true
+    },
+    {
+      "name": "noise-hmm-um",
+      "input": {
+        "op": "isNoise",
+        "text": "Hmm, um…"
+      },
+      "expected": true
+    },
+    {
+      "name": "noise-request-false",
+      "input": {
+        "op": "isNoise",
+        "text": "Um, open Safari"
+      },
+      "expected": false
+    },
+    {
+      "name": "noise-yeah-false",
+      "input": {
+        "op": "isNoise",
+        "text": "yeah"
+      },
+      "expected": false
+    },
+    {
+      "name": "noise-empty-false",
+      "input": {
+        "op": "isNoise",
+        "text": ""
+      },
+      "expected": false
+    },
+    {
+      "name": "followup-always-statement",
+      "input": {
+        "mode": "always",
+        "op": "followUp",
+        "reply": "Netflix is open."
+      },
+      "expected": true
+    },
+    {
+      "name": "followup-when-asked-question",
+      "input": {
+        "mode": "whenAsked",
+        "op": "followUp",
+        "reply": "Which day works for you?"
+      },
+      "expected": true
+    },
+    {
+      "name": "followup-when-asked-quoted-q",
+      "input": {
+        "mode": "whenAsked",
+        "op": "followUp",
+        "reply": "Found two. Which one do you want?\""
+      },
+      "expected": true
+    },
+    {
+      "name": "followup-when-asked-statement",
+      "input": {
+        "mode": "whenAsked",
+        "op": "followUp",
+        "reply": "Netflix is open."
+      },
+      "expected": false
+    },
+    {
+      "name": "followup-when-asked-mid-q",
+      "input": {
+        "mode": "whenAsked",
+        "op": "followUp",
+        "reply": "Want me to play it? It's queued anyway."
+      },
+      "expected": false
+    },
+    {
+      "name": "followup-never-question",
+      "input": {
+        "mode": "never",
+        "op": "followUp",
+        "reply": "Which day?"
+      },
+      "expected": false
+    }
+  ]
+}

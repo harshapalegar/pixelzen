@@ -4,9 +4,10 @@
 import { afterEach, describe, expect, test } from 'bun:test'
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
-import { dirname, join } from 'node:path'
+import { join } from 'node:path'
 import { createInterface } from 'node:readline'
 import { Readable } from 'node:stream'
+import { testHome } from './fixtures/desktop'
 import { isMissingThread, stepSummary } from './codex-task'
 import { codexCard, requestOwner, riskyCodexAction, shellBody, transcriptTool } from './codex'
 import { SCREEN_IS_YOURS } from './task-board'
@@ -22,7 +23,6 @@ async function makeHome(): Promise<string> {
 	const home = await mkdtemp(join(tmpdir(), 'zen-codex-tasks-'))
 	await mkdir(join(home, '.pixelzen', 'threads'), { recursive: true })
 	await mkdir(join(home, 'tmp'), { recursive: true })
-	await writeFile(join(home, 'codex'), `#!/bin/sh\nexec "${process.execPath}" "${FAKE}" "$@"\n`, { mode: 0o755 })
 	return home
 }
 
@@ -45,15 +45,15 @@ class Brain {
 			env: {
 				...process.env,
 				...env,
-				PATH: `${dirname(process.execPath)}:/usr/bin:/bin`,
-				HOME: home,
+				...testHome(home),
 				TMPDIR: join(home, 'tmp'),
-				CODEX_HOME: join(home, '.codex'),
 				ZEN_ENGINE: 'chatgpt',
 				ZEN_TRUST: trust,
 				ZEN_SCREEN: 'auto',
+				ZEN_PLATFORM: process.env.ZEN_PLATFORM,
+				ZEN_CAPABILITIES: 'screenshot,ui_elements,press,type_into,left_click,key,type,read_text',
 				ZEN_CLAUDE_PATH: '/usr/bin/false',
-				ZEN_CODEX_PATH: join(home, 'codex'),
+				ZEN_CODEX_PATH: FAKE,
 				ZEN_CWD: join(home, 'tmp'),
 				FAKE_CODEX_LOG: join(home, 'codex.log'),
 			},

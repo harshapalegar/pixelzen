@@ -1,0 +1,729 @@
+{
+  "about": "TTS normalization: SpokenForms.of, SpeechText.cleaned, and SpeechText.spoken.",
+  "source": "src/swift/text-to-speech/spoken-forms.swift",
+  "cases": [
+    {
+      "name": "spoken-rupees-basic",
+      "input": {
+        "op": "spoken",
+        "text": "Fares start at ₹4,200."
+      },
+      "expected": "Fares start at 4,200 rupees."
+    },
+    {
+      "name": "spoken-rupee-singular-and-rs",
+      "input": {
+        "op": "spoken",
+        "text": "₹1 each, Rs. 500 in all"
+      },
+      "expected": "1 rupee each, 500 rupees in all"
+    },
+    {
+      "name": "spoken-inr-and-k",
+      "input": {
+        "op": "spoken",
+        "text": "INR 2,500 or ₹2.5k"
+      },
+      "expected": "2,500 rupees or 2.5 thousand rupees"
+    },
+    {
+      "name": "spoken-rupees-crore",
+      "input": {
+        "op": "spoken",
+        "text": "It's ₹1.5 Cr, down from ₹2 crore."
+      },
+      "expected": "It's 1.5 crore rupees, down from 2 crore rupees."
+    },
+    {
+      "name": "spoken-rupees-lakh",
+      "input": {
+        "op": "spoken",
+        "text": "About ₹12L"
+      },
+      "expected": "About 12 lakh rupees"
+    },
+    {
+      "name": "spoken-rupees-per-night",
+      "input": {
+        "op": "spoken",
+        "text": "₹500/night"
+      },
+      "expected": "500 rupees per night"
+    },
+    {
+      "name": "spoken-rupees-indian-num",
+      "input": {
+        "op": "spoken",
+        "text": "₹12,34,567"
+      },
+      "expected": "12 lakh 34,567 rupees"
+    },
+    {
+      "name": "spoken-indian-lakh",
+      "input": {
+        "op": "spoken",
+        "text": "1,50,000 people"
+      },
+      "expected": "1 lakh 50,000 people"
+    },
+    {
+      "name": "spoken-indian-crore-exact",
+      "input": {
+        "op": "spoken",
+        "text": "2,00,00,000"
+      },
+      "expected": "2 crore"
+    },
+    {
+      "name": "spoken-indian-lakh-small-rem",
+      "input": {
+        "op": "spoken",
+        "text": "1,00,005"
+      },
+      "expected": "1 lakh 5"
+    },
+    {
+      "name": "spoken-western-million-untouched",
+      "input": {
+        "op": "spoken",
+        "text": "1,234,567 people"
+      },
+      "expected": "1,234,567 people"
+    },
+    {
+      "name": "spoken-range-numbers",
+      "input": {
+        "op": "spoken",
+        "text": "5–10 people"
+      },
+      "expected": "5 to 10 people"
+    },
+    {
+      "name": "spoken-range-ampm",
+      "input": {
+        "op": "spoken",
+        "text": "9 AM–5 PM"
+      },
+      "expected": "9 AM to 5 PM"
+    },
+    {
+      "name": "spoken-range-percent",
+      "input": {
+        "op": "spoken",
+        "text": "10–15%"
+      },
+      "expected": "10 to 15%"
+    },
+    {
+      "name": "spoken-range-days",
+      "input": {
+        "op": "spoken",
+        "text": "Open Mon–Fri"
+      },
+      "expected": "Open Mon to Fri"
+    },
+    {
+      "name": "spoken-range-rupees",
+      "input": {
+        "op": "spoken",
+        "text": "₹1,800–₹5,100"
+      },
+      "expected": "1,800 rupees to 5,100 rupees"
+    },
+    {
+      "name": "spoken-range-dollars-hyphen",
+      "input": {
+        "op": "spoken",
+        "text": "$20-30 a night"
+      },
+      "expected": "$20 to 30 a night"
+    },
+    {
+      "name": "spoken-subtraction-equation",
+      "input": {
+        "op": "spoken",
+        "text": "$20 - $5 = $15"
+      },
+      "expected": "$20 - $5 = $15"
+    },
+    {
+      "name": "spoken-spaced-en-dash-kept",
+      "input": {
+        "op": "spoken",
+        "text": "Flight 123 – 4,200"
+      },
+      "expected": "Flight 123 – 4,200"
+    },
+    {
+      "name": "spoken-iso-date-kept",
+      "input": {
+        "op": "spoken",
+        "text": "2026-12-04"
+      },
+      "expected": "2026-12-04"
+    },
+    {
+      "name": "spoken-word-en-dash-kept",
+      "input": {
+        "op": "spoken",
+        "text": "cost–benefit"
+      },
+      "expected": "cost–benefit"
+    },
+    {
+      "name": "spoken-tilde-minutes",
+      "input": {
+        "op": "spoken",
+        "text": "~20 minutes"
+      },
+      "expected": "about 20 minutes"
+    },
+    {
+      "name": "spoken-tilde-rupees",
+      "input": {
+        "op": "spoken",
+        "text": "It costs ~₹4,200"
+      },
+      "expected": "It costs about 4,200 rupees"
+    },
+    {
+      "name": "spoken-approx-symbol",
+      "input": {
+        "op": "spoken",
+        "text": "≈ 3.5 hours"
+      },
+      "expected": "about 3.5 hours"
+    },
+    {
+      "name": "spoken-typographic-minus",
+      "input": {
+        "op": "spoken",
+        "text": "−5°C outside"
+      },
+      "expected": "-5°C outside"
+    },
+    {
+      "name": "spoken-ascii-minus",
+      "input": {
+        "op": "spoken",
+        "text": "-5°C outside"
+      },
+      "expected": "-5°C outside"
+    },
+    {
+      "name": "spoken-plus-minus",
+      "input": {
+        "op": "spoken",
+        "text": "±2 points"
+      },
+      "expected": "plus or minus 2 points"
+    },
+    {
+      "name": "spoken-star-equation",
+      "input": {
+        "op": "spoken",
+        "text": "5 * 3 = 15"
+      },
+      "expected": "5 × 3 = 15"
+    },
+    {
+      "name": "spoken-times-dimensions",
+      "input": {
+        "op": "spoken",
+        "text": "It's 5 × 3 metres"
+      },
+      "expected": "It's 5 times 3 metres"
+    },
+    {
+      "name": "spoken-times-multiplier",
+      "input": {
+        "op": "spoken",
+        "text": "2× faster"
+      },
+      "expected": "2 times faster"
+    },
+    {
+      "name": "spoken-ampersands",
+      "input": {
+        "op": "spoken",
+        "text": "AT&T and Q&A"
+      },
+      "expected": "AT and T and Q and A"
+    },
+    {
+      "name": "spoken-unicode-arrow",
+      "input": {
+        "op": "spoken",
+        "text": "BLR → DEL"
+      },
+      "expected": "BLR to DEL"
+    },
+    {
+      "name": "spoken-ascii-arrow",
+      "input": {
+        "op": "spoken",
+        "text": "BLR -> DEL"
+      },
+      "expected": "BLR to DEL"
+    },
+    {
+      "name": "spoken-hash-number",
+      "input": {
+        "op": "spoken",
+        "text": "You're #1"
+      },
+      "expected": "You're number 1"
+    },
+    {
+      "name": "spoken-c-sharp",
+      "input": {
+        "op": "spoken",
+        "text": "It's in C#."
+      },
+      "expected": "It's in C sharp."
+    },
+    {
+      "name": "spoken-no-dot-number",
+      "input": {
+        "op": "spoken",
+        "text": "No. 5 on the list"
+      },
+      "expected": "number 5 on the list"
+    },
+    {
+      "name": "spoken-approx-abbr",
+      "input": {
+        "op": "spoken",
+        "text": "approx. 20"
+      },
+      "expected": "about 20"
+    },
+    {
+      "name": "spoken-kmh",
+      "input": {
+        "op": "spoken",
+        "text": "90 km/h"
+      },
+      "expected": "90 kilometers per hour"
+    },
+    {
+      "name": "spoken-per-month",
+      "input": {
+        "op": "spoken",
+        "text": "$20/month"
+      },
+      "expected": "$20 per month"
+    },
+    {
+      "name": "spoken-per-mo",
+      "input": {
+        "op": "spoken",
+        "text": "$9.99/mo"
+      },
+      "expected": "$9.99 per month"
+    },
+    {
+      "name": "spoken-day-night-kept",
+      "input": {
+        "op": "spoken",
+        "text": "day/night cycle"
+      },
+      "expected": "day/night cycle"
+    },
+    {
+      "name": "spoken-duration-2h45m",
+      "input": {
+        "op": "spoken",
+        "text": "The drive is 2h 45m."
+      },
+      "expected": "The drive is 2 hours 45 minutes."
+    },
+    {
+      "name": "spoken-duration-1h1m",
+      "input": {
+        "op": "spoken",
+        "text": "1h 1m"
+      },
+      "expected": "1 hour 1 minute"
+    },
+    {
+      "name": "spoken-hrs-mins",
+      "input": {
+        "op": "spoken",
+        "text": "2 hrs or 30 mins"
+      },
+      "expected": "2 hours or 30 minutes"
+    },
+    {
+      "name": "spoken-45m-pool-kept",
+      "input": {
+        "op": "spoken",
+        "text": "a 45m pool"
+      },
+      "expected": "a 45m pool"
+    },
+    {
+      "name": "spoken-24-7",
+      "input": {
+        "op": "spoken",
+        "text": "Open 24/7"
+      },
+      "expected": "Open 24 7"
+    },
+    {
+      "name": "spoken-50-50",
+      "input": {
+        "op": "spoken",
+        "text": "It's 50/50"
+      },
+      "expected": "It's 50 50"
+    },
+    {
+      "name": "spoken-rating",
+      "input": {
+        "op": "spoken",
+        "text": "rated 4.5/5"
+      },
+      "expected": "rated 4.5 out of 5"
+    },
+    {
+      "name": "spoken-date-slash-kept",
+      "input": {
+        "op": "spoken",
+        "text": "on 9/10"
+      },
+      "expected": "on 9/10"
+    },
+    {
+      "name": "spoken-dollars-euros-k",
+      "input": {
+        "op": "spoken",
+        "text": "$4K or €4.5k"
+      },
+      "expected": "$4,000 or €4,500"
+    },
+    {
+      "name": "spoken-dollars-1250k",
+      "input": {
+        "op": "spoken",
+        "text": "$1,250K"
+      },
+      "expected": "$1,250,000"
+    },
+    {
+      "name": "spoken-dollars-0-5k",
+      "input": {
+        "op": "spoken",
+        "text": "$0.5K"
+      },
+      "expected": "$500"
+    },
+    {
+      "name": "spoken-4k-video-kept",
+      "input": {
+        "op": "spoken",
+        "text": "4K video"
+      },
+      "expected": "4K video"
+    },
+    {
+      "name": "spoken-dollars-billion",
+      "input": {
+        "op": "spoken",
+        "text": "$2B"
+      },
+      "expected": "$2 billion"
+    },
+    {
+      "name": "spoken-decimal-million",
+      "input": {
+        "op": "spoken",
+        "text": "1.5M views"
+      },
+      "expected": "1.5 million views"
+    },
+    {
+      "name": "spoken-seat-12b-kept",
+      "input": {
+        "op": "spoken",
+        "text": "seat 12B"
+      },
+      "expected": "seat 12B"
+    },
+    {
+      "name": "spoken-url-youtube",
+      "input": {
+        "op": "spoken",
+        "text": "See https://www.youtube.com/watch?v=abc_d."
+      },
+      "expected": "See youtube.com."
+    },
+    {
+      "name": "spoken-url-comma",
+      "input": {
+        "op": "spoken",
+        "text": "It's at https://example.com, then"
+      },
+      "expected": "It's at example.com, then"
+    },
+    {
+      "name": "spoken-url-parens",
+      "input": {
+        "op": "spoken",
+        "text": "(https://example.org/a/b)"
+      },
+      "expected": "(example.org)"
+    },
+    {
+      "name": "spoken-tilde-path",
+      "input": {
+        "op": "spoken",
+        "text": "It's in ~/Downloads/report.pdf."
+      },
+      "expected": "It's in report.pdf."
+    },
+    {
+      "name": "spoken-mac-path",
+      "platforms": [
+        "mac"
+      ],
+      "input": {
+        "op": "spoken",
+        "text": "Saved at /Users/alex/Desktop/notes.txt"
+      },
+      "expected": "Saved at notes.txt"
+    },
+    {
+      "name": "spoken-underscore-filename",
+      "input": {
+        "op": "spoken",
+        "text": "my_file.txt"
+      },
+      "expected": "my file.txt"
+    },
+    {
+      "name": "spoken-emoji-check",
+      "input": {
+        "op": "spoken",
+        "text": "Done ✅"
+      },
+      "expected": "Done"
+    },
+    {
+      "name": "spoken-emoji-only",
+      "input": {
+        "op": "spoken",
+        "text": "👍"
+      },
+      "expected": ""
+    },
+    {
+      "name": "spoken-emoji-sun-degree",
+      "input": {
+        "op": "spoken",
+        "text": "It's ☀️ and 20°"
+      },
+      "expected": "It's and 20°"
+    },
+    {
+      "name": "spoken-lines-apart",
+      "input": {
+        "op": "spoken",
+        "text": "Three things:\n- milk\n- eggs\n\nThat's it."
+      },
+      "expected": "Three things: milk. eggs. That's it."
+    },
+    {
+      "name": "spoken-plain-sentence",
+      "input": {
+        "op": "spoken",
+        "text": "Done, Chrome's open on your inbox."
+      },
+      "expected": "Done, Chrome's open on your inbox."
+    },
+    {
+      "name": "spoken-plain-currency-percent",
+      "input": {
+        "op": "spoken",
+        "text": "The total is $1,200.50 (up 5%)."
+      },
+      "expected": "The total is $1,200.50 (up 5%)."
+    },
+    {
+      "name": "spoken-plain-french",
+      "input": {
+        "op": "spoken",
+        "text": "Ça va? Très bien, merci."
+      },
+      "expected": "Ça va? Très bien, merci."
+    },
+    {
+      "name": "spoken-plain-devanagari",
+      "input": {
+        "op": "spoken",
+        "text": "आपका दिन शुभ हो।"
+      },
+      "expected": "आपका दिन शुभ हो।"
+    },
+    {
+      "name": "spoken-plain-slashes",
+      "input": {
+        "op": "spoken",
+        "text": "Either/or, and/or, A/B."
+      },
+      "expected": "Either/or, and/or, A/B."
+    },
+    {
+      "name": "forms-empty",
+      "input": {
+        "op": "spokenForms",
+        "text": ""
+      },
+      "expected": ""
+    },
+    {
+      "name": "forms-punct-only",
+      "input": {
+        "op": "spokenForms",
+        "text": "... !?"
+      },
+      "expected": "... !?"
+    },
+    {
+      "name": "forms-subscript-superscript",
+      "input": {
+        "op": "spokenForms",
+        "text": "CO₂ is 5 m²"
+      },
+      "expected": "CO2 is 5 m squared"
+    },
+    {
+      "name": "forms-hashtag-stripped",
+      "input": {
+        "op": "spokenForms",
+        "text": "Check #updates today"
+      },
+      "expected": "Check updates today"
+    },
+    {
+      "name": "forms-curly-apostrophe",
+      "input": {
+        "op": "spokenForms",
+        "text": "It’s ₹500/hr"
+      },
+      "expected": "It’s 500 rupees per hour"
+    },
+    {
+      "name": "forms-very-long",
+      "input": {
+        "op": "spokenForms",
+        "text": "₹100/day ₹100/day ₹100/day ₹100/day ₹100/day ₹100/day ₹100/day ₹100/day ₹100/day ₹100/day ₹100/day ₹100/day ₹100/day ₹100/day ₹100/day ₹100/day ₹100/day ₹100/day ₹100/day ₹100/day ₹100/day ₹100/day ₹100/day ₹100/day ₹100/day ₹100/day ₹100/day ₹100/day ₹100/day ₹100/day"
+      },
+      "expected": "100 rupees per day 100 rupees per day 100 rupees per day 100 rupees per day 100 rupees per day 100 rupees per day 100 rupees per day 100 rupees per day 100 rupees per day 100 rupees per day 100 rupees per day 100 rupees per day 100 rupees per day 100 rupees per day 100 rupees per day 100 rupees per day 100 rupees per day 100 rupees per day 100 rupees per day 100 rupees per day 100 rupees per day 100 rupees per day 100 rupees per day 100 rupees per day 100 rupees per day 100 rupees per day 100 rupees per day 100 rupees per day 100 rupees per day 100 rupees per day"
+    },
+    {
+      "name": "forms-star-without-cleaned",
+      "input": {
+        "op": "spokenForms",
+        "text": "5 * 3"
+      },
+      "expected": "5 * 3"
+    },
+    {
+      "name": "forms-keycap-and-flag-emoji",
+      "input": {
+        "op": "spokenForms",
+        "text": "Step 1️⃣ in 🇯🇵 done"
+      },
+      "expected": "Step in done"
+    },
+    {
+      "name": "cleaned-negative-five",
+      "input": {
+        "op": "cleaned",
+        "text": "-5 degrees today"
+      },
+      "expected": "-5 degrees today"
+    },
+    {
+      "name": "cleaned-bullets",
+      "input": {
+        "op": "cleaned",
+        "text": "- milk\n* eggs\n• bread"
+      },
+      "expected": "milk eggs bread"
+    },
+    {
+      "name": "cleaned-heading-quote",
+      "input": {
+        "op": "cleaned",
+        "text": "## Flights\n> quoted"
+      },
+      "expected": "Flights quoted"
+    },
+    {
+      "name": "cleaned-emphasis",
+      "input": {
+        "op": "cleaned",
+        "text": "**Bold** and *it*, _so_ too"
+      },
+      "expected": "Bold and it, so too"
+    },
+    {
+      "name": "cleaned-snake-case",
+      "input": {
+        "op": "cleaned",
+        "text": "snake_case"
+      },
+      "expected": "snake_case"
+    },
+    {
+      "name": "cleaned-hr-rules",
+      "input": {
+        "op": "cleaned",
+        "text": "---\ndone\n---"
+      },
+      "expected": "done"
+    },
+    {
+      "name": "cleaned-code-and-link",
+      "input": {
+        "op": "cleaned",
+        "text": "`code` and [a link](https://example.com)"
+      },
+      "expected": "code and a link"
+    },
+    {
+      "name": "cleaned-fenced-code-dropped",
+      "input": {
+        "op": "cleaned",
+        "text": "Before\n```python\nprint(1)\n```\nAfter"
+      },
+      "expected": "Before After"
+    },
+    {
+      "name": "cleaned-stars-and-bold",
+      "input": {
+        "op": "cleaned",
+        "text": "5 * 3 and 2*2, **5** * 3"
+      },
+      "expected": "5 × 3 and 2 × 2, 5 3"
+    },
+    {
+      "name": "cleaned-5-star-hotel",
+      "input": {
+        "op": "cleaned",
+        "text": "5* hotel"
+      },
+      "expected": "5 hotel"
+    },
+    {
+      "name": "cleaned-c-sharp",
+      "input": {
+        "op": "cleaned",
+        "text": "C# is fine"
+      },
+      "expected": "C# is fine"
+    }
+  ]
+}

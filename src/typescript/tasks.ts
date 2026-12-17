@@ -6,11 +6,12 @@
 import { tool } from '@anthropic-ai/claude-agent-sdk'
 import { readFile, realpath, rename, rm, stat, writeFile } from 'node:fs/promises'
 import { homedir } from 'node:os'
-import { basename } from 'node:path'
+import { basename, win32 } from 'node:path'
 import { z } from 'zod'
 import { TASKS_FILE } from './constants'
 import { appendLines } from './files'
 import { focusedField, type ListedControl, listedControl } from './listed-controls'
+import { PLATFORM, type Platform } from './platform'
 import { emit, log } from './protocol'
 import { cut } from './utils'
 
@@ -541,7 +542,7 @@ const SHORTCUT_KEY_CHARS: Record<string, string> = {
  * Formats a safe shortcut or special key (e.g. `cmd+c` → `⌘C`, `return` → `Return`). Plain characters, shift+letter,
  * arbitrary text, or anything pressed while a password field is focused return `''` so typed text is never leaked.
  */
-function formatKeyShortcut(value: unknown): string {
+function formatKeyShortcut(value: unknown, platform: Platform): string {
 	if (typeof value !== 'string') return ''
 	const focused = focusedField()
 	if (focused != null && (isSecureControl(focused.control) || isSensitiveFieldLabel(focused.control.label))) return ''
@@ -563,13 +564,16 @@ function formatKeyShortcut(value: unknown): string {
 			return ''
 		}
 	}
-	const prefix = [...mods.entries()]
+	const labels = ['Ctrl', 'Alt', 'Shift', platform === 'windows' ? 'Win' : 'Super', 'Fn']
+	const symbols = [...mods.entries()]
 		.sort((a, b) => a[0] - b[0])
-		.map(([, mod]) => mod.symbol)
-		.join('')
+		.map(([rank, mod]) => platform === 'mac' ? mod.symbol : labels[rank])
+	const prefix = platform === 'mac' ? symbols.join('') : symbols.join('+') + (mods.size && key != null ? '+' : '')
 	const hasShortcutMod = [...mods.values()].some((mod) => mod.isShortcut)
 	if (key == null) return prefix
-	const special = SPECIAL_KEYS[key]
+	const special = platform === 'mac' ? SPECIAL_KEYS[key] : ({
+		return: 'Enter', enter: 'Enter', backspace: 'Backspace', del: 'Delete', forwarddelete: 'Delete',
+	} as Record<string, string>)[key] ?? SPECIAL_KEYS[key]
 	if (special != null) return `${prefix}${special}`
 	if (!hasShortcutMod) return ''
 	const mapped = SHORTCUT_KEY_CHARS[key]
@@ -602,7 +606,7 @@ function safeHost(value: unknown): string {
 	}
 }
 
-function summarizeMacControl(inp: any): string {
+function summarizeComputerControl(inp: any): string {
 	const action = typeof inp?.action === 'string' ? inp.action : ''
 	switch (action) {
 		case 'volume_up':
@@ -641,7 +645,7 @@ function summarizeMacControl(inp: any): string {
 	}
 }
 
-function summarizeBatchStep(step: Record<string, unknown>): string {
+function summarizeBatchStep(step: Record<string, unknown>, platform: Platform): string {
 	switch (String(step.action ?? '')) {
 		case 'left_click':
 		case 'left_mouse_down':
@@ -665,7 +669,7 @@ function summarizeBatchStep(step: Record<string, unknown>): string {
 			return 'type'
 		case 'key':
 		case 'hold_key':
-			return formatKeyShortcut(step.text) || 'press key'
+			return formatKeyShortcut(step.text, platform) || 'press key'
 		case 'open_application': {
 			const app = cleanSummary(step.app, 24)
 			return app !== '' ? `open ${app}` : 'open app'
@@ -685,7 +689,7 @@ function summarizeBatchStep(step: Record<string, unknown>): string {
 	}
 }
 
-function summarizeBatch(inp: any): string {
+function summarizeBatch(inp: any, platform: Platform): string {
 	let actions = inp?.actions
 	if (typeof actions === 'string') {
 		try {
@@ -698,7 +702,7 @@ function summarizeBatch(inp: any): string {
 	const labels: string[] = []
 	for (const raw of actions) {
 		if (raw == null || typeof raw !== 'object') continue
-		const label = summarizeBatchStep(raw as Record<string, unknown>)
+		const label = summarizeBatchStep(raw as Record<string, unknown>, platform)
 		if (label !== '' && labels.at(-1) !== label) labels.push(label)
 	}
 	if (labels.length === 0) return ''
@@ -712,13 +716,13 @@ function summarizeBatch(inp: any): string {
  * the search, the target control or app. Never includes typed text or anything from a secure/password field.
  * Claude-style names (a ChatGPT task's calls are named the same way, `transcriptTool`).
  */
-export function summarizeTool({ name, input: inp }: { name: string; input: any }): string {
-	if (name === 'Bash')
+export function summarizeTool({ name, input: inp, platform = PLATFORM }: { name: string; input: any; platform?: Platform }): string {
+	if (name === 'Bash' || name === 'PowerShell')
 		return typeof inp?.description === 'string' && inp.description !== ''
 			? inp.description
 			: cut({ text: String(inp?.command ?? ''), max: 80 })
 	if (name === 'Read' || name === 'Write' || name === 'Edit')
-		return String(inp?.file_path ?? '').replaceAll(homedir(), '~')
+		return platform === 'windows' ? String(inp?.file_path ?? '') : String(inp?.file_path ?? '').replaceAll(homedir(), '~')
 	if (name === 'WebSearch') return String(inp?.query ?? '')
 	if (name === 'WebFetch') return String(inp?.url ?? '')
 	if (name === 'Glob' || name === 'Grep') return String(inp?.pattern ?? '')
@@ -734,7 +738,7 @@ export function summarizeTool({ name, input: inp }: { name: string; input: any }
 			return ''
 		case 'key':
 		case 'hold_key':
-			return formatKeyShortcut(inp?.text)
+			return formatKeyShortcut(inp?.text, platform)
 		case 'open_application':
 			return cleanSummary(inp?.app, 40)
 		case 'open_settings_pane':
@@ -746,7 +750,7 @@ export function summarizeTool({ name, input: inp }: { name: string; input: any }
 		case 'read_document': {
 			const raw = typeof inp?.path === 'string' ? inp.path.trim() : ''
 			if (raw === '' || raw.startsWith('browser:') || /^https?:\/\//i.test(raw)) return ''
-			return cleanSummary(basename(raw), 40)
+			return cleanSummary(platform === 'windows' ? win32.basename(raw) : basename(raw), 40)
 		}
 		case 'point_at': {
 			const control = inp?.element != null ? listedControl({ number: inp.element }) : null
@@ -757,10 +761,11 @@ export function summarizeTool({ name, input: inp }: { name: string; input: any }
 			return cleanSummary(inp?.caption, 40)
 		case 'look_at_screen':
 			return cleanSummary(inp?.reason, 48)
+		case 'computer_control':
 		case 'mac_control':
-			return summarizeMacControl(inp)
+			return summarizeComputerControl(inp)
 		case 'computer_batch':
-			return summarizeBatch(inp)
+			return summarizeBatch(inp, platform)
 		case 'switch_display': {
 			const display = cleanSummary(inp?.display, 40)
 			return display.toLowerCase() === 'auto' ? '' : display

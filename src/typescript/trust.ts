@@ -4,7 +4,9 @@
 // control, which only the brain sees (it knows the listed controls, listed-controls.ts).
 
 import { focusedField, keepsFocus, type ListedControl, listedControl, listedWindow, staysInField } from './listed-controls'
+import { PLATFORM, type Platform } from './platform'
 import { emit } from './protocol'
+import { shellRisk } from './shell-risk'
 
 export type RiskyAction = 'moveToTrash' | 'sendMessages' | 'email' | 'payments' | 'sudo' | 'gitPush'
 export type TrustLevel = 'full' | 'askForRisky' | 'readOnly'
@@ -370,30 +372,22 @@ function screenAction({ tool, args }: { tool: string; args: unknown }): RiskyAct
 	return null
 }
 
-/**
- * A command that deletes files: `rm`, `rmdir`, `unlink` or `trash`, also by path (`/bin/rm`), in a subshell, or last
- * (`… | xargs rm`, which the old pattern missed for want of a space after it). Mirrored in TrustPolicy (Swift).
- */
-const DELETING = /(^|[\s;&|(`/])(rm|rmdir|unlink|trash)(\s|$)/
-
-/**
- * Python's temporary-file flags (`NamedTemporaryFile(delete=False)`, `delete_on_close=True`): they delete nothing of the
- * user's, and Codex writes files that way, so a carried-on ChatGPT task asked "Move these to the Trash?" to write a file.
- * Any other "delete" still asks. Mirrored in TrustPolicy (Swift).
- */
-const TEMP_FILE_FLAGS = /\bdelete(_on_close)?\s*=\s*(false|true)\b/g
+function shellTool(tool: string, platform: Platform) {
+	return tool === 'Bash' || (platform !== 'mac' && tool === 'PowerShell')
+}
 
 /** `args`: the tool's input as sent, for screen control (what's typed, which numbered control is pressed). */
-export function classify({ tool, input, args }: { tool: string; input: string; args?: unknown }): RiskyAction | null {
+export function classify({ tool, input, args, platform = PLATFORM }: {
+	tool: string
+	input: string
+	args?: unknown
+	platform?: Platform
+}): RiskyAction | null {
 	const s = input.toLowerCase()
-	if (tool === 'Bash' || tool.endsWith('run_shell') || tool.endsWith('applescript')) {
-		if (s.includes('sudo ')) return 'sudo'
-		if (s.includes('git push')) return 'gitPush'
-		if (DELETING.test(s) || s.includes('move to trash') || s.replace(TEMP_FILE_FLAGS, '').includes('delete')) {
-			return 'moveToTrash'
-		}
-		if (s.includes('tell application "messages"') || s.includes('imessage')) return 'sendMessages'
-		if (s.includes('tell application "mail"') || s.includes('sendmail')) return 'email'
+	if (shellTool(tool, platform) || tool.endsWith('run_shell') || tool.endsWith('applescript')) {
+		const shell = tool === 'PowerShell' ? 'powershell' : tool === 'Bash' ? 'sh' : undefined
+		const risk = shellRisk({ command: input, platform, shell })
+		if (risk != null) return risk
 	}
 	const screen = screenAction({ tool, args })
 	if (screen != null) return screen
@@ -404,9 +398,16 @@ export function classify({ tool, input, args }: { tool: string; input: string; a
 }
 
 /** A simple invocation of a reader ("ls -la", "pwd"): looking, so "Just show me" allows it, as the Swift side does. */
-export function isReadOnlyCommand({ command }: { command: string }): boolean {
+export function isReadOnlyCommand({ command, platform = PLATFORM }: { command: string; platform?: Platform }): boolean {
 	// Only a simple invocation of these readers. Shell expansion, pipelines and executable options
 	// aren't safe to evaluate by inspecting their first word.
+	const text = command.trim()
+	if (platform === 'windows') {
+		return /^(ls|pwd|whoami|dir|get-childitem|get-location|get-process|get-uptime)( +[-a-z0-9_./~]+)*$/i.test(text) ||
+			/^hostname$/i.test(text)
+	}
+	// With an argument hostname can rename the machine.
+	if (platform === 'linux') return text === 'hostname' || /^(ls|pwd|whoami|uptime|uname|id|lsb_release)( +[-a-zA-Z0-9_./~]+)*$/.test(text)
 	return /^(ls|pwd|whoami|sw_vers|uptime)( +[-a-zA-Z0-9_./~]+)*$/.test(command.trim())
 }
 
@@ -420,12 +421,14 @@ export function decide({
 	args,
 	settings,
 	isResuming = false,
+	platform = PLATFORM,
 }: {
 	tool: string
 	input: string
 	args?: unknown
 	settings: TrustSettings
 	isResuming?: boolean
+	platform?: Platform
 }): Decision {
 	if (tool.startsWith('mcp__claude-in-chrome__') && isChromeBlocked({ settings })) {
 		return { kind: 'deny', reason: 'PixelZen is set never to look at Google Chrome.' }
@@ -441,11 +444,13 @@ export function decide({
 		return { kind: 'allow' }
 	}
 	if (settings.level === 'full') {
-		const action = isResuming ? classify({ tool, input, args }) : null
+		const action = isResuming ? classify({ tool, input, args, platform }) : null
 		return action == null ? { kind: 'allow' } : { kind: 'ask', action }
 	}
 	if (settings.level === 'readOnly') {
-		if (READ_TOOLS.has(tool) || (tool === 'Bash' && isReadOnlyCommand({ command: input }))) return { kind: 'allow' }
+		if (READ_TOOLS.has(tool) || (shellTool(tool, platform) && isReadOnlyCommand({ command: input, platform }))) {
+			return { kind: 'allow' }
+		}
 		return { kind: 'deny', reason: 'Zen is set to just show you (Settings → Privacy): point with point_at instead.' }
 	}
 	const unlisted = unlistedNumber({ tool, args })
@@ -455,7 +460,7 @@ export function decide({
 	// Handing work to a task does nothing risky itself, whatever its brief says ("buy the tickets"): the task asks
 	// before it acts, on a card of its own. On ChatGPT these never came here.
 	if (TASK_TOOLS.has(tool)) return { kind: 'allow' }
-	const action = classify({ tool, input, args })
+	const action = classify({ tool, input, args, platform })
 	if (action != null && (isResuming || settings.alwaysAsk.includes(action))) return { kind: 'ask', action }
 	const phrase = customPhrase({ text: input, settings })
 	if (phrase != null) return { kind: 'ask', action: null, phrase }

@@ -6,11 +6,12 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { createInterface } from 'node:readline'
 import { Readable } from 'node:stream'
+import { testHome } from './fixtures/desktop'
 
 test('a new conversation mid-reply keeps the Codex server its next request runs on', async () => {
 	const directory = await mkdtemp(join(tmpdir(), 'zen-new-conversation-'))
 	const calls = join(directory, 'calls')
-	const codex = join(directory, 'codex')
+	const codex = join(directory, 'codex.ts')
 	await mkdir(join(directory, '.pixelzen', 'threads'), { recursive: true })
 	// The first request's turn never ends on its own; the second one's takes longer than the interrupt's fallback.
 	await writeFile(
@@ -54,7 +55,7 @@ for await (const line of createInterface({input:process.stdin})) {
 	const brain = Bun.spawn([process.execPath, join(import.meta.dir, 'index.ts')], {
 		env: {
 			...process.env,
-			HOME: directory,
+			...testHome(directory),
 			ZEN_ENGINE: 'chatgpt',
 			ZEN_CLAUDE_PATH: '/usr/bin/false',
 			ZEN_CODEX_PATH: codex,

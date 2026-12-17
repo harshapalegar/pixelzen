@@ -1,3 +1,4 @@
+import { z } from 'zod'
 import { afterEach, beforeEach, expect, spyOn, test } from 'bun:test'
 import { existsSync } from 'node:fs'
 import { mkdtemp, rm, writeFile } from 'node:fs/promises'
@@ -22,7 +23,7 @@ afterEach(() => {
 
 /** Calls a tool as an engine would and returns the event the app gets, and the tool's answer to come. */
 function call({ job, name, args }: { job: string | null; name: string; args: object }) {
-	const tool = makeControlTools({ job }).find((t) => t.name === name)!
+	const tool = makeControlTools({ platform: 'mac', job }).find((t) => t.name === name)!
 	const answer = tool.handler(args as never, {})
 	return { event: JSON.parse(lines.at(-1)!), answer }
 }
@@ -60,7 +61,7 @@ const events = () => lines.flatMap((line) => line.split('\n').filter(Boolean).ma
  */
 async function act({ job, name, args = {} }: { job: string | null; name: string; args?: object }) {
 	const earlier = new Set(events().map((e) => e.id))
-	const tool = makeControlTools({ job }).find((t) => t.name === name)!
+	const tool = makeControlTools({ platform: 'mac', job }).find((t) => t.name === name)!
 	let isSettled = false
 	const answer = tool.handler(args as never, {}).finally(() => {
 		isSettled = true
@@ -83,12 +84,12 @@ async function act({ job, name, args = {} }: { job: string | null; name: string;
 
 test("a stopped task's screen action is refused, not sent to the app; carried on, it acts again", async () => {
 	stopControl({ job: 'tstop' })
-	const tool = makeControlTools({ job: 'tstop' }).find((t) => t.name === 'left_click')!
+	const tool = makeControlTools({ platform: 'mac', job: 'tstop' }).find((t) => t.name === 'left_click')!
 	const result = await tool.handler({ coordinate: [1, 2] } as never, {})
 	expect(result.isError).toBeTrue()
 	expect(result.content).toMatchObject([{ type: 'text', text: expect.stringContaining('stopped') }])
 	// Looking is refused too: nothing of the task's reaches the app.
-	const look = await makeControlTools({ job: 'tstop' })
+	const look = await makeControlTools({ platform: 'mac', job: 'tstop' })
 		.find((t) => t.name === 'screenshot')!
 		.handler({} as never, {})
 	expect(look.isError).toBeTrue()
@@ -174,4 +175,36 @@ test('no picture of the screen is left behind', async () => {
 	} finally {
 		await rm(dir, { recursive: true, force: true })
 	}
+})
+
+for (const platform of ['windows', 'linux'] as const) {
+	test(`${platform} exposes computer_control but keeps the app's action name`, async () => {
+		const tools = makeControlTools({ platform, job: null, capabilities: 'computer_control, screenshot' })
+		expect(tools.map((t) => t.name)).toEqual(['computer_control', 'screenshot'])
+		const answer = tools[0]!.handler({ action: 'mute' } as never, {})
+		const event = JSON.parse(lines.at(-1)!)
+		expect(event.action).toEqual({ name: 'mac_control', command: 'mute' })
+		resolveControl({ id: event.id, text: 'Muted.', ...done })
+		expect((await answer).isError).toBe(false)
+	})
+}
+
+test('Windows sends a Settings URI intact', async () => {
+	const [settings] = makeControlTools({ platform: 'windows', job: null, capabilities: 'open_settings_pane' })
+	const pane = 'ms-settings:network-wifi'
+	const answer = settings!.handler({ pane } as never, {})
+	const event = JSON.parse(lines.at(-1)!)
+	expect(event.action).toEqual({ name: 'open_settings_pane', pane })
+	resolveControl({ id: event.id, text: 'Wi-Fi', ...done })
+	expect((await answer).isError).toBe(false)
+})
+
+test('a batch can only use actions the app supports', () => {
+	const options = { platform: 'linux' as const, job: null }
+	expect(makeControlTools({ ...options, capabilities: '' })).toEqual([])
+	const tools = makeControlTools({ ...options, capabilities: 'screenshot,computer_batch' })
+	const batch = tools.find((tool) => tool.name === 'computer_batch')!
+	const schema = z.object(batch.inputSchema)
+	expect(schema.safeParse({ actions: [{ action: 'screenshot' }] }).success).toBe(true)
+	expect(schema.safeParse({ actions: [{ action: 'type', text: 'test' }] }).success).toBe(false)
 })

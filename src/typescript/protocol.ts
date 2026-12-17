@@ -120,15 +120,18 @@ export type Command = z.infer<typeof Command>
 // exiting (2026-12-05: two left running for half an hour after quits, one crashed after 77 minutes).
 let isAppGone = false
 const appGone: (() => void)[] = []
-process.stdout.on('error', () => {
+function appGoneOnce() {
 	if (isAppGone) return
 	isAppGone = true
-	for (const handler of appGone) handler()
-})
+	for (const handler of appGone.splice(0)) handler()
+}
+process.stdout.on('error', appGoneOnce)
+process.stdout.on('close', appGoneOnce)
 
 /** Calls `handler` once the app reading the brain's output has gone (`index.ts`: the brain closes too). */
 export function onAppGone(handler: () => void) {
-	appGone.push(handler)
+	if (isAppGone) handler()
+	else appGone.push(handler)
 }
 
 export function emit(obj: Record<string, unknown>) {
@@ -141,7 +144,11 @@ export function emit(obj: Record<string, unknown>) {
 	}
 	// Half a character (an emoji cut in two by whoever made the text) would cost the app the whole message.
 	const line = JSON.stringify(obj, (_, value) => (typeof value === 'string' ? value.toWellFormed() : value))
-	process.stdout.write(line + '\n')
+	try {
+		process.stdout.write(line + '\n')
+	} catch {
+		appGoneOnce()
+	}
 }
 
 export function log({ msg }: { msg: string }) {

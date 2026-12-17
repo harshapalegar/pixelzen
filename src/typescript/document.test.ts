@@ -7,12 +7,12 @@ import { taskDynamicTools } from './tasks'
 import { decide, trustFromEnv } from './trust'
 
 function documentTool(job: string | null = null) {
-	return makeControlTools({ job }).find((tool) => tool.name === 'read_document')!
+	return makeControlTools({ platform: 'mac', job }).find((tool) => tool.name === 'read_document')!
 }
 
 describe('read_document tool', () => {
 	test('is advertised to Codex and changes TOOLS_FINGERPRINT', () => {
-		const native = dynamicToolsFor({ tools: zenTools({ job: null }) })
+		const native = dynamicToolsFor({ tools: zenTools({ platform: 'mac', job: null }) })
 		const tool = native.find((entry) => entry.name === 'read_document')
 		expect(tool).toMatchObject({
 			type: 'function',
@@ -26,7 +26,8 @@ describe('read_document tool', () => {
 		})
 		const tasks = taskDynamicTools()
 		const withoutDoc = [...native.filter((entry) => entry.name !== 'read_document'), ...tasks]
-		expect(TOOLS_FINGERPRINT).toBe(String(Bun.hash(JSON.stringify([...native, ...tasks]))))
+		const current = dynamicToolsFor({ tools: zenTools({ job: null }) })
+		expect(TOOLS_FINGERPRINT).toBe(String(Bun.hash(JSON.stringify([...current, ...tasks]))))
 		expect(TOOLS_FINGERPRINT).not.toBe(String(Bun.hash(JSON.stringify(withoutDoc))))
 	})
 
