@@ -228,11 +228,17 @@ impl Item {
                 .GetCurrentPatternAs::<IUIAutomationValuePattern>(UIA_ValuePatternId)
             {
                 self.public(target)?;
-                p.SetValue(&BSTR::from(value))?;
+                {
+                    let _zen = target.acting();
+                    p.SetValue(&BSTR::from(value))?;
+                }
                 return Ok("Value");
             }
             self.public(target)?;
-            self.element.SetFocus()?;
+            {
+                let _zen = target.acting();
+                self.element.SetFocus()?;
+            }
             self.public(target)?;
             ensure!(
                 self.element.CurrentHasKeyboardFocus()?.as_bool(),
@@ -258,20 +264,29 @@ impl Item {
             if let Ok(p) = el.GetCurrentPatternAs::<IUIAutomationInvokePattern>(UIA_InvokePatternId)
             {
                 self.live(target)?;
-                p.Invoke()?;
+                {
+                    let _zen = target.acting();
+                    p.Invoke()?;
+                }
                 return Ok("Invoke");
             }
             if let Ok(p) = el.GetCurrentPatternAs::<IUIAutomationTogglePattern>(UIA_TogglePatternId)
             {
                 self.live(target)?;
-                p.Toggle()?;
+                {
+                    let _zen = target.acting();
+                    p.Toggle()?;
+                }
                 return Ok("Toggle");
             }
             if let Ok(p) = el.GetCurrentPatternAs::<IUIAutomationSelectionItemPattern>(
                 UIA_SelectionItemPatternId,
             ) {
                 self.live(target)?;
-                p.Select()?;
+                {
+                    let _zen = target.acting();
+                    p.Select()?;
+                }
                 return Ok("SelectionItem");
             }
             if let Ok(p) = el.GetCurrentPatternAs::<IUIAutomationExpandCollapsePattern>(
@@ -280,9 +295,15 @@ impl Item {
                 let state = p.CurrentExpandCollapseState()?;
                 self.live(target)?;
                 if state == ExpandCollapseState_Expanded {
-                    p.Collapse()?;
+                    {
+                        let _zen = target.acting();
+                        p.Collapse()?;
+                    }
                 } else {
-                    p.Expand()?;
+                    {
+                        let _zen = target.acting();
+                        p.Expand()?;
+                    }
                 }
                 return Ok("ExpandCollapse");
             }
@@ -291,7 +312,10 @@ impl Item {
             ) && !p.CurrentDefaultAction()?.is_empty()
             {
                 self.live(target)?;
-                p.DoDefaultAction()?;
+                {
+                    let _zen = target.acting();
+                    p.DoDefaultAction()?;
+                }
                 return Ok("LegacyIAccessible");
             }
             self.live(target)?;

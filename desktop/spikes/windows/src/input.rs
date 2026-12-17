@@ -79,6 +79,11 @@ impl<'a> Target<'a> {
         Ok(Self { window, pid, gate })
     }
 
+    /// Marks a UI Automation action Zen is about to take on this target: see `takeover::Acting`.
+    pub fn acting(&self) -> crate::takeover::Acting<'a> {
+        self.gate.acting()
+    }
+
     pub fn window(&self) -> HWND {
         self.window
     }

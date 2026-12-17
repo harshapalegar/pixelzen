@@ -233,8 +233,11 @@ pub async fn check(name: &str) -> Finding {
             let text = proxy!(TextProxy, &bus, entry.id);
             let mut read = String::new();
             let mut shown = Value::Null;
+            let mut count = 0;
             for _ in 0..10 {
-                read = text.get_text(0, -1).await?;
+                // Read by length: under Xvfb, GTK answered "" to the usual "to the end" (-1).
+                count = text.character_count().await?;
+                read = text.get_text(0, count).await?;
                 shown = fixture("status")?["text"].clone();
                 if read == SAMPLE && shown == SAMPLE {
                     return Ok(json!(read));
@@ -242,7 +245,9 @@ pub async fn check(name: &str) -> Finding {
                 sleep(Duration::from_millis(100)).await;
             }
             // Both are the fixture's own sample text, so they are safe to print.
-            bail!("Unicode round trip differed: AT-SPI read {read:?}, fixture shows {shown}")
+            bail!(
+                "Unicode round trip differed: AT-SPI read {read:?} ({count} characters), fixture shows {shown}"
+            )
         }
     }
 }
