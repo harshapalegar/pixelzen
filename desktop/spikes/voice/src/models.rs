@@ -98,7 +98,8 @@ pub const SILERO_VAD: ModelSpec = ModelSpec {
     size_bytes: 643_854,
     sha256: "9e2449e1087496d8d4caba907f23e0bd3f78d91fa552479bb9c23ac09cbb1fd6",
     license: "MIT",
-    attribution: "Silero Team (https://github.com/snakers4/silero-vad, MIT), mirrored by k2-fsa/sherpa-onnx",
+    attribution:
+        "Silero Team (https://github.com/snakers4/silero-vad, MIT), mirrored by k2-fsa/sherpa-onnx",
     kind: ArtifactKind::SingleFile,
 };
 
@@ -316,7 +317,13 @@ pub fn download_with_resume(url: &str, dest: &Path, expected_size: Option<u64>) 
         }
     }
 
+    // The build has only native-tls (no C crypto build on Windows); ureq defaults to Rustls and panics without it.
     let agent = ureq::Agent::config_builder()
+        .tls_config(
+            ureq::tls::TlsConfig::builder()
+                .provider(ureq::tls::TlsProvider::NativeTls)
+                .build(),
+        )
         .http_status_as_error(false)
         .user_agent("PixelZenVoiceSpike/0.1 (https://pixelzen.app)")
         .build()
@@ -586,8 +593,8 @@ mod tests {
     fn safe_unpack_rejects_parent_traversal() {
         let dir = TempDir::new().unwrap();
         let tar_bytes = make_tar_bytes(&[("../escape.txt", EntryType::Regular, b"pwn", None)]);
-        let err = unpack_tar_reader_safely(Cursor::new(tar_bytes), "evil.tar", dir.path())
-            .unwrap_err();
+        let err =
+            unpack_tar_reader_safely(Cursor::new(tar_bytes), "evil.tar", dir.path()).unwrap_err();
         assert!(matches!(err, VoiceError::UnsafeArchiveEntry { .. }));
         assert!(!dir.path().parent().unwrap().join("escape.txt").exists());
     }
@@ -595,18 +602,20 @@ mod tests {
     #[test]
     fn safe_unpack_rejects_absolute_path() {
         let dir = TempDir::new().unwrap();
-        let tar_bytes = make_tar_bytes(&[("/tmp/abs_escape.txt", EntryType::Regular, b"pwn", None)]);
-        let err = unpack_tar_reader_safely(Cursor::new(tar_bytes), "abs.tar", dir.path())
-            .unwrap_err();
+        let tar_bytes =
+            make_tar_bytes(&[("/tmp/abs_escape.txt", EntryType::Regular, b"pwn", None)]);
+        let err =
+            unpack_tar_reader_safely(Cursor::new(tar_bytes), "abs.tar", dir.path()).unwrap_err();
         assert!(matches!(err, VoiceError::UnsafeArchiveEntry { .. }));
     }
 
     #[test]
     fn safe_unpack_rejects_symlink() {
         let dir = TempDir::new().unwrap();
-        let tar_bytes = make_tar_bytes(&[("model/link", EntryType::Symlink, b"", Some("/etc/passwd"))]);
-        let err = unpack_tar_reader_safely(Cursor::new(tar_bytes), "sym.tar", dir.path())
-            .unwrap_err();
+        let tar_bytes =
+            make_tar_bytes(&[("model/link", EntryType::Symlink, b"", Some("/etc/passwd"))]);
+        let err =
+            unpack_tar_reader_safely(Cursor::new(tar_bytes), "sym.tar", dir.path()).unwrap_err();
         assert!(matches!(err, VoiceError::UnsafeArchiveEntry { .. }));
     }
 
@@ -617,8 +626,11 @@ mod tests {
         fs::write(&file, b"pixelzen-voice").unwrap();
         let good = sha256_file(&file).unwrap();
         verify_sha256(&file, &good).unwrap();
-        let err = verify_sha256(&file, "0000000000000000000000000000000000000000000000000000000000000000")
-            .unwrap_err();
+        let err = verify_sha256(
+            &file,
+            "0000000000000000000000000000000000000000000000000000000000000000",
+        )
+        .unwrap_err();
         assert!(matches!(err, VoiceError::HashMismatch { .. }));
     }
 

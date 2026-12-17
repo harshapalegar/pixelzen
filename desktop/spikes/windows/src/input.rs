@@ -95,7 +95,11 @@ impl<'a> Target<'a> {
                 "foreground changed"
             );
         }
-        ensure!(!self.gate.stopped(), "stopped by takeover");
+        ensure!(
+            !self.gate.stopped(),
+            "stopped by takeover: {}",
+            self.gate.why()
+        );
         Ok(())
     }
 

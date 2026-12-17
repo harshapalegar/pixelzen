@@ -108,3 +108,22 @@ for (const platform of ['windows', 'linux'] as const) {
 		}
 	})
 }
+
+test("other files in Zen's folder don't reload MCP, and a file next to it only does when mcp.json changed", async () => {
+	const dir = await mkdtemp(join(tmpdir(), 'zen-watch-'))
+	const file = join(dir, 'mcp.json')
+	await writeFile(file, '{}')
+	let count = 0
+	const close = watchCustomServers({ dir, onChange: () => count++ })
+	try {
+		await Bun.sleep(500) // macOS may still report creating mcp.json after the watch starts
+		count = 0
+		await writeFile(join(dir, 'zen.log'), 'a line\n')
+		await writeFile(file + '.swp', 'editor scratch')
+		await Bun.sleep(800)
+		expect(count).toBe(0)
+	} finally {
+		close?.()
+		await rm(dir, { recursive: true, force: true })
+	}
+})

@@ -131,9 +131,15 @@ async function boot(): Promise<void> {
     if (document.fonts?.ready) {
       await document.fonts.ready;
     }
-    await view.waitForNextPaint();
-    await tauriInvoke("pill_ready");
+    const painted = await Promise.race([
+      view.waitForNextPaint().then(() => true),
+      new Promise<boolean>((done) => setTimeout(() => done(false), 1000)),
+    ]);
+    await tauriInvoke("pill_ready", { painted });
   }
 }
 
-void boot();
+const report = (message: string) => void tauriInvoke("pill_log", { message }).catch(() => {});
+window.addEventListener("error", (e) => report(`error: ${e.message} at ${e.filename}:${e.lineno}`));
+window.addEventListener("unhandledrejection", (e) => report(`unhandled: ${String(e.reason)}`));
+boot().catch((e) => report(`boot failed: ${e instanceof Error ? e.stack ?? e.message : String(e)}`));

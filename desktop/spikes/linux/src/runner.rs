@@ -219,7 +219,9 @@ pub async fn run() -> Result<()> {
         result["desktop"] = json!(desktop);
         result["session_type"] = json!(session);
         result["versions"] = json!(versions);
-        eprintln!("{name}: {}", result["status"]);
+        // The reason too: a cancelled job uploads no results.json. Fixture text only; never a user's desktop.
+        let details: String = result["details"].to_string().chars().take(400).collect();
+        eprintln!("{name}: {} {details}", result["status"]);
         failed |= result["status"] == "failed";
         results.push(result);
         fs::write("results.json.tmp", serde_json::to_vec_pretty(&results)?)?;

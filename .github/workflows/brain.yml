@@ -3,7 +3,7 @@ name: Brain
 on:
   push:
     branches: ['zen/desktop**']
-    paths: ['src/typescript/**', 'tests/shared/**', 'Scripts/brain-smoke.ts', 'Scripts/scripted-*.ts', 'package.json', 'bun.lock', 'tsconfig.json', '.github/workflows/brain.yml']
+    paths: ['src/typescript/**', 'tests/shared/**', 'Scripts/brain-smoke.ts', 'Scripts/watch-probe.ts', 'Scripts/scripted-*.ts', 'package.json', 'bun.lock', 'tsconfig.json', '.github/workflows/brain.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -41,6 +41,10 @@ jobs:
       - name: Talk to the compiled brain and close stdin
         if: always()
         run: bun Scripts/brain-smoke.ts 2>&1 | tee brain-smoke.log
+      - name: What the file watcher reports for an editor's save
+        if: always()
+        continue-on-error: true
+        run: bun Scripts/watch-probe.ts 2>&1 | tee brain-watch.log
       - uses: actions/upload-artifact@v4
         if: always()
         with:

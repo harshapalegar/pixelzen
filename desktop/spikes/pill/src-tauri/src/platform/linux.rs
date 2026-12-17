@@ -12,6 +12,7 @@ use tauri::WebviewWindow;
 use wayland_client::protocol::wl_registry;
 use wayland_client::{Connection, Dispatch, QueueHandle};
 use x11rb::connection::Connection as X11Connection;
+use x11rb::errors::ReplyError;
 use x11rb::protocol::shape::{self, SK};
 use x11rb::protocol::xproto::{ConnectionExt as XprotoExt, ImageFormat};
 
@@ -337,7 +338,7 @@ impl LinuxBackend {
         gtk_win.set_skip_taskbar_hint(true);
         gtk_win.set_skip_pager_hint(true);
 
-        if let Some(screen) = gtk_win.screen() {
+        if let Some(screen) = WidgetExt::screen(&gtk_win) {
             if let Some(visual) = screen.rgba_visual() {
                 gtk_win.set_visual(Some(&visual));
             }
@@ -489,7 +490,11 @@ impl LinuxBackend {
         }
 
         match x11rb::connect(None) {
-            Ok((conn, _)) => match conn.get_input_focus().and_then(|c| c.reply()) {
+            Ok((conn, _)) => match conn
+                .get_input_focus()
+                .map_err(ReplyError::from)
+                .and_then(|c| c.reply())
+            {
                 Ok(reply) => FocusSnapshot {
                     status: "measured".into(),
                     window_id: Some(format!("0x{:x}", reply.focus)),
@@ -546,7 +551,10 @@ impl LinuxBackend {
 
         match x11rb::connect(None) {
             Ok((conn, _)) => {
-                match shape::get_rectangles(&conn, xid, SK::INPUT).and_then(|c| c.reply()) {
+                match shape::get_rectangles(&conn, xid, SK::INPUT)
+                    .map_err(ReplyError::from)
+                    .and_then(|c| c.reply())
+                {
                     Ok(reply) => {
                         let scale = window.scale_factor().unwrap_or(1.0);
                         let in_scaled = (

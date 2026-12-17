@@ -12,9 +12,9 @@
 // Claude Code's own settings.
 
 import type { McpServerConfig } from '@anthropic-ai/claude-agent-sdk'
-import { watch } from 'node:fs'
+import { statSync, watch } from 'node:fs'
 import { readFile } from 'node:fs/promises'
-import { basename, win32 } from 'node:path'
+import { basename, join, win32 } from 'node:path'
 import { z } from 'zod'
 import { ZEN_DIR, MCP_FILE, RESERVED_MCP_NAMES } from './constants'
 import { PLATFORM, type Platform } from './platform'
@@ -106,7 +106,19 @@ export function isConfigEvent({ file, platform = PLATFORM }: { file: string | nu
 	return platform === 'windows' ? win32.basename(file).toLowerCase() === 'mcp.json' : basename(file) === 'mcp.json'
 }
 
-/** Watch the directory, since editors replace the file on save. Coalesce rename and write events. */
+/**
+ * A file next to mcp.json that an editor saves through (`mcp.json.new`, `.mcp.json.swp`, `mcp.json~`). Bun on Linux
+ * reports the temporary file but not the rename onto mcp.json, so a save there was never noticed.
+ */
+function isNeighbourEvent({ file, platform }: { file: string; platform: Platform }) {
+	const name = platform === 'windows' ? win32.basename(file).toLowerCase() : basename(file)
+	return name.includes('mcp.json')
+}
+
+/**
+ * Watch the directory, since editors replace the file on save. Coalesce rename and write events. An event for mcp.json
+ * itself reloads, as it always did; one for a file next to it reloads only if mcp.json is no longer the same file.
+ */
 export function watchCustomServers({ onChange, dir = ZEN_DIR, platform = PLATFORM }: {
 	onChange: () => void
 	dir?: string
@@ -114,11 +126,24 @@ export function watchCustomServers({ onChange, dir = ZEN_DIR, platform = PLATFOR
 }) {
 	let timer: ReturnType<typeof setTimeout> | undefined
 	const failed = (error: unknown) => log({ msg: `can't watch ${MCP_FILE}: ${error}` })
+	const stamp = () => {
+		const it = statSync(join(dir, 'mcp.json'), { throwIfNoEntry: false })
+		return it == null ? 'none' : `${it.ino}:${it.size}:${it.mtimeMs}`
+	}
+	let last = stamp()
+	let named = false
+	const settle = () => {
+		const now = stamp()
+		if (named || now !== last) onChange()
+		named = false
+		last = now
+	}
 	try {
 		const watcher = watch(dir, (_event, file) => {
-			if (!isConfigEvent({ file, platform })) return
+			if (isConfigEvent({ file, platform })) named = true
+			else if (!isNeighbourEvent({ file: file as string, platform })) return
 			clearTimeout(timer)
-			timer = setTimeout(onChange, 300)
+			timer = setTimeout(settle, 300)
 		})
 		watcher.on('error', failed)
 		return () => {

@@ -14,9 +14,18 @@ struct AppState {
     sync: Arc<SelftestSync>,
 }
 
+/// `painted`: whether the page saw two animation frames first. A window the system doesn't paint (hidden, occluded,
+/// a runner without a desktop) still says it's ready after a second, so the selftest reports why instead of waiting.
 #[tauri::command]
-fn pill_ready(state: State<'_, AppState>) {
+fn pill_ready(state: State<'_, AppState>, painted: Option<bool>) {
+    eprintln!("[pill] page ready, painted={painted:?}");
     state.sync.mark_ready();
+}
+
+/// Errors from the page, which otherwise go nowhere in a release build.
+#[tauri::command]
+fn pill_log(message: String) {
+    eprintln!("[pill page] {message}");
 }
 
 #[tauri::command]
@@ -79,6 +88,7 @@ pub fn run(startup: StartupReport, selftest_args: SelftestArgs) {
         })
         .invoke_handler(tauri::generate_handler![
             pill_ready,
+            pill_log,
             set_pill_bounds,
             set_pill_focusable,
             pill_action,

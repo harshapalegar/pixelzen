@@ -16,6 +16,9 @@ if [[ ${2:-} != inside ]]; then
 fi
 cd "$out"
 umask 077
+# Stop everything started here on the way out: Xvfb, the compositor, PipeWire and the fixtures otherwise keep the
+# step's log pipe open, and the job hung until it was cancelled.
+trap 'kill $(jobs -p) 2>/dev/null || true' EXIT
 export LIBGL_ALWAYS_SOFTWARE=1 GSK_RENDERER=cairo QT_QUICK_BACKEND=software
 export LANG=C.UTF-8 XDG_SESSION_TYPE=wayland
 case "$1" in

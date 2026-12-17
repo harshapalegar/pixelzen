@@ -42,6 +42,7 @@ jobs:
           cargo +stable build --locked --features pipewire --bin selftest
       - name: Xvfb and Openbox
         if: matrix.desktop == 'x11'
+        timeout-minutes: 12
         run: |
           sudo apt-get install -y xvfb openbox dbus-x11 python3-gi gir1.2-gtk-4.0 at-spi2-core \
             pipewire pipewire-pulse wireplumber pulseaudio-utils python3-pyqt6
@@ -49,6 +50,7 @@ jobs:
           bash session.sh x11 2>&1 | tee out/session.log
       - name: Wayland with software rendering
         if: matrix.desktop != 'x11'
+        timeout-minutes: 20
         run: |
           docker run --rm --shm-size=1g -v "$PWD:/lab:ro" -v "$PWD/out:/results" \
             -w /lab fedora:44 bash container.sh "${{ matrix.desktop }}" "$(id -u)" 2>&1 | tee out/session.log

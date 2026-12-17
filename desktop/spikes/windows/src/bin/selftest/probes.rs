@@ -132,11 +132,16 @@ fn probe(client: &Client, edge: Option<bool>) -> Result<String> {
                 "{count} nodes, page button={button}, password={password}"
             );
         } else {
+            // Kinds only, never labels or values: says which control holds Notepad's text when none is readable.
+            let mut kinds = std::collections::BTreeMap::<&str, usize>::new();
+            for i in &items {
+                *kinds.entry(i.kind.as_str()).or_default() += 1;
+            }
             ensure!(
                 items
                     .iter()
                     .any(|i| i.readable_text_pattern().unwrap_or(false)),
-                "{count} nodes, no text surface"
+                "{count} nodes, no text surface; kinds {kinds:?}"
             );
         }
         Ok(format!("{count} nodes, fixture controls accessible"))

@@ -93,7 +93,12 @@ unsafe extern "system" fn keyboard(code: i32, w: WPARAM, l: LPARAM) -> LRESULT {
             let s = state.as_mut()?;
             let injected = k.flags.contains(LLKHF_INJECTED);
             s.stats.keys.fetch_add(1, Ordering::Relaxed);
-            s.stats.gate.observe(injected, k.dwExtraInfo);
+            s.stats.gate.observe_what(injected, k.dwExtraInfo, || {
+                format!(
+                    "key vk {:#x} scan {:#x} flags {:#x}",
+                    k.vkCode, k.scanCode, k.flags.0
+                )
+            });
             if injected {
                 return None;
             }
@@ -143,7 +148,12 @@ unsafe extern "system" fn mouse(code: i32, w: WPARAM, l: LPARAM) -> LRESULT {
                 s.stats.mouse.fetch_add(1, Ordering::Relaxed);
                 s.stats
                     .gate
-                    .observe(m.flags & LLMHF_INJECTED != 0, m.dwExtraInfo);
+                    .observe_what(m.flags & LLMHF_INJECTED != 0, m.dwExtraInfo, || {
+                        format!(
+                            "mouse {:#x} at {},{} flags {:#x}",
+                            w.0, m.pt.x, m.pt.y, m.flags
+                        )
+                    });
             }
         });
     }

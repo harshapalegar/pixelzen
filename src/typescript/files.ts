@@ -14,10 +14,27 @@ export async function writeWhole({ file, text }: { file: string; text: string })
 	const temporary = `${target}.${process.pid}-${(temporaries += 1)}.tmp`
 	try {
 		await writeFile(temporary, text, { mode })
-		await rename(temporary, target)
+		await replace({ temporary, target })
 	} catch (e) {
 		await rm(temporary, { force: true }).catch(() => {})
 		throw e
+	}
+}
+
+/**
+ * Windows refuses to replace a file while another write is replacing it, or while a virus scanner or the search indexer
+ * has it open, for a moment (EPERM, EACCES, EBUSY). Try again for about a second, as other tools do. Elsewhere a rename
+ * either works or won't.
+ */
+async function replace({ temporary, target }: { temporary: string; target: string }) {
+	for (let wait = 10; ; wait *= 2) {
+		try {
+			return await rename(temporary, target)
+		} catch (e) {
+			const code = (e as NodeJS.ErrnoException).code ?? ''
+			if (process.platform !== 'win32' || !['EPERM', 'EACCES', 'EBUSY'].includes(code) || wait > 640) throw e
+			await new Promise((done) => setTimeout(done, wait))
+		}
 	}
 }
 
