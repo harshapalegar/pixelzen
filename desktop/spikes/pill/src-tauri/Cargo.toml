@@ -34,6 +34,12 @@ wayland-client = "0.31"
 x11rb = { version = "0.13", features = ["shape"] }
 libc = "0.2"
 
+[features]
+# Plain `cargo build` leaves Tauri in dev mode, where the window loads devUrl (the Vite
+# server on localhost:1420) and stays blank without it. CI and test builds pass
+# --features custom-protocol to serve the built page from ../dist, as `tauri build` does.
+custom-protocol = ["tauri/custom-protocol"]
+
 [profile.release]
 panic = "abort"
 codegen-units = 1

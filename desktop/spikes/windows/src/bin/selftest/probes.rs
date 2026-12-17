@@ -137,11 +137,17 @@ fn probe(client: &Client, edge: Option<bool>) -> Result<String> {
             for i in &items {
                 *kinds.entry(i.kind.as_str()).or_default() += 1;
             }
+            // And the text patterns of each document or edit control, again by name only.
+            let surfaces: Vec<_> = items
+                .iter()
+                .filter(|i| !i.password && matches!(i.kind.as_str(), "document" | "edit"))
+                .map(|i| (i.kind.as_str(), i.text_patterns()))
+                .collect();
             ensure!(
                 items
                     .iter()
                     .any(|i| i.readable_text_pattern().unwrap_or(false)),
-                "{count} nodes, no text surface; kinds {kinds:?}"
+                "{count} nodes, no text surface; kinds {kinds:?}; patterns {surfaces:?}"
             );
         }
         Ok(format!("{count} nodes, fixture controls accessible"))

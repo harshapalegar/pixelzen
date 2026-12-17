@@ -109,6 +109,12 @@ jobs:
             --runs 20 \
             --out "results-${{ matrix.name }}.json"
 
+      # Ubuntu's system Python installs packages per user, which `python -I` ignores.
+      - uses: actions/setup-python@v5
+        if: runner.os == 'Linux'
+        with:
+          python-version: '3.12'
+
       - name: Kokoro through sherpa-onnx vs ONNX Runtime directly
         continue-on-error: true
         run: |

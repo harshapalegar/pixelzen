@@ -154,6 +154,23 @@ impl Item {
                     .is_ok())
         }
     }
+    /// Which text-related patterns the control offers, by name only: no values are read.
+    pub fn text_patterns(&self) -> Vec<&'static str> {
+        let mut found = Vec::new();
+        for (id, name) in [
+            (UIA_TextPatternId, "Text"),
+            (UIA_TextPattern2Id, "Text2"),
+            (UIA_TextEditPatternId, "TextEdit"),
+            (UIA_ValuePatternId, "Value"),
+            (UIA_LegacyIAccessiblePatternId, "LegacyIAccessible"),
+        ] {
+            // SAFETY: Only asks whether the pattern exists; the returned object is dropped unread.
+            if unsafe { self.element.GetCurrentPattern(id) }.is_ok() {
+                found.push(name);
+            }
+        }
+        found
+    }
     fn live(&self, target: &Target) -> Result<()> {
         ensure!(target.window() == self.root, "different target");
         target.check()?;

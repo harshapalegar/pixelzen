@@ -48,7 +48,7 @@ jobs:
 
       - name: Build release binary
         working-directory: desktop/spikes/pill/src-tauri
-        run: cargo build --release
+        run: cargo build --release --features custom-protocol
 
       - name: Record binary size and run selftest
         working-directory: desktop/spikes/pill
@@ -110,7 +110,7 @@ jobs:
 
       - name: Build release binary
         working-directory: desktop/spikes/pill/src-tauri
-        run: cargo build --release
+        run: cargo build --release --features custom-protocol
 
       - name: Run selftest under Xvfb + Openbox + Picom
         working-directory: desktop/spikes/pill
@@ -183,7 +183,7 @@ jobs:
 
       - name: Build release binary
         working-directory: desktop/spikes/pill/src-tauri
-        run: cargo build --release
+        run: cargo build --release --features custom-protocol
 
       - name: Run selftest under headless Sway (zwlr_layer_shell_v1)
         working-directory: desktop/spikes/pill

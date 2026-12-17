@@ -1,5 +1,5 @@
 use crate::{Finding, SAMPLE, privacy, runner::fixture, unavailable};
-use anyhow::{Context, Result, ensure};
+use anyhow::{Context, Result, bail, ensure};
 use atspi::{
     CoordType, Interface, ObjectRefOwned as Ref, Role, State, StateSet,
     proxy::{
@@ -228,12 +228,21 @@ pub async fn check(name: &str) -> Finding {
                     .await?
             );
             ensure!(current(&bus, entry).await?);
-            let read = proxy!(TextProxy, &bus, entry.id).get_text(0, -1).await?;
-            ensure!(
-                read == SAMPLE && fixture("status")?["text"] == SAMPLE,
-                "Unicode round trip differed"
-            );
-            Ok(json!(read))
+            // The fixture reports its text over its own channel, which can lag the AT-SPI write
+            // under a slow X server: give it a second before calling the round trip wrong.
+            let text = proxy!(TextProxy, &bus, entry.id);
+            let mut read = String::new();
+            let mut shown = Value::Null;
+            for _ in 0..10 {
+                read = text.get_text(0, -1).await?;
+                shown = fixture("status")?["text"].clone();
+                if read == SAMPLE && shown == SAMPLE {
+                    return Ok(json!(read));
+                }
+                sleep(Duration::from_millis(100)).await;
+            }
+            // Both are the fixture's own sample text, so they are safe to print.
+            bail!("Unicode round trip differed: AT-SPI read {read:?}, fixture shows {shown}")
         }
     }
 }
