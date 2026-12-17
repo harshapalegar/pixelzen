@@ -232,7 +232,10 @@ pub fn run(report: &mut Report, f: &Fixture, client: &Client, hooks: &Hooks) {
             let t = target()?;
             t.chord(&[VK_CONTROL, VK_A])?;
             t.text("café 🌿\n二")?;
-            until(|| f.text().is_ok_and(|s| s == "café 🌿\r\n二"))?;
+            let want = "café 🌿\r\n二";
+            // The fixture's own text, so it is safe to show: says whether Ctrl+A selected all.
+            until(|| f.text().is_ok_and(|s| s == want))
+                .with_context(|| format!("field holds {:?}", f.text().unwrap_or_default()))?;
             let events = stats.keys.load(Ordering::Relaxed) - before;
             ensure!(
                 events > 0 && !gate.stopped(),
