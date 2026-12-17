@@ -10,11 +10,7 @@ use windows::{
     Win32::{
         Foundation::*,
         System::Com::*,
-        UI::{
-            Accessibility::*,
-            Input::KeyboardAndMouse::{VK_A, VK_CONTROL},
-            WindowsAndMessaging::IsWindow,
-        },
+        UI::{Accessibility::*, WindowsAndMessaging::IsWindow},
     },
     core::BSTR,
 };
@@ -244,7 +240,7 @@ impl Item {
                 self.element.CurrentHasKeyboardFocus()?.as_bool(),
                 "focus refused"
             );
-            target.chord(&[VK_CONTROL, VK_A])?;
+            target.select_all()?;
             ensure!(
                 self.element.CurrentHasKeyboardFocus()?.as_bool(),
                 "focus changed"

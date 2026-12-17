@@ -148,6 +148,14 @@ impl<'a> Target<'a> {
         self.send(&events)
     }
 
+    /// Selects everything in the focused field. Not Ctrl+A: classic multi-line edit fields
+    /// ignore it (on the Windows runner Zen's text went in before the old text instead of
+    /// replacing it). Ctrl+Home, then Ctrl+Shift+End, works in every edit field.
+    pub fn select_all(&self) -> Result<()> {
+        self.chord(&[VK_CONTROL, VK_HOME])?;
+        self.chord(&[VK_CONTROL, VK_SHIFT, VK_END])
+    }
+
     pub fn click(&self, p: POINT) -> Result<()> {
         // SAFETY: PMv2 supplies physical coordinates. WindowFromPoint returns a
         // borrowed HWND and these system metrics have no pointer arguments.
