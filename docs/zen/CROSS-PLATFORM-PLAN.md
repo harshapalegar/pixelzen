@@ -1,6 +1,20 @@
 # PixelZen on Windows and Linux
 
-> Status: **draft for approval**, 16 December 2026. No product code has been written. §12 lists the decisions to make.
+> Status: **approved** for phases 0 and 1, 16 December 2026. Phases 0 and 1 done on GitHub's runners, 17 December
+> (results below). The **stop and decide** point after phase 1 is next. §12 lists the decisions still open.
+>
+> **Phase 0 and 1 results on CI** (public branch `zen/desktop`; real-machine tests still to come):
+> - Brain: Linux 395 of 395, Windows 390 pass and none fail (the rest are Mac-only).
+> - Voice: Parakeet transcribes 5 s of speech in 0.17–0.43 s on all three runners. Kokoro speaks "Done." in 210 ms
+>   (Windows x64) and 311 ms (Windows ARM) on ONNX Runtime directly, against 0.9–1.2 s through sherpa-onnx.
+> - Pill: shown and ready on Windows, X11 and Wayland layer-shell.
+> - Windows control: every required check passes on x64. The runs found and fixed three things: Windows'
+>   accessibility layer sends injected input of its own when Zen presses a control (now not a takeover); classic
+>   edit fields ignore Ctrl+A (Zen selects with Ctrl+Home, Ctrl+Shift+End); the pill needs the page built in.
+>   ARM runners can't bring the test window to the front, so those checks were skipped.
+> - Linux control: GNOME, KDE and X11 pass. On X11, read text by its length ("to the end" read "").
+> - Open, needs a real PC: physical keys, real audio, Notepad's text area (its document offers no UIA
+>   patterns on the runner), Edge without forced accessibility (expected), Edge with it timed out once.
 >
 > Approving this retires the "Mac only. No Windows." rule in PRODUCT-ROADMAP §4, PIXELZEN-ROADMAP and SPEC §1.
 
